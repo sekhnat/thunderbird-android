@@ -4,6 +4,8 @@ import com.fsck.k9.backend.api.Backend
 import com.fsck.k9.backend.api.BackendPusher
 import com.fsck.k9.backend.api.BackendPusherCallback
 import com.fsck.k9.backend.api.BackendStorage
+import com.fsck.k9.backend.api.MessageDownloadListener
+import com.fsck.k9.backend.api.ServerFolderSummary
 import com.fsck.k9.backend.api.SyncConfig
 import com.fsck.k9.backend.api.SyncListener
 import com.fsck.k9.mail.BodyFactory
@@ -42,6 +44,7 @@ class ImapBackend(
     private val commandDeleteAll = CommandDeleteAll(imapStore)
     private val commandSearch = CommandSearch(imapStore)
     private val commandDownloadMessage = CommandDownloadMessage(backendStorage, imapStore)
+    private val commandDownloadAllMessages = CommandDownloadAllMessages(backendStorage, imapStore, logger)
     private val commandFetchMessage = CommandFetchMessage(imapStore)
     private val commandFindByMessageId = CommandFindByMessageId(imapStore)
     private val commandUploadMessage = CommandUploadMessage(imapStore)
@@ -55,6 +58,7 @@ class ImapBackend(
     override val supportsSearchByDate = true
     override val supportsFolderSubscriptions = true
     override val isPushCapable = true
+    override val supportsDownloadingAllMessages = true
 
     override fun refreshFolderList(): FolderPathDelimiter? {
         return commandRefreshFolderList.refreshFolderList()
@@ -77,6 +81,16 @@ class ImapBackend(
     override suspend fun downloadCompleteMessage(folderServerId: String, messageServerId: String) =
         withContext(ioDispatcher) {
             commandDownloadMessage.downloadCompleteMessage(folderServerId, messageServerId)
+        }
+
+    override suspend fun getServerFolderSummary(folderServerId: String): ServerFolderSummary =
+        withContext(ioDispatcher) {
+            commandDownloadAllMessages.getFolderSummary(folderServerId)
+        }
+
+    override suspend fun downloadAllMessages(folderServerId: String, listener: MessageDownloadListener) =
+        withContext(ioDispatcher) {
+            commandDownloadAllMessages.downloadAllMessages(folderServerId, listener)
         }
 
     override fun setFlag(folderServerId: String, messageServerIds: List<String>, flag: Flag, newState: Boolean) {

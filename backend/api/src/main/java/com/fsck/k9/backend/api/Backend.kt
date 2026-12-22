@@ -18,6 +18,9 @@ interface Backend {
     val supportsFolderSubscriptions: Boolean
     val isPushCapable: Boolean
 
+    /** Whether [getServerFolderSummary] and [downloadAllMessages] can be used. */
+    val supportsDownloadingAllMessages: Boolean get() = false
+
     @Throws(MessagingException::class)
     fun refreshFolderList(): FolderPathDelimiter?
 
@@ -32,6 +35,22 @@ interface Backend {
 
     @Throws(MessagingException::class)
     suspend fun downloadCompleteMessage(folderServerId: String, messageServerId: String)
+
+    /**
+     * Retrieves how many messages there are in a folder on the server, and how large they are.
+     */
+    @Throws(MessagingException::class)
+    suspend fun getServerFolderSummary(folderServerId: String): ServerFolderSummary {
+        throw UnsupportedOperationException("not implemented")
+    }
+
+    /**
+     * Downloads all messages of a folder including their attachments. Messages that are present are skipped.
+     */
+    @Throws(MessagingException::class)
+    suspend fun downloadAllMessages(folderServerId: String, listener: MessageDownloadListener) {
+        throw UnsupportedOperationException("not implemented")
+    }
 
     @Throws(MessagingException::class)
     fun setFlag(folderServerId: String, messageServerIds: List<String>, flag: Flag, newState: Boolean)

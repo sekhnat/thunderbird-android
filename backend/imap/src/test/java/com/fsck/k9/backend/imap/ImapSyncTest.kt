@@ -168,6 +168,32 @@ class ImapSyncTest {
     }
 
     @Test
+    fun `sync of completely downloaded folder should only remove messages it checked`() = runTest {
+        backendFolder.setFolderExtraNumber(EXTRA_KEEP_OLD_MESSAGES, 1)
+        addMessageToImapAndBackendFolder(uid = 23, date = "Mon, 03 Jan 2022 10:00:00 +0100")
+        addMessageToImapAndBackendFolder(uid = 42, date = "Wed, 05 Jan 2022 20:00:00 +0100")
+        addMessageToBackendFolder(uid = 50, date = "Wed, 05 Jan 2022 20:00:00 +0100")
+        val syncConfig = defaultSyncConfig.copy(
+            syncRemoteDeletions = true,
+            earliestPollDate = "Tue, 04 Jan 2022 12:00:00 +0100".toDate(),
+        )
+
+        imapSync.sync(FOLDER_SERVER_ID, syncConfig, syncListener)
+
+        assertThat(backendFolder.getMessageServerIds()).containsExactlyInAnyOrder("23", "42")
+    }
+
+    @Test
+    fun `sync of completely downloaded folder should remove all messages if it is empty on the server`() = runTest {
+        backendFolder.setFolderExtraNumber(EXTRA_KEEP_OLD_MESSAGES, 1)
+        addMessageToBackendFolder(uid = 42)
+
+        imapSync.sync(FOLDER_SERVER_ID, defaultSyncConfig, syncListener)
+
+        assertThat(backendFolder.getMessageServerIds()).isEmpty()
+    }
+
+    @Test
     fun `sync with new messages on server should download messages`() = runTest {
         addMessageToImapFolder(uid = 9)
         addMessageToImapFolder(uid = 13)

@@ -30,6 +30,11 @@ public class FetchProfile extends ArrayList<FetchProfile.Item> {
         FLAGS,
 
         /**
+         * Download the size of the message, which is also part of {@link #ENVELOPE}.
+         */
+        SIZE,
+
+        /**
          * Download the envelope of the message. This should include at minimum
          * the size and the following headers: date, subject, from, content-type, to, cc
          */

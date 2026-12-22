@@ -90,17 +90,7 @@ internal class ImapSync(
 
             listener.syncAuthenticationSuccess()
 
-            val uidValidity = remoteFolder.getUidValidity()
-            val oldUidValidity = backendFolder.getFolderExtraNumber(EXTRA_UID_VALIDITY)
-            if (oldUidValidity == null && uidValidity != null) {
-                logger.debug(tag = TAG) { "SYNC: Saving UIDVALIDITY for $folder" }
-                backendFolder.setFolderExtraNumber(EXTRA_UID_VALIDITY, uidValidity)
-            } else if (oldUidValidity != null && oldUidValidity != uidValidity) {
-                logger.debug(tag = TAG) { "SYNC: UIDVALIDITY for $folder changed; clearing local message cache" }
-                backendFolder.clearAllMessages()
-                backendFolder.setFolderExtraNumber(EXTRA_UID_VALIDITY, uidValidity!!)
-                backendFolder.setFolderExtraNumber(EXTRA_HIGHEST_KNOWN_UID, 0)
-            }
+            backendFolder.updateUidValidity(remoteFolder, logger)
 
             /*
              * Get the message list from the local store and create an index of
@@ -189,9 +179,17 @@ internal class ImapSync(
              */
             var moreMessages = backendFolder.getMoreMessages()
             if (syncConfig.syncRemoteDeletions) {
+                // Messages before this one were not checked, so it's unknown whether they still exist on the server.
+                val oldestCheckedUid = if (backendFolder.isKeepingOldMessages && remoteMessageCount > 0) {
+                    remoteUidMap.keys.minOfOrNull { it.toLong() } ?: Long.MAX_VALUE
+                } else {
+                    0L
+                }
+
                 val destroyMessageUids = mutableListOf<String>()
                 for (localMessageUid in localUidMap!!.keys) {
-                    if (remoteUidMap[localMessageUid] == null) {
+                    val isChecked = (localMessageUid.toLongOrNull() ?: Long.MAX_VALUE) >= oldestCheckedUid
+                    if (remoteUidMap[localMessageUid] == null && isChecked) {
                         destroyMessageUids.add(localMessageUid)
                     }
                 }
@@ -772,8 +770,6 @@ internal class ImapSync(
         }
     }
 
-    companion object {
-        private const val EXTRA_UID_VALIDITY = "imapUidValidity"
-        private const val EXTRA_HIGHEST_KNOWN_UID = "imapHighestKnownUid"
-    }
+    private val BackendFolder.isKeepingOldMessages: Boolean
+        get() = getFolderExtraNumber(EXTRA_KEEP_OLD_MESSAGES) == 1L
 }

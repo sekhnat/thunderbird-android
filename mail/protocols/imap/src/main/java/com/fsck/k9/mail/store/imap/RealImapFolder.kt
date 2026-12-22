@@ -592,6 +592,10 @@ internal class RealImapFolder(
             fetchFields.add("FLAGS")
         }
 
+        if (fetchProfile.contains(FetchProfile.Item.SIZE)) {
+            fetchFields.add("RFC822.SIZE")
+        }
+
         if (fetchProfile.contains(FetchProfile.Item.ENVELOPE)) {
             fetchFields.add("INTERNALDATE")
             fetchFields.add("RFC822.SIZE")
