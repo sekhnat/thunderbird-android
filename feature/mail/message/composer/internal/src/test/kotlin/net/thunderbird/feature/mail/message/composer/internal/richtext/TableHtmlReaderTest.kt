@@ -107,6 +107,24 @@ class TableHtmlReaderTest {
     }
 
     @Test
+    fun `should keep cells merged with an empty row`() {
+        // Act
+        val result = read(
+            """<table><col width=66><col width=111>
+            <tr><td rowspan=2 class=xl35>No.</td><td rowspan=2 class=xl35>Code</td></tr>
+            <tr>
+            </tr>
+            <tr><td class=xl25>1</td><td class=xl27 align=right>0</td></tr></table>""",
+        )
+
+        // Assert
+        assertThat(result).isEqualTo(
+            """<table><tbody><tr><td rowspan="2">No.</td><td rowspan="2">Code</td></tr><tr></tr>""" +
+                """<tr><td>1</td><td style="text-align:right">0</td></tr></tbody></table>""",
+        )
+    }
+
+    @Test
     fun `should drop hidden rows, columns and cells`() {
         // Act
         val result = read(
