@@ -33,6 +33,22 @@
 
         </activity>
 
+        <receiver
+            android:name=".feature.mail.download.MailDownloadActionReceiver"
+            android:exported="false"
+            />
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync|specialUse"
+            tools:node="merge"
+            >
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="This service is used when the user asks to download all messages of an account, which can take many hours. The time limit of the dataSync type is too short for that."
+                />
+        </service>
+
     </application>
 
     <queries>

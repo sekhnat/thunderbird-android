@@ -132,6 +132,8 @@
     <string name="account_settings_expunge_policy_on_poll">When polling</string>
     <string name="account_settings_expunge_policy_manual">Manually</string>
 
+    <string name="account_settings_download_all_mail_label">Download all emails</string>
+    <string name="account_settings_download_all_mail_summary">Keep complete copies of all messages on this device</string>
     <string name="account_settings_incoming_label">Incoming server</string>
     <string name="account_settings_incoming_summary">Configure the incoming mail server</string>
 

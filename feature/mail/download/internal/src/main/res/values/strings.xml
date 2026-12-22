@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mail_download_title">Download all emails</string>
+    <string name="mail_download_description">Downloads complete messages including attachments to this device. This can take several hours and continues in the background.</string>
+    <!-- "All Mail" is the name of a folder of Gmail accounts. -->
+    <string name="mail_download_all_mail_notice">On Gmail, “All Mail” contains the messages of the other folders as well. Selecting it together with them uses more storage space.</string>
+    <string name="mail_download_metered_network_label">Also use mobile data</string>
+    <!-- The name of a folder, the number of messages, and the size. Example: Inbox (12 messages, 3 MB) -->
+    <string name="mail_download_folder_label">%1$s (%2$s, %3$s)</string>
+    <!-- The number of messages, and the size. Example: 12 messages, about 3 MB -->
+    <string name="mail_download_summary">%1$s, about %2$s</string>
+    <plurals name="mail_download_messages">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+    <string name="mail_download_free_space">Available storage space: %s</string>
+    <string name="mail_download_low_space_warning">There is probably not enough storage space for this. The download stops before the storage is full.</string>
+    <string name="mail_download_incomplete_sizes_notice">The size of some folders couldn’t be determined.</string>
+    <string name="mail_download_start_action">Download</string>
+    <string name="mail_download_status_waiting">Waiting for a connection to the server</string>
+    <string name="mail_download_status_waiting_for_wifi">Waiting for a Wi-Fi connection to the server</string>
+    <string name="mail_download_status_running">Downloading emails</string>
+    <string name="mail_download_status_paused">Download paused</string>
+    <string name="mail_download_status_finished">Download finished</string>
+    <string name="mail_download_status_storage_full">Stopped, because there is not enough storage space left</string>
+    <string name="mail_download_status_login_failed">Stopped, because signing in failed. Check the incoming server settings.</string>
+    <string name="mail_download_progress">%1$d of %2$d messages</string>
+    <string name="mail_download_current_folder">Folder: %s</string>
+    <plurals name="mail_download_failed_messages">
+        <item quantity="one">%d message couldn’t be downloaded.</item>
+        <item quantity="other">%d messages couldn’t be downloaded.</item>
+    </plurals>
+    <!-- Followed by a list of folder names. -->
+    <string name="mail_download_skipped_folders">These folders couldn’t be downloaded: %s</string>
+    <string name="mail_download_pause_action">Pause</string>
+    <string name="mail_download_resume_action">Resume</string>
+    <string name="mail_download_cancel_action">Cancel</string>
+    <string name="mail_download_done_action">Done</string>
+</resources>

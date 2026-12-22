@@ -22,6 +22,7 @@ dependencies {
     implementation(projects.feature.account.setup)
 
     implementation(projects.feature.funding.api)
+    implementation(projects.feature.mail.download.api)
     implementation(projects.feature.debugSettings)
 
     implementation(libs.androidx.activity.compose)

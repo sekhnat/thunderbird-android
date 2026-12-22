@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <string name="mail_download_notification_title">Downloading emails</string>
+    <string name="mail_download_notification_progress">%1$d of %2$d messages</string>
+    <string name="mail_download_notification_finished">All emails downloaded</string>
+    <string name="mail_download_notification_storage_full">Email download stopped, storage is almost full</string>
+    <string name="mail_download_notification_login_failed">Email download stopped, signing in failed</string>
+    <string name="mail_download_notification_pause_action">Pause</string>
+    <string name="mail_download_notification_cancel_action">Cancel</string>
 </resources>

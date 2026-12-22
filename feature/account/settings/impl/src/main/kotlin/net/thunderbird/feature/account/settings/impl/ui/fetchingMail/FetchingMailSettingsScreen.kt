@@ -37,6 +37,13 @@ internal fun FetchingMailSettingsScreen(
                 onBack()
             }
 
+            is Effect.NavigateToMailDownload -> {
+                FeatureLauncherActivity.launch(
+                    context = context,
+                    target = FeatureLauncherTarget.MailDownload(accountId = accountId),
+                )
+            }
+
             is Effect.NavigateToIncomingServerSettings -> {
                 FeatureLauncherActivity.launch(
                     context = context,

@@ -2,6 +2,7 @@ package net.thunderbird.app.common.feature.mail
 
 import com.fsck.k9.backends.ImapBackendFactory
 import com.fsck.k9.mailstore.DefaultSpecialFolderUpdaterFactory
+import net.thunderbird.app.common.feature.mail.download.mailDownloadDiModule
 import net.thunderbird.app.common.feature.mail.message.mailMessageDiModule
 import net.thunderbird.backend.api.folder.RemoteFolderCreator
 import net.thunderbird.backend.imap.DefaultImapRemoteFolderCreatorFactory
@@ -12,6 +13,7 @@ import org.koin.dsl.module
 
 internal val appCommonFeatureMailDiModule = module {
 
+    includes(mailDownloadDiModule)
     includes(mailMessageDiModule)
 
     factory<SpecialFolderUpdater.Factory> {

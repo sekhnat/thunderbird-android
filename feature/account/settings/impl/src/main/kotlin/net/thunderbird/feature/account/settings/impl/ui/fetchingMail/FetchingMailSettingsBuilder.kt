@@ -29,6 +29,7 @@ internal class FetchingMailSettingsBuilder(
         settings += eraseDeletedMessageOnServer(
             value = state.eraseDeletedMessageOnServer,
         )
+        if (state.canDownloadAllMail) settings += downloadAllMail(onEvent = onEvent)
         settings += incomingServer(onEvent = onEvent)
         settings += advanced(onEvent = onEvent)
 
@@ -118,6 +119,16 @@ internal class FetchingMailSettingsBuilder(
         value = value,
         options = fetchingMailSettingsOptionsMapper.eraseDeletedMessageOnServerOptions(),
     )
+
+    private fun downloadAllMail(onEvent: (FetchingMailSettingsContract.Event) -> Unit): Setting =
+        SettingValue.ActionText(
+            id = FetchingMailSettingsId.DOWNLOAD_ALL_MAIL,
+            title = { resources.stringResource(R.string.account_settings_download_all_mail_label) },
+            description = { null },
+            icon = { null },
+            value = resources.stringResource(R.string.account_settings_download_all_mail_summary),
+            onClick = { onEvent(FetchingMailSettingsContract.Event.OnDownloadAllMailClick) },
+        )
 
     private fun incomingServer(onEvent: (FetchingMailSettingsContract.Event) -> Unit): Setting =
         SettingValue.ActionText(

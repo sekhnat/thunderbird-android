@@ -75,6 +75,18 @@ internal class FetchingMailSettingsBuilderTest {
     }
 
     @Test
+    fun `buildCoreFetchingMailSettings should contain download only if supported`() {
+        val state = createState().copy(canDownloadAllMail = true)
+
+        val settings = builder.buildCoreFetchingMailSettings(state) {}
+
+        assertThat(settings[8]).all {
+            isInstanceOf<SettingValue.ActionText>()
+            prop(Setting::id).isEqualTo(FetchingMailSettingsId.DOWNLOAD_ALL_MAIL)
+        }
+    }
+
+    @Test
     fun `buildAdvancedFetchingMailSettings should build settings in correct order`() {
         val settings = builder.buildAdvancedFetchingMailSettings(createState()) {}
 

@@ -22,6 +22,7 @@ interface FetchingMailSettingsContract {
         val eraseDeletedMessageOnServer: SelectOption,
         val maxFolderToCheckWithPush: SelectOption,
         val refreshIdleConnection: SelectOption,
+        val canDownloadAllMail: Boolean = false,
     )
 
     sealed interface Event {
@@ -40,6 +41,7 @@ interface FetchingMailSettingsContract {
 
         data class OnWhenIDeleteAMessageChange(val whenIDeleteAMessage: SelectOption) : Event
         data class OnEraseDeletedMessageOnServerChange(val eraseDeletedMessageOnServer: SelectOption) : Event
+        data object OnDownloadAllMailClick : Event
         data object OnInComingServerClick : Event
         data object OnAdvanceClick : Event
 
@@ -49,6 +51,7 @@ interface FetchingMailSettingsContract {
 
     sealed interface Effect {
         object NavigateBack : Effect
+        object NavigateToMailDownload : Effect
         object NavigateToIncomingServerSettings : Effect
         object NavigateToAdvancedFetchingMailSettings : Effect
     }

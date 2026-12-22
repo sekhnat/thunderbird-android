@@ -11,6 +11,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.settings.api.AccountSettingsRoute
 import net.thunderbird.feature.debug.settings.navigation.SecretDebugSettingsRoute
 import net.thunderbird.feature.funding.api.FundingRoute
+import net.thunderbird.feature.mail.download.MailDownloadRoute
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
 import net.thunderbird.feature.navigation.changelog.api.ChangelogRoute
 
@@ -60,6 +61,10 @@ sealed class FeatureLauncherTarget(
 
     data class AccountAdvancedFetchingMailSettings(val accountId: AccountId) : FeatureLauncherTarget(
         deepLinkUri = AccountSettingsRoute.AdvancedFetchingMailSettings(accountId.toString()).route().toUri(),
+    )
+
+    data class MailDownload(val accountId: AccountId) : FeatureLauncherTarget(
+        deepLinkUri = MailDownloadRoute(accountId.toString()).route().toUri(),
     )
 
     data class AccountSearchSettings(val accountId: AccountId) : FeatureLauncherTarget(
