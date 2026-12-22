@@ -32,6 +32,7 @@ import com.fsck.k9.view.RecipientSelectView.Recipient
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.NO_OPENPGP_KEY
+import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.contact.ContactIntentHelper
 import net.thunderbird.core.common.mail.Flag
@@ -47,6 +48,8 @@ private const val STATE_KEY_BCC_SHOWN = "state:bccShown"
 private const val STATE_KEY_LAST_FOCUSED_TYPE = "state:lastFocusedType"
 private const val STATE_KEY_CURRENT_CRYPTO_MODE = "state:currentCryptoMode"
 private const val STATE_KEY_CRYPTO_ENABLE_PGP_INLINE = "state:cryptoEnablePgpInline"
+private const val STATE_KEY_SELF_BCC_ADDRESS = "state:selfBccAddress"
+private const val STATE_KEY_SELF_BCC_STOPPED = "state:selfBccStopped"
 
 private const val CONTACT_PICKER_TO = 1
 private const val CONTACT_PICKER_CC = 2
@@ -73,6 +76,7 @@ class RecipientPresenter(
     private var isToAddressAdded: Boolean = false
     private lateinit var account: LegacyAccount
     private var alwaysBccAddresses: Array<Address>? = null
+    private val selfBccTracker = SelfBccTracker()
     private var hasContactPicker: Boolean? = null
     private var isReplyToEncryptedMessage = false
 
@@ -214,6 +218,12 @@ class RecipientPresenter(
         lastFocusedType = RecipientType.valueOf(savedInstanceState.getString(STATE_KEY_LAST_FOCUSED_TYPE)!!)
         currentCryptoMode = CryptoMode.valueOf(savedInstanceState.getString(STATE_KEY_CURRENT_CRYPTO_MODE)!!)
         isForceTextMessageFormat = savedInstanceState.getBoolean(STATE_KEY_CRYPTO_ENABLE_PGP_INLINE)
+        selfBccTracker.restore(
+            SelfBccTracker.State(
+                addedAddress = savedInstanceState.getString(STATE_KEY_SELF_BCC_ADDRESS),
+                isStopped = savedInstanceState.getBoolean(STATE_KEY_SELF_BCC_STOPPED),
+            ),
+        )
 
         updateRecipientExpanderVisibility()
     }
@@ -224,6 +234,8 @@ class RecipientPresenter(
         outState.putString(STATE_KEY_LAST_FOCUSED_TYPE, lastFocusedType.toString())
         outState.putString(STATE_KEY_CURRENT_CRYPTO_MODE, currentCryptoMode.toString())
         outState.putBoolean(STATE_KEY_CRYPTO_ENABLE_PGP_INLINE, isForceTextMessageFormat)
+        outState.putString(STATE_KEY_SELF_BCC_ADDRESS, selfBccTracker.state.addedAddress)
+        outState.putBoolean(STATE_KEY_SELF_BCC_STOPPED, selfBccTracker.state.isStopped)
     }
 
     fun initFromDraftMessage(message: Message) {
@@ -321,6 +333,46 @@ class RecipientPresenter(
         }
     }
 
+    /**
+     * Adds the sender to the Bcc field of a new message, if the account is set up to do that.
+     */
+    fun initSelfBcc(identity: Identity) {
+        updateSelfBcc(identity)
+    }
+
+    /**
+     * Keeps the Bcc field of a saved draft as it was, so an address the user removed doesn't come back.
+     */
+    fun disableSelfBcc() {
+        selfBccTracker.stop()
+    }
+
+    private fun updateSelfBcc(identity: Identity?) {
+        val change = selfBccTracker.update(
+            selfAddress = identity?.email?.takeIf { account.isAlwaysBccSelf && it.isNotBlank() }?.let { Address(it) },
+            bccAddresses = bccAddresses,
+            alwaysBccAddresses = alwaysBccAddresses.orEmpty().toList(),
+        )
+
+        change.addressToRemove?.let { recipientMvpView.silentlyRemoveBccAddresses(arrayOf(it)) }
+        change.addressToAdd?.let { loadSelfBcc(it) }
+    }
+
+    private fun loadSelfBcc(address: Address) {
+        object : RecipientLoader(context, logger, account.openPgpProvider, address) {
+            override fun deliverResult(result: List<Recipient>?) {
+                if (selfBccTracker.onAddressReady(address)) {
+                    recipientMvpView.silentlyAddBccAddresses(*result.orEmpty().toTypedArray())
+                    recipientMvpView.setBccVisibility(true)
+                    updateRecipientExpanderVisibility()
+                }
+
+                stopLoading()
+                abandon()
+            }
+        }.startLoading()
+    }
+
     fun onPrepareOptionsMenu(menu: Menu) {
         val currentCryptoStatus = currentCachedCryptoStatus
 
@@ -359,6 +411,8 @@ class RecipientPresenter(
             updateRecipientExpanderVisibility()
         }
 
+        // The address is added again for the new account when its identity is set.
+        updateSelfBcc(identity = null)
         removeAlwaysBcc()
         addAlwaysBcc()
 
@@ -367,8 +421,8 @@ class RecipientPresenter(
         openPgpApiManager.setOpenPgpProvider(openPgpProvider, openPgpCallback)
     }
 
-    fun onSwitchIdentity() {
-        // TODO decide what actually to do on identity switch?
+    fun onSwitchIdentity(identity: Identity) {
+        updateSelfBcc(identity)
         asyncUpdateCryptoStatus()
     }
 

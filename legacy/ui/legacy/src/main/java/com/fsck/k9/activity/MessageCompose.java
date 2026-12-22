@@ -581,6 +581,12 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         updateFrom();
         replyToPresenter.setIdentity(identity);
 
+        if (action == Action.EDIT_DRAFT) {
+            recipientPresenter.disableSelfBcc();
+        } else if (savedInstanceState == null) {
+            recipientPresenter.initSelfBcc(identity);
+        }
+
         if (!relatedMessageProcessed) {
             if (action == Action.REPLY || action == Action.REPLY_ALL ||
                     action == Action.FORWARD || action == Action.FORWARD_AS_ATTACHMENT ||
@@ -1221,7 +1227,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         updateSignature();
         updateMessageFormat();
         replyToPresenter.setIdentity(identity);
-        recipientPresenter.onSwitchIdentity();
+        recipientPresenter.onSwitchIdentity(identity);
     }
 
     private void applyIncognitoKeyboardSetting(EditText editText) {
