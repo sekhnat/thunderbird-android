@@ -96,6 +96,15 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
                 true
             }
 
+        findPreference<Preference>("privacy_address_suggestions")?.onPreferenceClickListener =
+            Preference.OnPreferenceClickListener {
+                FeatureLauncherActivity.launch(
+                    context = requireContext(),
+                    target = FeatureLauncherTarget.AddressList,
+                )
+                true
+            }
+
         val listener = Preference.OnPreferenceChangeListener { _, newValue ->
             if (!(newValue as Boolean)) {
                 jobManager.cancelDebugLogLimit()

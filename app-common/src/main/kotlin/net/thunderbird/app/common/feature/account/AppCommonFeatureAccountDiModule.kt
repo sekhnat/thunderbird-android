@@ -41,6 +41,8 @@ internal val appCommonFeatureAccountDiModule = module {
             unifiedInboxConfigurator = get(),
             avatarImageRepository = get(),
             messageStoreManager = get(),
+            mailDownloadManager = get(),
+            addressList = get(),
             logger = get(),
         )
     }

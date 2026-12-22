@@ -137,6 +137,8 @@ include(
 include(
     ":feature:mail:account:api",
     ":feature:mail:account:fake",
+    ":feature:mail:address-list:api",
+    ":feature:mail:address-list:internal",
     ":feature:mail:download:api",
     ":feature:mail:download:internal",
     ":feature:mail:folder:api",

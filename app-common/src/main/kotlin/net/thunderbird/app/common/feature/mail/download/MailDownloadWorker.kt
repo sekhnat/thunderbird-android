@@ -16,6 +16,7 @@ import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.addresslist.AddressList
 import net.thunderbird.feature.mail.download.MailDownload
 import net.thunderbird.feature.mail.download.MailDownloadManager
 
@@ -33,6 +34,7 @@ class MailDownloadWorker(
     private val manager: MailDownloadManager,
     private val notificationController: MailDownloadNotificationController,
     private val accountManager: LegacyAccountManager,
+    private val addressList: AddressList,
     private val logger: Logger,
     context: Context,
     parameters: WorkerParameters,
@@ -47,6 +49,9 @@ class MailDownloadWorker(
         } finally {
             notificationJob.cancel()
         }
+
+        // The messages were not added by a regular sync.
+        addressList.update(accountId, isComplete = isDone)
 
         if (isDone) {
             manager.observe(accountId).first()?.let { notificationController.showResult(accountId, it) }

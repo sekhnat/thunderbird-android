@@ -39,6 +39,7 @@ internal val mailDownloadDiModule = module {
             manager = get(),
             notificationController = get(),
             accountManager = get(),
+            addressList = get(),
             logger = get(),
             context = androidContext(),
             parameters = parameters,

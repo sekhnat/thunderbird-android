@@ -559,6 +559,12 @@
             android:title="@string/global_settings_privacy_incognito_keyboard"
             />
 
+        <Preference
+            android:key="privacy_address_suggestions"
+            android:summary="@string/global_settings_privacy_address_suggestions_detail"
+            android:title="@string/global_settings_privacy_address_suggestions"
+            />
+
     </PreferenceScreen>
 
     <PreferenceScreen

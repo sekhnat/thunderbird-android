@@ -51,6 +51,7 @@ import com.google.android.material.textview.MaterialTextView;
 import com.tokenautocomplete.TokenCompleteTextView;
 import de.hdodenhof.circleimageview.CircleImageView;
 import net.thunderbird.components.core.logging.Logger;
+import net.thunderbird.feature.mail.addresslist.AddressList;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager;
 
@@ -420,7 +421,7 @@ public class RecipientSelectView extends TokenCompleteTextView<Recipient> implem
             case LOADER_ID_FILTERING: {
                 String query = args != null && args.containsKey(ARG_QUERY) ? args.getString(ARG_QUERY) : "";
                 adapter.setHighlight(query);
-                return new RecipientLoader(getContext(), logger, cryptoProvider, query);
+                return new RecipientLoader(getContext(), logger, DI.get(AddressList.class), cryptoProvider, query);
             }
             case LOADER_ID_ALTERNATES: {
                 Uri contactLookupUri = alternatesPopupRecipient.getContactLookupUri();

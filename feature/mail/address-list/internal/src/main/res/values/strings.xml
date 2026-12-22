@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="address_list_title">Address suggestions</string>
+    <string name="address_list_enabled_label">Suggest addresses from your emails</string>
+    <string name="address_list_description">Collects the names and addresses in the messages on this device, and suggests them in addition to your contacts when you write a message. Spam, trash and drafts are ignored. The list never leaves this device.</string>
+    <string name="address_list_updating">Collecting addresses…</string>
+    <plurals name="address_list_count">
+        <item quantity="one">%d address collected</item>
+        <item quantity="other">%d addresses collected</item>
+    </plurals>
+    <string name="address_list_rebuild_action">Rebuild list</string>
+    <string name="address_list_clear_action">Clear list</string>
+    <string name="address_list_actions_description">“Rebuild list” collects the addresses of all messages again. After “Clear list”, only addresses of newer messages are added.</string>
+</resources>

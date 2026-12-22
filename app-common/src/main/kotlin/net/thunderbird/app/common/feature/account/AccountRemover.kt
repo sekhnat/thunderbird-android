@@ -14,6 +14,8 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountRepository
 import net.thunderbird.feature.account.avatar.AvatarImageRepository
+import net.thunderbird.feature.mail.addresslist.AddressList
+import net.thunderbird.feature.mail.download.MailDownloadManager
 
 private const val TAG = "AccountRemover"
 
@@ -30,6 +32,8 @@ class AccountRemover(
     private val unifiedInboxConfigurator: UnifiedInboxConfigurator,
     private val avatarImageRepository: AvatarImageRepository,
     private val messageStoreManager: MessageStoreManager,
+    private val mailDownloadManager: MailDownloadManager,
+    private val addressList: AddressList,
     private val logger: Logger,
 ) {
 
@@ -42,6 +46,7 @@ class AccountRemover(
 
         logger.verbose(TAG) { "Removing account '$accountId'…" }
 
+        cancelMailDownload(accountId)
         removeAvatar(accountId)
         removeLocalStore(accountId)
         messageStoreManager.removeMessageStore(accountId)
@@ -50,11 +55,34 @@ class AccountRemover(
 
         accountRepository.delete(accountId)
 
+        removeAddresses(accountId)
         removeCertificates(account)
         Core.setServicesEnabled()
         unifiedInboxConfigurator.configureUnifiedInbox()
 
         logger.verbose(TAG) { "Finished removing account '$accountId'." }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun cancelMailDownload(accountId: AccountId) {
+        runBlocking {
+            try {
+                mailDownloadManager.cancel(accountId)
+            } catch (e: Exception) {
+                logger.error(tag = TAG, throwable = e) { "Failed to cancel download for account $accountId" }
+            }
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun removeAddresses(accountId: AccountId) {
+        runBlocking {
+            try {
+                addressList.removeAccount(accountId)
+            } catch (e: Exception) {
+                logger.error(tag = TAG, throwable = e) { "Failed to remove addresses for account $accountId" }
+            }
+        }
     }
 
     @Suppress("TooGenericExceptionCaught")

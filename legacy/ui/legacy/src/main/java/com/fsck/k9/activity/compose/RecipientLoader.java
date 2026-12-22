@@ -5,8 +5,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import android.Manifest;
 import android.content.ContentResolver;
@@ -30,12 +33,15 @@ import com.fsck.k9.view.RecipientSelectView.Recipient;
 import com.fsck.k9.view.RecipientSelectView.RecipientCryptoStatus;
 import org.apache.james.mime4j.util.CharsetUtil;
 import net.thunderbird.components.core.logging.Logger;
+import net.thunderbird.feature.mail.addresslist.AddressList;
+import net.thunderbird.feature.mail.addresslist.KnownAddress;
 
 import static java.lang.String.CASE_INSENSITIVE_ORDER;
 
 
 public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
     private static final String TAG = "RecipientLoader";
+    private static final int MAX_ADDRESS_LIST_RESULTS = 25;
 
     /*
      * Indexes of the fields in the projection. This must match the order in {@link #PROJECTION}.
@@ -130,6 +136,8 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
     private final String cryptoProvider;
     private final ContentResolver contentResolver;
     private final Logger logger;
+    @Nullable
+    private final AddressList addressList;
 
     private List<Recipient> cachedRecipients;
     private ForceLoadContentObserver observerContact, observerKey;
@@ -137,6 +145,7 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
     private RecipientLoader(Context context, Logger logger) {
         super(context);
         this.logger = logger;
+        this.addressList = null;
         this.query = null;
         this.lookupKeyUri = null;
         this.addresses = null;
@@ -146,9 +155,19 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
         this.contentResolver = context.getContentResolver();
     }
 
-    public RecipientLoader(Context context, Logger logger, String cryptoProvider, String query) {
+    /**
+     * @param addressList The addresses found in messages. They are added after the contacts.
+     */
+    public RecipientLoader(
+        Context context,
+        Logger logger,
+        @Nullable AddressList addressList,
+        String cryptoProvider,
+        String query
+    ) {
         super(context);
         this.logger = logger;
+        this.addressList = addressList;
         this.query = query;
         this.lookupKeyUri = null;
         this.addresses = null;
@@ -161,6 +180,7 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
     public RecipientLoader(Context context, Logger logger, String cryptoProvider, Address... addresses) {
         super(context);
         this.logger = logger;
+        this.addressList = null;
         this.query = null;
         this.addresses = addresses;
         this.contactUri = null;
@@ -179,6 +199,7 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
     ) {
         super(context);
         this.logger = logger;
+        this.addressList = null;
         this.query = null;
         this.addresses = null;
         this.contactUri = isLookupKey ? null : contactUri;
@@ -215,6 +236,9 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
 
             if (cryptoProvider != null) {
                 fillContactDataFromCryptoProvider(query, recipients, recipientMap);
+            }
+            if (addressList != null) {
+                fillRecipientsFromAddressList(addressList, query, recipients, recipientMap);
             }
         } else if (lookupKeyUri != null) {
             fillContactDataFromLookupKey(lookupKeyUri, recipients, recipientMap);
@@ -272,6 +296,23 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
         }
 
         cursor.close();
+    }
+
+    private void fillRecipientsFromAddressList(AddressList addressList, String query, List<Recipient> recipients,
+            Map<String, Recipient> recipientMap) {
+        Set<String> existingAddresses = new HashSet<>();
+        for (String emailAddress : recipientMap.keySet()) {
+            existingAddresses.add(emailAddress.toLowerCase(Locale.ROOT));
+        }
+
+        for (KnownAddress knownAddress : addressList.search(query, MAX_ADDRESS_LIST_RESULTS)) {
+            String emailAddress = knownAddress.getAddress();
+            if (!existingAddresses.contains(emailAddress.toLowerCase(Locale.ROOT))) {
+                Recipient recipient = new Recipient(new Address(emailAddress, knownAddress.getName(), false));
+                recipients.add(recipient);
+                recipientMap.put(emailAddress, recipient);
+            }
+        }
     }
 
     private void fillContactDataFromAddresses(Address[] addresses, List<Recipient> recipients,
