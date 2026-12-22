@@ -5,7 +5,8 @@ import android.text.Spanned
 /**
  * Converts between the styled text the user edits and the HTML that is put into messages and signatures.
  *
- * Supported are bold, italic, underlined and struck through text, links, bulleted and numbered lists, and quotes.
+ * Supported are bold, italic, underlined and struck through text, links, bulleted and numbered lists, quotes, and
+ * tables.
  */
 interface RichTextHtmlConverter {
     /**
@@ -26,7 +27,7 @@ interface RichTextHtmlConverter {
     fun hasFormatting(text: CharSequence): Boolean
 
     /**
-     * Whether [html] can be edited as styled text without losing any of its formatting.
+     * Whether [html] can be edited as styled text without losing any of its formatting. Tables can't be edited.
      */
     fun isFullySupported(html: String): Boolean
 }

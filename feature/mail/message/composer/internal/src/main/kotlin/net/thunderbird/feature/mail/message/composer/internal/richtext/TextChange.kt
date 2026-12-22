@@ -27,7 +27,21 @@ import android.text.style.URLSpan
  * Keyboards usually replace the whole word for each typed character. The formatting has to be applied again afterwards,
  * because spans don't reliably survive that.
  */
-internal class TextChange(text: CharSequence, private val start: Int, count: Int, private val newCount: Int) {
+internal class TextChange(
+    private val text: CharSequence,
+    private val start: Int,
+    count: Int,
+    private val newCount: Int,
+) {
+    val removedTables: List<Annotation> = (text as? Spanned)?.tableAnnotations(start, start + count).orEmpty()
+
+    /**
+     * Whether [newText] is the same object, which means that it was edited and not set as a whole.
+     */
+    fun isEditOf(newText: Editable): Boolean = text === newText
+
+    val newRange: TextRange get() = TextRange(start, start + newCount)
+
     private val oldText = text.subSequence(start, start + count).toString()
     private val oldStyles = InlineStyle.entries.associateWith { style ->
         (text as? Spanned)?.styleSpans(style, start, start + count).orEmpty().map { (text as Spanned).rangeOf(it) }
@@ -175,7 +189,7 @@ private fun Spannable.convertPastedSpan(span: Any) {
 }
 
 private fun Spannable.removeFormattingSpan(span: Any) {
-    val isFormatting = span is Annotation || span is StyleSpan || span is URLSpan ||
+    val isFormatting = (span is Annotation && !isTableAnnotation(span)) || span is StyleSpan || span is URLSpan ||
         InlineStyle.entries.any { it.matches(span) }
     if (isFormatting || isUnsupportedSpan(span)) removeSpan(span)
 }

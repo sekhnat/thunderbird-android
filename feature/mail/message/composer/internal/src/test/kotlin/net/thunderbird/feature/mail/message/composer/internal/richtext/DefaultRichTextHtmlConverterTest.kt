@@ -208,4 +208,24 @@ class DefaultRichTextHtmlConverterTest {
             assertThat(testSubject.isFullySupported(html), name = html).isFalse()
         }
     }
+
+    @Test
+    fun `tables should be converted to HTML and back`() {
+        // Arrange
+        val html = """<div dir="auto">a</div><table style="border-collapse:collapse"><tbody><tr>""" +
+            """<td colspan="2" style="border:1px solid #ccc;padding:2px 6px;text-align:center"><b>b</b></td>""" +
+            "</tr><tr>" +
+            """<td style="border:1px solid #ccc;padding:2px 6px">c</td>""" +
+            """<td style="border:1px solid #ccc;padding:2px 6px;color:#000000;background-color:#ffff00">d</td>""" +
+            """</tr></tbody></table><div dir="auto">e</div>"""
+
+        // Act
+        val text = testSubject.fromHtml(html)
+
+        // Assert
+        assertThat(testSubject.toHtml(text)).isEqualTo(html)
+        assertThat(testSubject.toPlainText(text)).isEqualTo("a\nb\nc\td\ne")
+        assertThat(testSubject.hasFormatting(text)).isTrue()
+        assertThat(testSubject.isFullySupported(html)).isFalse()
+    }
 }

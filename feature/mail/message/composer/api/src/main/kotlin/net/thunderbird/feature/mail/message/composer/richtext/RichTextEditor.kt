@@ -12,6 +12,11 @@ interface RichTextEditor {
      */
     var isFormattingEnabled: Boolean
 
+    /**
+     * Whether tables can be pasted into the text. They are displayed as preview and can't be edited.
+     */
+    var isTableSupportEnabled: Boolean
+
     val hasFormatting: Boolean
 
     /**

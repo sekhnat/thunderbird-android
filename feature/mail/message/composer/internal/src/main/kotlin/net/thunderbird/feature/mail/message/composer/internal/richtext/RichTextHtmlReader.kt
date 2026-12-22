@@ -25,22 +25,38 @@ private val INLINE_STYLES = mapOf(
 private val IGNORED_ELEMENTS = setOf("script", "style", "head", "title", "template", "noscript")
 
 /**
- * Reads the supported formatting of an HTML fragment.
+ * Reads the supported formatting of HTML.
+ *
+ * @param styleSheet Used to read formatting from CSS. If it is `null`, this is only done for tables.
+ * @param isReadingCell Whether the content of a table cell is read. Tables inside of it are read as text.
  */
-internal class RichTextHtmlReader {
+internal class RichTextHtmlReader(
+    private val styleSheet: StyleSheet? = null,
+    private val isReadingCell: Boolean = false,
+) {
     private val lines = mutableListOf<Line>()
 
     /** The line text is added to, or `null` if the next text starts a new line. */
     private var currentLine: Line? = null
 
-    fun read(html: String): Spanned {
-        readChildren(Ksoup.parseBodyFragment(html).body(), Context())
+    /** Whether there was a table that is read as text, because it has too many cells. */
+    var hasTooLargeTable = false
+        private set
+
+    fun read(html: String): Spanned = read(Ksoup.parseBodyFragment(html).body())
+
+    fun read(element: Element, styles: Set<InlineStyle> = emptySet()): Spanned {
+        readChildren(element, Context(styles))
 
         val text = SpannableStringBuilder()
         val blockStyles = lines.mapIndexed { index, line ->
             if (index > 0) text.append('\n')
             val start = text.length
-            text.append(line.finish())
+            when {
+                line.table == null -> text.append(line.finish())
+                line.table.isTooLarge -> text.append(line.table.toPlainText { it.toString() })
+                else -> text.appendTable(line.table)
+            }
             TextRange(start, text.length) to line.blockStyle
         }
         blockStyles.forEach { (range, style) ->
@@ -61,11 +77,14 @@ internal class RichTextHtmlReader {
         }
     }
 
-    private fun readElement(element: Element, context: Context) {
+    private fun readElement(element: Element, parentContext: Context) {
         val name = element.normalName()
+        val css = styleSheet?.stylesOf(element).orEmpty()
+        // Links are usually underlined. That is not something the user chose.
+        val context = if (name == "a") parentContext else parentContext.withCss(css)
         val style = INLINE_STYLES[name]
         when {
-            name in IGNORED_ELEMENTS -> Unit
+            name in IGNORED_ELEMENTS || css.isHidden -> Unit
 
             name == "br" -> {
                 currentLine ?: startLine(context)
@@ -85,12 +104,28 @@ internal class RichTextHtmlReader {
                 currentLine = null
             }
 
+            name == "table" && !isReadingCell -> readTable(element, context)
+
             name == "blockquote" -> readBlock(element, context.copy(blockStyle = BlockStyle.QUOTE))
 
             element.isBlock() -> readBlock(element, context)
 
             else -> readChildren(element, context)
         }
+    }
+
+    private fun readTable(element: Element, context: Context) {
+        val table = TableHtmlReader(styleSheet ?: StyleSheet()).read(element)
+        // Web pages use tables for other things as well, and copying a single cell should only paste its text.
+        if (table == null || table.cells.size == 1) {
+            readBlock(element, context)
+            return
+        }
+
+        element.children().filter { it.normalName() == "caption" }.forEach { readBlock(it, context) }
+        lines += Line(blockStyle = null, table)
+        hasTooLargeTable = hasTooLargeTable || table.isTooLarge
+        currentLine = null
     }
 
     private fun readBlock(element: Element, context: Context) {
@@ -125,9 +160,11 @@ internal class RichTextHtmlReader {
         val blockStyle: BlockStyle? = null,
     ) {
         fun withLink(url: String) = if (LinkUrl.isSafe(url)) copy(linkUrl = url) else this
+
+        fun withCss(css: Map<String, String>) = if (css.isEmpty()) this else copy(styles = styles.withCss(css))
     }
 
-    private class Line(val blockStyle: BlockStyle?) {
+    private class Line(val blockStyle: BlockStyle?, val table: Table? = null) {
         private val text = SpannableStringBuilder()
 
         val isEmpty: Boolean get() = text.isEmpty()

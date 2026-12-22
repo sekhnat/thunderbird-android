@@ -20,4 +20,15 @@
     <string name="rich_text_link_dialog_apply_action">Apply</string>
     <string name="rich_text_link_dialog_cancel_action">Cancel</string>
     <string name="rich_text_link_dialog_remove_action">Remove link</string>
+
+    <string name="rich_text_table_convert_to_text_action">Convert to text</string>
+    <string name="rich_text_table_remove_action">Remove</string>
+    <string name="rich_text_table_too_large_notice">This table is too large, so it was pasted as text.</string>
+    <!-- Read by screen readers. The first number is the number of rows, the second one the number of columns. -->
+    <string name="rich_text_table_description">Table, rows: %1$d, columns: %2$d</string>
+    <!-- Displayed below the first rows of a table in the message composer. -->
+    <plurals name="rich_text_table_more_rows">
+        <item quantity="one">+ %d more row</item>
+        <item quantity="other">+ %d more rows</item>
+    </plurals>
 </resources>

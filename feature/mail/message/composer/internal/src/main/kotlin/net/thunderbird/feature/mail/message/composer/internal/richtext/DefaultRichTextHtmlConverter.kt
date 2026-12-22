@@ -11,13 +11,16 @@ import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConver
 private val INLINE_ELEMENTS = arrayOf("a", "b", "strong", "i", "em", "u", "ins", "s", "strike", "del", "br")
 private val LIST_ELEMENTS = arrayOf("ul", "ol")
 private val BLOCK_ELEMENTS = arrayOf("div", "blockquote", "li", *LIST_ELEMENTS)
+private val TABLE_ELEMENTS = arrayOf("table", "tbody", "tr", "td")
 
 internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
     private val safelist = Safelist.none()
-        .addTags(*INLINE_ELEMENTS, *BLOCK_ELEMENTS)
+        .addTags(*INLINE_ELEMENTS, *BLOCK_ELEMENTS, *TABLE_ELEMENTS)
         .addAttributes(":all", "dir")
         .addAttributes("a", "href")
         .addAttributes("blockquote", "style")
+        .addAttributes("table", "style")
+        .addAttributes("td", "style", "colspan", "rowspan")
         .addProtocols("a", "href", *SAFE_LINK_SCHEMES)
 
     private val outputSettings = Document.OutputSettings().prettyPrint(false)
@@ -33,6 +36,9 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
         val spanned = text as? Spanned ?: SpannedString(text)
         var number = 0
         return spanned.lineRanges().joinToString(separator = "\n") { line ->
+            val table = spanned.tableAt(line.start)
+            if (table != null) return@joinToString table.toPlainText(::toPlainText)
+
             val style = spanned.blockStyleAt(line.start)
             number = if (style == BlockStyle.NUMBERED_LIST) number + 1 else 0
             val prefix = when (style) {
@@ -52,6 +58,7 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
 
         return InlineStyle.entries.any { text.styleSpans(it, 0, text.length).isNotEmpty() } ||
             text.links(0, text.length).isNotEmpty() ||
+            text.hasTables() ||
             (text.hasBlocks() && text.lineRanges().any { !it.isEmpty && text.blockStyleAt(it.start) != null })
     }
 

@@ -17,13 +17,31 @@ internal class RichTextHtmlWriter(text: CharSequence) {
     private var isPreviousCharacterSpace = false
 
     fun write(): String {
-        val lines = text.lineRanges().map { it to text.blockStyleAt(it.start) }
+        val lines = text.lineRanges().map { Line(it, text.blockStyleAt(it.start), text.tableAt(it.start)) }
         var index = 0
         while (index < lines.size) {
-            val style = lines[index].second
-            val block = lines.drop(index).takeWhile { it.second == style }.map { it.first }
-            appendBlock(style, block)
-            index += block.size
+            val line = lines[index]
+            if (line.table == null) {
+                val block = lines.drop(index).takeWhile { it.table == null && it.style == line.style }.map { it.range }
+                appendBlock(line.style, block)
+                index += block.size
+            } else {
+                html.append(line.table.toHtml(isCompact = false))
+                index++
+            }
+        }
+        return html.toString()
+    }
+
+    /**
+     * Writes the content of a table cell. Unlike [write], doesn't add an element around text without lists and quotes.
+     */
+    fun writeCell(): String {
+        if (text.hasBlocks()) return write()
+
+        text.lineRanges().forEachIndexed { index, line ->
+            if (index > 0) html.append("<br>")
+            appendLine(line)
         }
         return html.toString()
     }
@@ -136,6 +154,8 @@ internal class RichTextHtmlWriter(text: CharSequence) {
     private fun encodeAttribute(value: String): String {
         return value.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;")
     }
+
+    private class Line(val range: TextRange, val style: BlockStyle?, val table: Table?)
 
     private data class Tag(val name: String, val attributes: String = "") {
         val openingTag get() = "<$name$attributes>"

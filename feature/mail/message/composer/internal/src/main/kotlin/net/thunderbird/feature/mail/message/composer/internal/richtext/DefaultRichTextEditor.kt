@@ -1,23 +1,37 @@
 package net.thunderbird.feature.mail.message.composer.internal.richtext
 
+import android.content.ClipboardManager
 import android.content.Context
+import android.text.Annotation
 import android.text.Editable
 import android.text.Selection
 import android.text.SpanWatcher
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.TextUtils
 import android.text.TextWatcher
+import android.text.style.TabStopSpan
 import android.text.style.URLSpan
+import android.view.ActionMode
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.Toast
+import androidx.core.view.ViewCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import net.thunderbird.feature.mail.message.composer.internal.R
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditor
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConverter
+
+/** The system fails to save the state of the screen if the text is much larger than this. */
+private const val MAX_TABLE_HTML_LENGTH = 100_000
+
+private const val TAB_WIDTH_EM = 4
+private const val TAB_STOP_COUNT = 20
 
 /**
  * Applies formatting to the text of [editText] and keeps it intact while the text is edited.
@@ -36,6 +50,17 @@ internal class DefaultRichTextEditor(
 
     /** Styles switched on or off without selecting text. They apply to the text typed next. */
     private val typingStyles = mutableMapOf<InlineStyle, Boolean>()
+
+    private val tablePreviews = TablePreviews(editText)
+
+    /** The tables removed last, because undoing that only restores the text. */
+    private var removedTables = emptyList<Annotation>()
+
+    private val tablePasteListener = TablePasteListener(::pasteTables, converter::toPlainText)
+    private var tableActionMode: ActionMode? = null
+
+    /** Whether the user pasted text using the menu, so it is already clear whether it should become a table. */
+    private var isPasting = false
 
     private var textChange: TextChange? = null
     private var hadFormatting = false
@@ -70,7 +95,7 @@ internal class DefaultRichTextEditor(
 
     init {
         editText.addTextChangedListener(textWatcher)
-        updateText { it.normalizeBlocks(editText.textSize) }
+        updateText { normalize(it) }
         hadFormatting = hasFormatting
     }
 
@@ -79,6 +104,18 @@ internal class DefaultRichTextEditor(
             field = value
             typingStyles.clear()
             toolbarContainer.visibility = if (value) View.VISIBLE else View.GONE
+        }
+
+    override var isTableSupportEnabled: Boolean = false
+        set(value) {
+            field = value
+            tablePreviews.onClick = if (value) ::onClick else null
+            ViewCompat.setOnReceiveContentListener(
+                editText,
+                TablePasteListener.MIME_TYPES.takeIf { value },
+                tablePasteListener.takeIf { value },
+            )
+            updateText { normalize(it) }
         }
 
     override val hasFormatting: Boolean get() = converter.hasFormatting(text)
@@ -96,7 +133,8 @@ internal class DefaultRichTextEditor(
         } finally {
             isUpdatingText = false
         }
-        updateText { it.normalizeBlocks(editText.textSize) }
+        removedTables = emptyList()
+        updateText { normalize(it) }
         hadFormatting = hasFormatting
     }
 
@@ -145,6 +183,78 @@ internal class DefaultRichTextEditor(
         }
     }
 
+    private fun pasteTables(content: PastedContent) {
+        val tableHtmlLength = text.tableHtmlLength + content.text.tableHtmlLength
+        val isTooLarge = content.hasTooLargeTable || tableHtmlLength > MAX_TABLE_HTML_LENGTH
+        val canPasteTables = isFormattingEnabled && !isTooLarge
+        val newText = if (canPasteTables) content.text else content.text.withTablesAsText(converter::toPlainText)
+        if (isFormattingEnabled && isTooLarge) {
+            Toast.makeText(editText.context, R.string.rich_text_table_too_large_notice, Toast.LENGTH_LONG).show()
+        }
+
+        isPasting = true
+        text.replaceWithLines(selection, if (isFormattingEnabled) newText else newText.toString())
+        isPasting = false
+        if (canPasteTables) endBlockAfterTable()
+    }
+
+    private fun endBlockAfterTable() {
+        val position = selection.start
+        val isLineEmpty = isLineBreakOrEdge(text, position - 1) && isLineBreakOrEdge(text, position)
+        if (isLineEmpty && text.blockStyleAt(position) != null) {
+            updateText { it.setBlockStyle(TextRange(position, position), style = null, editText.textSize) }
+        }
+    }
+
+    /**
+     * Keyboards have their own way to paste, which only inserts plain text.
+     */
+    private fun replaceKeyboardPaste(range: TextRange) {
+        val pastedText = text.subSequence(range.start, range.end).toString()
+        val containsCells = '\t' in pastedText && '\n' in pastedText
+        if (!isTableSupportEnabled || !isFormattingEnabled || !containsCells) return
+
+        // The keyboard has to be done with its change before the text can be replaced.
+        editText.post {
+            val isUnchanged = range.end <= text.length && TextUtils.regionMatches(
+                text,
+                range.start,
+                pastedText,
+                0,
+                pastedText.length,
+            )
+            val clipboardManager = editText.context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val content = if (isUnchanged) {
+                tablePasteListener.readKeyboardPaste(pastedText, clipboardManager.primaryClip)
+            } else {
+                null
+            }
+            if (content != null) {
+                Selection.setSelection(text, range.start, range.end)
+                pasteTables(content)
+            }
+        }
+    }
+
+    private fun onClick(table: Annotation?) {
+        tableActionMode?.finish()
+        if (table != null) showTableActions(table)
+    }
+
+    private fun showTableActions(annotation: Annotation) {
+        val callback = TableActionModeCallback(
+            contentRect = { tablePreviews.boundsOf(annotation) },
+            onConvertToTextClick = {
+                changeFormatting { it.replaceTableWithText(annotation, converter::toPlainText) }
+            },
+            onRemoveClick = {
+                val position = text.getSpanStart(annotation)
+                if (position >= 0) text.delete(position, position + 1)
+            },
+        )
+        tableActionMode = editText.startActionMode(callback, ActionMode.TYPE_FLOATING)
+    }
+
     private val selection: TextRange
         get() {
             val start = editText.selectionStart.coerceAtLeast(0)
@@ -165,12 +275,15 @@ internal class DefaultRichTextEditor(
     private fun onTextChanged(text: Editable) {
         val change = textChange
         textChange = null
+        tableActionMode?.finish()
         updateText {
             if (change != null) {
                 val inserted = change.applyFormatting(text, typingStyles, isFormattingEnabled)
+                restoreTables(text, change)
+                if (!isPasting && change.isEditOf(text)) replaceKeyboardPaste(inserted)
                 endBlockOnEmptyLine(text, inserted)
             }
-            text.normalizeBlocks(editText.textSize)
+            normalize(text)
         }
         typingStyles.clear()
 
@@ -178,6 +291,23 @@ internal class DefaultRichTextEditor(
             hadFormatting = !hadFormatting
             onFormattingChanged.run()
         }
+    }
+
+    private fun restoreTables(text: Editable, change: TextChange) {
+        val tables = change.removedTables.ifEmpty { removedTables }
+        text.positionsOfMissingTables(change.newRange).zip(tables).forEach { (position, table) ->
+            text.setTable(position, table)
+        }
+        if (change.removedTables.isNotEmpty()) removedTables = change.removedTables
+    }
+
+    private fun normalize(text: Editable) {
+        if (!isTableSupportEnabled) {
+            text.tableAnnotations().forEach { text.replaceTableWithText(it, converter::toPlainText) }
+        }
+        text.normalizeTables(editText.textSize)
+        text.normalizeBlocks(editText.textSize)
+        tablePreviews.update(text)
     }
 
     /**
@@ -196,7 +326,10 @@ internal class DefaultRichTextEditor(
     private fun isLineBreakOrEdge(text: Editable, index: Int) = text.getOrElse(index) { '\n' } == '\n'
 
     private fun changeFormatting(block: (Editable) -> Unit) {
-        updateText(block)
+        updateText {
+            block(it)
+            normalize(it)
+        }
         hadFormatting = hasFormatting
         onFormattingChanged.run()
     }
@@ -212,8 +345,19 @@ internal class DefaultRichTextEditor(
         // Setting a new text replaces the object the watcher is attached to.
         if (text.getSpanStart(selectionWatcher) < 0) {
             text.setSpan(selectionWatcher, 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+            addTabStops()
         }
         updateToolbarState()
+    }
+
+    /**
+     * By default tabs are hardly visible, so the columns of tables that are converted to text can't be told apart.
+     */
+    private fun addTabStops() {
+        for (index in 1..TAB_STOP_COUNT) {
+            val tabStop = TabStopSpan.Standard((index * TAB_WIDTH_EM * editText.textSize).toInt())
+            text.setSpan(tabStop, 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+        }
     }
 
     private fun onSelectionChanged() {
