@@ -47,8 +47,6 @@ internal class LegacyIdentitySignatureWebViewConfigurator(
     ) {
         webview.configureForSignaturePreview(webViewConfig)
         signatureEditText.doAfterTextChanged { signature ->
-            println("[signature] after text changed. from ${signatureHtml.value} to $signature")
-
             signatureHtml.update { signature?.toString() }
         }
 
@@ -57,7 +55,6 @@ internal class LegacyIdentitySignatureWebViewConfigurator(
                 signatureHtml
                     .debounce(PREVIEW_DEBOUNCE)
                     .collect { signature ->
-                        println("[signature] html update to $signature")
                         webview.displayHtmlContentWithInlineAttachments(
                             htmlText = buildSignatureHtmlPreviewText(signature).orEmpty(),
                             attachmentResolver = null,
