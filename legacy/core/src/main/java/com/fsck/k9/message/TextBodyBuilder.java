@@ -25,6 +25,7 @@ class TextBodyBuilder {
     private boolean mSignatureIsHtml = false;
 
     private String mMessageContent;
+    private String mMessageContentHtml;
     private String mSignature;
     private String mQuotedText;
     private InsertableHtmlContent mQuotedTextHtml;
@@ -53,8 +54,8 @@ class TextBodyBuilder {
         // The offset of the user-supplied text/reply in the final text body
         int composedMessageOffset = 0;
 
-        // Get the user-supplied text
-        String text = mMessageContent;
+        // The user-supplied text
+        String text;
 
         // Do we have to modify an existing message to include our reply?
         if (mIncludeQuotedText) {
@@ -65,7 +66,7 @@ class TextBodyBuilder {
             }
 
             // Convert the text to HTML
-            text = textToHtmlFragment(text);
+            text = getMessageContentHtml();
 
             // Save length of the body. This is used when thawing drafts.
             composedMessageLength = text.length();
@@ -112,7 +113,7 @@ class TextBodyBuilder {
 
         } else {
             // Convert the text to HTML
-            text = textToHtmlFragment(text);
+            text = getMessageContentHtml();
 
             composedMessageLength = text.length();
             composedMessageOffset = HTML_AND_BODY_START.length();
@@ -221,8 +222,15 @@ class TextBodyBuilder {
         return mQuotedTextHtml;
     }
 
-    private String textToHtmlFragment(String text) {
-        return HtmlConverter.textToHtmlFragment(text);
+    private String getMessageContentHtml() {
+        return mMessageContentHtml != null ? mMessageContentHtml : HtmlConverter.textToHtmlFragment(mMessageContent);
+    }
+
+    /**
+     * Sets the formatted version of the message content as HTML fragment. Without it, the plain text is converted.
+     */
+    public void setMessageContentHtml(String messageContentHtml) {
+        mMessageContentHtml = messageContentHtml;
     }
 
     public void setSignature(String signature) {

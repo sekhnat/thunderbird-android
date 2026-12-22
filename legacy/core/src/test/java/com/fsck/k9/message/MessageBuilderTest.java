@@ -49,6 +49,8 @@ import org.mockito.ArgumentCaptor;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -487,6 +489,51 @@ public class MessageBuilderTest extends RobolectricTest {
                 return true;
             }
         };
+    }
+
+    @Test
+    public void build_withFormattedText_shouldUseItInHtmlPartOnly() throws Exception {
+        MessageBuilder messageBuilder = createHtmlMessageBuilder()
+                .setText("* item")
+                .setHtmlText("<ul><li>item</li></ul>");
+
+        String message = buildMessage(messageBuilder);
+
+        assertTrue(message, message.contains("\r\n\r\n* item"));
+        assertTrue(message, message.contains("<body><ul><li>item</li></ul></body>"));
+    }
+
+    @Test
+    public void build_withFormattedReplyToPlainText_shouldIncludeQuoteInHtmlPart() throws Exception {
+        MessageBuilder messageBuilder = createHtmlMessageBuilder()
+                .setText("reply")
+                .setHtmlText("<div><b>reply</b></div>")
+                .setQuotedTextMode(QuotedTextMode.SHOW)
+                .setQuotedHtmlContent(null)
+                .setQuotedText("> 1 < 2");
+
+        String message = buildMessage(messageBuilder);
+
+        assertTrue(message, message.contains("reply\r\n\r\n> 1 < 2"));
+        assertTrue(message, message.contains(
+                "<body><div><b>reply</b></div><br><br><div dir=3D\"auto\">&gt; 1 &lt; 2</div></body>"));
+    }
+
+    @Test
+    public void build_withFormattedTextAndTextFormat_shouldNotContainHtml() throws Exception {
+        MessageBuilder messageBuilder = createSimpleMessageBuilder()
+                .setText("reply")
+                .setHtmlText("<div><b>reply</b></div>");
+
+        String message = buildMessage(messageBuilder);
+
+        assertFalse(message, message.contains("<b>"));
+    }
+
+    private String buildMessage(MessageBuilder messageBuilder) throws Exception {
+        messageBuilder.buildAsync(callback);
+        pendingWork.runAllTasks();
+        return getMessageContents(getMessageFromCallback()).replace("=\r\n", "");
     }
 
     private MessageBuilder createSimpleMessageBuilder() {

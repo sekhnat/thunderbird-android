@@ -33,6 +33,7 @@ import com.fsck.k9.mail.internet.MimeMultipart;
 import com.fsck.k9.mail.internet.MimeUtility;
 import com.fsck.k9.mail.internet.TextBody;
 import com.fsck.k9.mailstore.TempFileBody;
+import com.fsck.k9.message.html.HtmlConverter;
 import com.fsck.k9.message.quote.InsertableHtmlContent;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.components.core.logging.Logger;
@@ -60,6 +61,7 @@ public abstract class MessageBuilder {
     private Identity identity;
     private SimpleMessageFormat messageFormat;
     private String text;
+    private String htmlText;
     private List<Attachment> attachments;
     private Map<String, Attachment> inlineAttachments;
     private String signature;
@@ -168,6 +170,9 @@ public abstract class MessageBuilder {
         // Build the body.
         // TODO FIXME - body can be either an HTML or Text part, depending on whether we're in
         // HTML mode or not.  Should probably fix this so we don't mix up html and text parts.
+        if (messageFormat == SimpleMessageFormat.HTML && quotedHtmlContent == null) {
+            quotedHtmlContent = createQuotedHtmlContentFromText();
+        }
         TextBody body = buildText(isDraft);
 
         // text/plain part when messageFormat == MessageFormat.HTML
@@ -226,6 +231,24 @@ public abstract class MessageBuilder {
             // Add the identity to the message.
             message.addHeader(K9.IDENTITY_HEADER, buildIdentityHeader(body, bodyPlain));
         }
+    }
+
+    /**
+     * A formatted reply to a plain text message is sent as HTML, so the quoted text is needed as HTML, too.
+     */
+    private InsertableHtmlContent createQuotedHtmlContentFromText() {
+        if (quotedText == null || quotedText.isEmpty()) {
+            return null;
+        }
+
+        String quotedTextHtml = HtmlConverter.textToHtmlFragment(quotedText);
+        InsertableHtmlContent content = new InsertableHtmlContent();
+        content.setQuotedContent(new StringBuilder(TextBodyBuilder.HTML_AND_BODY_START)
+                .append(quotedTextHtml)
+                .append(TextBodyBuilder.HTML_AND_BODY_END));
+        content.setHeaderInsertionPoint(TextBodyBuilder.HTML_AND_BODY_START.length());
+        content.setFooterInsertionPoint(TextBodyBuilder.HTML_AND_BODY_START.length() + quotedTextHtml.length());
+        return content;
     }
 
     private String buildIdentityHeader(TextBody body, TextBody bodyPlain) {
@@ -328,6 +351,7 @@ public abstract class MessageBuilder {
     private TextBody buildText(boolean isDraft, SimpleMessageFormat simpleMessageFormat) {
         final TextBodyBuilder textBodyBuilder = new TextBodyBuilder(text, settingsManager, htmlSignatureSanitizer,
                 logger);
+        textBodyBuilder.setMessageContentHtml(htmlText);
 
         /*
          * Find out if we need to include the original message as quoted text.
@@ -437,6 +461,14 @@ public abstract class MessageBuilder {
 
     public MessageBuilder setMessageFormat(SimpleMessageFormat messageFormat) {
         this.messageFormat = messageFormat;
+        return this;
+    }
+
+    /**
+     * Sets the formatted version of the text as HTML fragment. It is only used for HTML messages.
+     */
+    public MessageBuilder setHtmlText(String htmlText) {
+        this.htmlText = htmlText;
         return this;
     }
 
