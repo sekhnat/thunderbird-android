@@ -493,6 +493,7 @@ class LegacyAccountStorageHandlerTest {
             outgoingServerSettings = DEFAULT_SERVER_SETTINGS.copy(type = "smtp", port = 465),
             oAuthState = "oauth-state",
             alwaysBcc = "bcc@example.com",
+            isAlwaysBccSelf = true,
             automaticCheckIntervalMinutes = 30,
             displayCount = 100,
             isNotifyNewMail = true,

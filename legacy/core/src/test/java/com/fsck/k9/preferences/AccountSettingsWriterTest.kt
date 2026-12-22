@@ -7,10 +7,12 @@ import assertk.assertions.contains
 import assertk.assertions.first
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import assertk.assertions.prop
 import com.fsck.k9.K9RobolectricTest
 import com.fsck.k9.account.FakeStorageBackedAccountManager
@@ -188,6 +190,39 @@ class AccountSettingsWriterTest : K9RobolectricTest() {
             .isEqualTo(AccountFolderSettings())
     }
 
+    @Test
+    fun `write imports always Bcc myself setting`() = runTest {
+        // Arrange
+        val accountId = AccountIdFactory.create()
+        val testSubject = get<AccountSettingsWriter>()
+        val account = createValidatedAccount(
+            accountId = accountId,
+            importedSettings = mapOf("alwaysBccSelf" to "true"),
+        )
+
+        // Act
+        testSubject.write(account)
+
+        // Assert
+        assertThat(get<LegacyAccountManager>().findById(accountId)).isNotNull()
+            .prop(LegacyAccount::isAlwaysBccSelf).isTrue()
+    }
+
+    @Test
+    fun `write turns always Bcc myself off when importing an older settings file`() = runTest {
+        // Arrange
+        val accountId = AccountIdFactory.create()
+        val testSubject = get<AccountSettingsWriter>()
+        val account = createValidatedAccount(accountId, version = ALWAYS_BCC_SELF_SETTINGS_VERSION - 1)
+
+        // Act
+        testSubject.write(account)
+
+        // Assert
+        assertThat(get<LegacyAccountManager>().findById(accountId)).isNotNull()
+            .prop(LegacyAccount::isAlwaysBccSelf).isFalse()
+    }
+
     private fun createValidatedAccount(
         accountId: AccountId,
         importedSettings: Map<String, String> = emptyMap(),
@@ -223,6 +258,9 @@ class AccountSettingsWriterTest : K9RobolectricTest() {
     private companion object {
         /** The settings version that added the unified folder settings. */
         const val UNIFIED_FOLDER_SETTINGS_VERSION = 114
+
+        /** The settings version that added the "Always Bcc myself" setting. */
+        const val ALWAYS_BCC_SELF_SETTINGS_VERSION = 115
     }
 }
 

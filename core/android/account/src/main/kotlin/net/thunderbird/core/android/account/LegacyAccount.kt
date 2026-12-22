@@ -35,6 +35,7 @@ data class LegacyAccount(
     val outgoingServerSettings: ServerSettings,
     val oAuthState: String? = null,
     val alwaysBcc: String? = null,
+    val isAlwaysBccSelf: Boolean = false,
     val automaticCheckIntervalMinutes: Int = 0,
     val displayCount: Int = 0,
     val isNotifyNewMail: Boolean = false,

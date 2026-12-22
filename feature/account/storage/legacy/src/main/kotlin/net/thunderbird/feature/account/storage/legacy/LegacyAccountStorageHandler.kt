@@ -118,6 +118,7 @@ class LegacyAccountStorageHandler(
             ),
             oAuthState = storage.getStringOrNull(keyGen.create("oAuthState")),
             alwaysBcc = storage.getStringOrNull(keyGen.create("alwaysBcc")),
+            isAlwaysBccSelf = storage.getBoolean(keyGen.create("alwaysBccSelf"), false),
             automaticCheckIntervalMinutes = storage.getInt(
                 keyGen.create("automaticCheckIntervalMinutes"),
                 AccountDefaultsProvider.DEFAULT_SYNC_INTERVAL,
@@ -348,6 +349,7 @@ class LegacyAccountStorageHandler(
             )
             editor.putString(keyGen.create("oAuthState"), oAuthState)
             editor.putString(keyGen.create("alwaysBcc"), alwaysBcc)
+            editor.putBoolean(keyGen.create("alwaysBccSelf"), isAlwaysBccSelf)
             editor.putInt(keyGen.create("automaticCheckIntervalMinutes"), automaticCheckIntervalMinutes)
             editor.putInt(keyGen.create("idleRefreshMinutes"), idleRefreshMinutes)
             editor.putInt(keyGen.create("displayCount"), displayCount)

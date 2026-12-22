@@ -77,6 +77,9 @@ class AccountSettingsDescriptions {
         s.put("alwaysBcc", Settings.versions(
                 new V(11, new StringSetting(""))
         ));
+        s.put("alwaysBccSelf", Settings.versions(
+                new V(115, new BooleanSetting(false))
+        ));
         s.put("alwaysShowCcBcc", Settings.versions(
                 new V(13, new BooleanSetting(false))
         ));

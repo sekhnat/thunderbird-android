@@ -152,6 +152,7 @@ internal class AccountSettingsWriter(
             identities = identities,
             senderName = identities.first().name,
             alwaysBcc = string("alwaysBcc"),
+            isAlwaysBccSelf = bool("alwaysBccSelf"),
             automaticCheckIntervalMinutes = int("automaticCheckIntervalMinutes"),
             displayCount = int("displayCount"),
             isNotifyNewMail = bool("notifyNewMail"),
