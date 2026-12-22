@@ -70,6 +70,33 @@ class ComposeMessageFormatDeciderTest {
     }
 
     @Test
+    fun `auto mode should use HTML for formatted text`() {
+        listOf(NO_QUOTE, SHOWN_TEXT_QUOTE, HIDDEN_TEXT_QUOTE).forEach { quote ->
+            // Arrange
+            val testSubject = ComposeMessageFormatDecider(quote)
+
+            // Act
+            val result = testSubject.decide(
+                accountMessageFormat = MessageFormat.AUTO,
+                identity = createIdentity(htmlSignature = false),
+                action = Action.REPLY,
+                isForceTextMessageFormat = false,
+                hasFormatting = true,
+            )
+
+            // Assert
+            assertThat(result).isEqualTo(HTML)
+        }
+    }
+
+    @Test
+    fun `formatted text should not override anything that requires text`() {
+        assertThat(decideForFormattedText(MessageFormat.TEXT, NO_QUOTE, isForceText = false)).isEqualTo(TEXT)
+        assertThat(decideForFormattedText(MessageFormat.AUTO, NO_QUOTE, isForceText = true)).isEqualTo(TEXT)
+        assertThat(decideForFormattedText(MessageFormat.AUTO, EDITED_QUOTE, isForceText = false)).isEqualTo(TEXT)
+    }
+
+    @Test
     fun `text account format should always use text`() {
         // Arrange
         val testSubject = ComposeMessageFormatDecider(SHOWN_HTML_QUOTE)
@@ -137,6 +164,15 @@ class ComposeMessageFormatDeciderTest {
         // Assert
         assertThat(result).isEqualTo(expected)
     }
+
+    private fun decideForFormattedText(format: MessageFormat, quote: QuotedTextState, isForceText: Boolean) =
+        ComposeMessageFormatDecider(quote).decide(
+            accountMessageFormat = format,
+            identity = createIdentity(htmlSignature = false),
+            action = Action.REPLY,
+            isForceTextMessageFormat = isForceText,
+            hasFormatting = true,
+        )
 
     private fun createIdentity(htmlSignature: Boolean) = Identity(
         signature = "-- signature",

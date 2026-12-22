@@ -13,19 +13,21 @@ class ComposeMessageFormatDecider(
         identity: Identity,
         action: Action,
         isForceTextMessageFormat: Boolean,
+        hasFormatting: Boolean = false,
     ) = when {
         accountMessageFormat == MessageFormat.TEXT -> SimpleMessageFormat.TEXT
         // An edited quote is converted to plain text, so we can't use HTML
         quotedTextState.isForcePlainText() && quotedTextState.includeQuotedText() -> SimpleMessageFormat.TEXT
         // PGP inline doesn't play well with HTML
         isForceTextMessageFormat -> SimpleMessageFormat.TEXT
+        accountMessageFormat == MessageFormat.AUTO && hasFormatting -> SimpleMessageFormat.HTML
         accountMessageFormat == MessageFormat.AUTO -> decideAuto(identity, action)
         // accountMessageFormat == MessageFormat.TEXT
         else -> SimpleMessageFormat.HTML
     }
 
     /**
-     * MessageFormat.AUTO picks TEXT when possible, unless the signature or included quote require HTML.
+     * MessageFormat.AUTO picks TEXT when possible, unless the text, signature or included quote require HTML.
      */
     private fun decideAuto(identity: Identity, action: Action) = when {
         quotedTextState.includeQuotedText() && quotedTextState.isQuotedTextText() -> SimpleMessageFormat.TEXT

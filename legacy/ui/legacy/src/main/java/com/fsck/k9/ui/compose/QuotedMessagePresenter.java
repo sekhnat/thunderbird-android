@@ -292,7 +292,9 @@ public class QuotedMessagePresenter implements QuotedTextState {
                     // Grab our reply text.
                     bodyText = text.substring(bodyOffset, bodyOffset + bodyLength);
                 }
-                view.setMessageContentCharacters(HtmlConverter.htmlToText(bodyText));
+                if (!messageCompose.restoreFormattedText(bodyText)) {
+                    view.setMessageContentCharacters(HtmlConverter.htmlToText(bodyText));
+                }
 
                 // Regenerate the quoted html without our user content in it.
                 StringBuilder quotedHTML = new StringBuilder();

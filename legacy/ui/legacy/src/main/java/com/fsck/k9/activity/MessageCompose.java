@@ -140,6 +140,7 @@ import net.thunderbird.components.core.outcome.OutcomeKt;
 import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.account.LegacyAccountManager;
+import net.thunderbird.core.android.account.MessageFormat;
 import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.core.android.common.camera.CameraCaptureHandler;
 import net.thunderbird.core.android.common.startup.DatabaseUpgradeInterceptor;
@@ -149,7 +150,9 @@ import net.thunderbird.core.common.exception.MessagingException;
 import net.thunderbird.core.common.mail.Flag;
 import net.thunderbird.core.featureflag.FeatureFlagProvider;
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey;
+import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey;
 import net.thunderbird.core.preference.GeneralSettingsManager;
+import net.thunderbird.core.ui.theme.api.Theme;
 import net.thunderbird.core.ui.theme.manager.ThemeManager;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
@@ -158,6 +161,9 @@ import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
 import net.thunderbird.feature.mail.message.MessageId;
 import net.thunderbird.feature.mail.message.MessageIdFactory;
 import net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundConfirmationDialogFragmentFactory;
+import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditor;
+import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditorFactory;
+import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConverter;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
 import net.thunderbird.feature.mail.message.composer.signature.SignaturePreviewWebView;
 import net.thunderbird.feature.notification.api.command.outcome.CommandExecutionFailed;
@@ -200,6 +206,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private final DatabaseUpgradeInterceptor databaseUpgradeInterceptor = DI.get(DatabaseUpgradeInterceptor.class);
     private static final int DIALOG_CHOOSE_IDENTITY = 3;
     private static final int DIALOG_CONFIRM_DISCARD = 4;
+    private static final int DIALOG_CONFIRM_PLAIN_TEXT = 5;
 
     public static final String ACTION_COMPOSE = "com.fsck.k9.intent.action.COMPOSE";
     public static final String ACTION_REPLY = "com.fsck.k9.intent.action.REPLY";
@@ -324,6 +331,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private EditText signatureView;
     private MessageWebView signatureHtmlPreview;
     private EditText messageContentView;
+    @Nullable
+    private RichTextEditor richTextEditor;
+    private boolean isFormattingLossConfirmed = false;
     private LinearLayout attachmentsView;
 
     private String referencedMessageIds;
@@ -433,6 +443,13 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         messageContentView = findViewById(R.id.message_content);
         messageContentView.getInputExtras(true).putBoolean("allowEmoji", true);
         applyIncognitoKeyboardSetting(messageContentView);
+        if (featureFlagProvider.provide(GeneratedFeatureFlagKey.USE_RICH_TEXT_COMPOSER).isEnabled()) {
+            richTextEditor = DI.get(RichTextEditorFactory.class).create(
+                    messageContentView,
+                    findViewById(R.id.message_compose_rich_text_toolbar),
+                    themeManager.getMessageComposeTheme() == Theme.DARK,
+                    this::onFormattingChanged);
+        }
 
         attachmentsView = findViewById(R.id.attachments);
 
@@ -912,7 +929,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 .setIdentity(identity)
                 .setReplyTo(replyToPresenter.getAddresses())
                 .setMessageFormat(currentMessageFormat)
-                .setText(CrLfConverter.toCrLf(messageContentView.getText()))
+                .setText(CrLfConverter.toCrLf(hasFormatting() ? richTextEditor.getPlainText() : messageContentView.getText()))
+                .setHtmlText(hasFormatting() ? richTextEditor.getHtml() : null)
                 .setAttachments(attachmentPresenter.getAttachments())
                 .setInlineAttachments(attachmentPresenter.getInlineAttachments())
                 .setSignature(CrLfConverter.toCrLf(signatureView.getText()))
@@ -993,6 +1011,11 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
     public void performSendAfterChecks() {
         if (sendMessageHasBeenTriggered) {
+            return;
+        }
+
+        if (hasFormatting() && currentMessageFormat == SimpleMessageFormat.TEXT && !isFormattingLossConfirmed) {
+            showDialog(DIALOG_CONFIRM_PLAIN_TEXT);
             return;
         }
 
@@ -1489,6 +1512,16 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                             }
                         })
                         .create();
+            case DIALOG_CONFIRM_PLAIN_TEXT:
+                return new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.message_compose_confirm_plain_text_title)
+                        .setMessage(R.string.message_compose_confirm_plain_text_message)
+                        .setPositiveButton(R.string.message_compose_confirm_plain_text_send_action, (dialog, whichButton) -> {
+                            isFormattingLossConfirmed = true;
+                            performSendAfterChecks();
+                        })
+                        .setNegativeButton(com.fsck.k9.ui.base.R.string.cancel_action, null)
+                        .create();
             case DIALOG_CONFIRM_DISCARD_ON_BACK:
                 return new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.confirm_discard_draft_message_title)
@@ -1884,20 +1917,54 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         }
     }
 
-    private void setCurrentMessageFormat(SimpleMessageFormat format) {
-        // This method will later be used to enable/disable the rich text editing mode.
+    private boolean hasFormatting() {
+        return richTextEditor != null && richTextEditor.getHasFormatting();
+    }
 
-        currentMessageFormat = format;
+    private void onFormattingChanged() {
+        changesMadeSinceLastSave = true;
+        updateMessageFormat();
+    }
+
+    /**
+     * Restores the text of a draft including its formatting.
+     *
+     * @return {@code false} if the text has no formatting or can't be formatted, and should be restored as plain text.
+     */
+    public boolean restoreFormattedText(String html) {
+        if (richTextEditor == null || account.getMessageFormat() == MessageFormat.TEXT) {
+            return false;
+        }
+
+        RichTextHtmlConverter converter = DI.get(RichTextHtmlConverter.class);
+        if (!converter.hasFormatting(converter.fromHtml(html))) {
+            return false;
+        }
+
+        richTextEditor.setHtml(html);
+        return true;
     }
 
     public void updateMessageFormat() {
-        SimpleMessageFormat messageFormat = messageFormatDecider.decide(
+        currentMessageFormat = decideMessageFormat(hasFormatting());
+
+        if (richTextEditor != null) {
+            boolean canFormatText = decideMessageFormat(true) == SimpleMessageFormat.HTML;
+            if (!canFormatText && richTextEditor.isFormattingEnabled() && hasFormatting()) {
+                Toast.makeText(this, R.string.message_compose_plain_text_formatting_notice, Toast.LENGTH_LONG).show();
+            }
+            richTextEditor.setFormattingEnabled(canFormatText);
+        }
+    }
+
+    private SimpleMessageFormat decideMessageFormat(boolean hasFormatting) {
+        return messageFormatDecider.decide(
                 account.getMessageFormat(),
                 identity,
                 action,
-                recipientPresenter.isForceTextMessageFormat()
+                recipientPresenter.isForceTextMessageFormat(),
+                hasFormatting
         );
-        setCurrentMessageFormat(messageFormat);
     }
 
     @Override

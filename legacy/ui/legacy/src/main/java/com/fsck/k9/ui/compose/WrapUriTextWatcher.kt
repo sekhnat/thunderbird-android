@@ -2,13 +2,14 @@ package com.fsck.k9.ui.compose
 
 import android.text.Editable
 import android.text.TextWatcher
+import android.text.style.URLSpan
 import com.fsck.k9.message.html.UriMatcher
 
 private const val NO_INDEX = -1
 private const val MINIMUM_URI_LENGTH = 2 // scheme name + colon
 
 /**
- * Wraps inserted URIs in angle brackets.
+ * Wraps inserted URIs in angle brackets, unless they are already links.
  */
 class WrapUriTextWatcher : TextWatcher {
     private var insertedStartIndex = NO_INDEX
@@ -32,7 +33,8 @@ class WrapUriTextWatcher : TextWatcher {
 
         if (s != null && insertedStartIndex != NO_INDEX) {
             val insertedText = s.subSequence(insertedStartIndex, insertedEndIndex)
-            if (UriMatcher.isValidUri(insertedText)) {
+            val isLink = s.getSpans(insertedStartIndex, insertedEndIndex, URLSpan::class.java).isNotEmpty()
+            if (!isLink && UriMatcher.isValidUri(insertedText)) {
                 s.insert(insertedEndIndex, ">")
                 s.insert(insertedStartIndex, "<")
             }

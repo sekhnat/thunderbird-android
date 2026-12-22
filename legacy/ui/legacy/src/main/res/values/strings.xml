@@ -215,6 +215,10 @@
 
     <string name="message_compose_subject_hint">Subject</string>
     <string name="message_compose_content_hint">Message text</string>
+    <string name="message_compose_plain_text_formatting_notice">This message can only be sent as plain text. Formatting will be lost.</string>
+    <string name="message_compose_confirm_plain_text_title">Send without formatting?</string>
+    <string name="message_compose_confirm_plain_text_message">This message will be sent as plain text, so its formatting will be lost.</string>
+    <string name="message_compose_confirm_plain_text_send_action">Send</string>
     <string name="message_compose_signature_hint">Signature</string>
     <string name="message_compose_quote_header_separator">-------- Original Message --------</string>
     <string name="message_compose_quote_header_subject">Subject:</string>
