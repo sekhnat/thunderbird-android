@@ -18,7 +18,7 @@ internal object TabSeparatedText {
         if (!isTable || isIndentation) return null
 
         val cells = rows.flatMapIndexed { row, values ->
-            values.mapIndexed { column, value -> TableCell(SpannedString(value), row, column) }
+            values.mapIndexed { column, value -> TableCell(SpannedString(value.trim()), row, column) }
         }
         return Table(rows.size, columnCount, cells)
     }

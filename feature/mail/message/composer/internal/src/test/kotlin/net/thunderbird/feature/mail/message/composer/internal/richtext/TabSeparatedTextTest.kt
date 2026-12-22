@@ -16,6 +16,11 @@ class TabSeparatedTextTest {
     }
 
     @Test
+    fun `should remove the padding of number formats`() {
+        assertThat(parse("a\t Rs1 \r\nb\t Rs- \r\n")).isNotNull().containsExactly("a", "Rs1", "b", "Rs-")
+    }
+
+    @Test
     fun `should read quoted values with line breaks`() {
         assertThat(parse("\"a\n\"\"b\"\"\"\tc\n\"d\"\te")).isNotNull().containsExactly("a\n\"b\"", "c", "\"d\"", "e")
     }

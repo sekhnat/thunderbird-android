@@ -3,6 +3,7 @@ package net.thunderbird.feature.mail.message.composer.internal.richtext
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.net.Uri
 import android.os.Looper
 import android.os.Parcel
 import android.text.TextUtils
@@ -27,6 +28,27 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowToast
 
 private const val TABLE_HTML = "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>"
+
+/** What Excel for Android puts on the clipboard. The definitions of the classes are not included. */
+private const val EXCEL_TEXT = "Item A\t Rs1 \r\nItem B\t Rs- \r\n"
+private const val EXCEL_HTML = """<body link="#0563C1" vlink="#954F72">
+
+<table width=285 style='border-collapse:collapse;width:214pt'>
+<!--StartFragment-->
+ <col width=207 style='width:155pt'>
+ <col width=78 style='width:59pt'>
+ <tr height=20 style='height:15.0pt'>
+  <td width=207 height=20 class=xl75 style='width:155pt;height:15.0pt'>Item A</td>
+  <td width=78 class=xl76 align=right style='width:59pt'><span style='mso-spacerun:yes'> </span>Rs1<span style='mso-spacerun:yes'> </span></td>
+ </tr>
+ <tr height=20 style='height:15.0pt'>
+  <td height=20 class=xl77 style='height:15.0pt'>Item B</td>
+  <td class=xl78 align=right><span style='mso-spacerun:yes'> </span>Rs-<span style='mso-spacerun:yes'> </span></td>
+ </tr>
+<!--EndFragment-->
+</table>
+
+</body>"""
 
 @RunWith(RobolectricTestRunner::class)
 class TablePasteTest {
@@ -60,6 +82,39 @@ class TablePasteTest {
 
         // Assert
         assertThat(testSubject.html).isEqualTo("${table("ab", "cd")}<div dir=\"auto\"><br></div>")
+    }
+
+    @Test
+    fun `should paste cells copied in Excel for Android`() {
+        // Arrange
+        val mimeTypes = arrayOf("Text", "Bitmap", "HTML Format", "text/html", "text/plain")
+        val item = ClipData.Item(EXCEL_TEXT, EXCEL_HTML, null, Uri.parse("content://com.microsoft.office.excel"))
+
+        // Act
+        paste(ClipData("", mimeTypes, item))
+
+        // Assert
+        val css = "border:1px solid #ccc;padding:2px 6px"
+        assertThat(testSubject.html.substringBefore("<div")).isEqualTo(
+            """<table style="border-collapse:collapse"><tbody>""" +
+                """<tr><td style="$css">Item A</td><td style="$css;text-align:right">Rs1</td></tr>""" +
+                """<tr><td style="$css">Item B</td><td style="$css;text-align:right">Rs-</td></tr></tbody></table>""",
+        )
+        assertThat(testSubject.plainText).isEqualTo("Item A\tRs1\nItem B\tRs-\n")
+    }
+
+    @Test
+    fun `should paste cells copied in Excel for Android using the keyboard`() {
+        // Arrange
+        setClipboard(ClipData.newHtmlText("", EXCEL_TEXT, EXCEL_HTML))
+
+        // Act
+        editText.text.append(EXCEL_TEXT)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        // Assert
+        assertThat(testSubject.html).contains("text-align:right\">Rs1</td>")
+        assertThat(testSubject.plainText).isEqualTo("Item A\tRs1\nItem B\tRs-\n")
     }
 
     @Test
