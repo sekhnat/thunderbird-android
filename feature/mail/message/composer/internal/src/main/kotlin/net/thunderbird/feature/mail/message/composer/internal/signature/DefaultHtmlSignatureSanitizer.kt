@@ -1,6 +1,7 @@
 package net.thunderbird.feature.mail.message.composer.internal.signature
 
 import com.fleeksoft.ksoup.Ksoup
+import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.safety.Safelist
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer
 
@@ -15,10 +16,18 @@ import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSani
  */
 internal class DefaultHtmlSignatureSanitizer : HtmlSignatureSanitizer {
     private val safelist: Safelist = Safelist.relaxed()
+        .addTags("s", "del", "ins")
         .addAttributes(":all", "style", "class", "dir")
         .addProtocols("a", "href", "http", "https", "mailto", "tel")
         .addProtocols("img", "src", "http", "https", "data", "cid")
 
+    // Pretty printing adds line breaks around some inline elements, which are displayed as spaces.
+    private val outputSettings = Document.OutputSettings().prettyPrint(false)
+
     override fun sanitize(html: String): String =
-        if (html.isEmpty()) html else Ksoup.clean(bodyHtml = html, safelist = safelist)
+        if (html.isEmpty()) {
+            html
+        } else {
+            Ksoup.clean(bodyHtml = html, safelist = safelist, baseUri = "", outputSettings = outputSettings)
+        }
 }

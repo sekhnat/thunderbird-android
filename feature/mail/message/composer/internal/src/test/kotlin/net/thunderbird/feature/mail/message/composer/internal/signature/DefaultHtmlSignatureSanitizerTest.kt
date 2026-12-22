@@ -12,6 +12,18 @@ class DefaultHtmlSignatureSanitizerTest {
     private val testSubject = DefaultHtmlSignatureSanitizer()
 
     @Test
+    fun `should keep struck through text`() {
+        // Arrange
+        val html = "new<s>old</s><del>older</del>"
+
+        // Act
+        val result = testSubject.sanitize(html)
+
+        // Assert
+        assertThat(result).isEqualTo(html)
+    }
+
+    @Test
     fun `sanitize should return empty string when input is empty`() {
         // Arrange
         val input = ""
