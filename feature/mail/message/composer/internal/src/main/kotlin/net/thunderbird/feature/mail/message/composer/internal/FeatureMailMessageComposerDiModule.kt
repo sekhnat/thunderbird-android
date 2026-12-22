@@ -4,7 +4,11 @@ import net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundCo
 import net.thunderbird.feature.mail.message.composer.html.MessageComposerHtmlSettingsProvider
 import net.thunderbird.feature.mail.message.composer.internal.dialog.DefaultSentFolderNotFoundConfirmationDialogFragmentFactory
 import net.thunderbird.feature.mail.message.composer.internal.html.DefaultMessageComposerHtmlSettingsProvider
+import net.thunderbird.feature.mail.message.composer.internal.richtext.DefaultRichTextEditorFactory
+import net.thunderbird.feature.mail.message.composer.internal.richtext.DefaultRichTextHtmlConverter
 import net.thunderbird.feature.mail.message.composer.internal.signature.DefaultHtmlSignatureSanitizer
+import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditorFactory
+import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConverter
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer
 import org.koin.dsl.module
 
@@ -16,4 +20,11 @@ val featureMailMessageComposerDiModule = module {
         DefaultMessageComposerHtmlSettingsProvider(themeManager = get())
     }
     single<HtmlSignatureSanitizer> { DefaultHtmlSignatureSanitizer() }
+    single<RichTextHtmlConverter> { DefaultRichTextHtmlConverter() }
+    factory<RichTextEditorFactory> {
+        DefaultRichTextEditorFactory(
+            converter = get(),
+            themeProvider = get(),
+        )
+    }
 }
