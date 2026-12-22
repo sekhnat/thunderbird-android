@@ -2,6 +2,8 @@ package com.fsck.k9.activity.setup
 
 import com.fsck.k9.EmailAddressValidator
 import com.fsck.k9.activity.account.identity.LegacyIdentitySignatureWebViewConfigurator
+import com.fsck.k9.activity.account.identity.SignatureEditMode
+import com.fsck.k9.activity.account.identity.SignatureFormatter
 import com.fsck.k9.activity.setup.AccountSetupCompositionContract.Effect
 import com.fsck.k9.activity.setup.AccountSetupCompositionContract.Effect.Back
 import com.fsck.k9.activity.setup.AccountSetupCompositionContract.Effect.DoneUpdatingAccount
@@ -14,6 +16,8 @@ import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.resources.StringsResourceManager
+import net.thunderbird.core.featureflag.FeatureFlagProvider
+import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.ui.contract.mvi.BaseViewModel
 import net.thunderbird.feature.account.AccountIdFactory
 
@@ -23,7 +27,12 @@ internal class AccountSetupCompositionViewModel(
     private val emailAddressValidator: EmailAddressValidator,
     private val legacyIdentitySignatureWebViewConfigurator: LegacyIdentitySignatureWebViewConfigurator,
     accountUuid: String,
+    private val signatureFormatter: SignatureFormatter,
+    featureFlagProvider: FeatureFlagProvider,
 ) : BaseViewModel<State, Event, Effect>(initialState = State.EMPTY) {
+    private val isSignatureFormattingAvailable =
+        featureFlagProvider.provide(GeneratedFeatureFlagKey.USE_RICH_TEXT_COMPOSER).isEnabled()
+
     private val signatureLocations = persistentListOf(
         Pair(1, resources.stringResource(R.string.account_settings_signature__location_before_quoted_text)),
         Pair(2, resources.stringResource(R.string.account_settings_signature__location_after_quoted_text)),
@@ -34,6 +43,7 @@ internal class AccountSetupCompositionViewModel(
 
     init {
         loadState()
+        updateSignatureEditMode(preferHtmlSource = false)
     }
 
     override fun event(event: Event) {
@@ -73,13 +83,11 @@ internal class AccountSetupCompositionViewModel(
                 state.copy(selectedSignatureLocations = event.signatureLocation)
             }
 
-            is Event.SignatureChange -> updateState { state ->
-                account = account.copy(signature = event.signature)
-                state.copy(
-                    signature = account.signature ?: "",
-                    signaturePreviewHtmlText = account.signature.buildSignatureHtmlPreviewText(),
-                )
-            }
+            is Event.SignatureChange -> updateSignature(event.signature)
+
+            is Event.SignatureEditModeClick -> updateSignatureEditMode(
+                preferHtmlSource = state.value.signatureEditMode == SignatureEditMode.FORMATTED,
+            )
 
             is Event.SavePressed -> {
                 saveAccount()
@@ -110,6 +118,7 @@ internal class AccountSetupCompositionViewModel(
                     Pair(2, resources.stringResource(R.string.account_settings_signature__location_after_quoted_text))
                 },
                 saveSignatureAsHtml = account.signatureIsHtml,
+                isSignatureFormattingAvailable = isSignatureFormattingAvailable,
                 signaturePreviewHtmlText = account.signature.buildSignatureHtmlPreviewText(),
                 webViewConfig = legacyIdentitySignatureWebViewConfigurator.buildWebConfig(),
             )
@@ -150,8 +159,45 @@ internal class AccountSetupCompositionViewModel(
     }
 
     private fun handleOnFormatSignatureAsHtmlCheck(event: Event.OnFormatSignatureAsHtmlCheck) {
+        if (isSignatureFormattingAvailable && event.checked != account.signatureIsHtml) {
+            val signature = account.signature.orEmpty()
+            updateSignature(
+                if (event.checked) {
+                    signatureFormatter.convertToHtml(signature)
+                } else {
+                    signatureFormatter.convertToPlainText(signature)
+                },
+            )
+        }
+
         account = account.copy(signatureIsHtml = event.checked)
         updateState { it.copy(saveSignatureAsHtml = event.checked) }
+        updateSignatureEditMode(preferHtmlSource = false)
+    }
+
+    private fun updateSignature(signature: String) {
+        account = account.copy(signature = signature)
+        updateState { state ->
+            state.copy(
+                signature = signature,
+                canFormatSignature = signatureFormatter.canFormat(signature),
+                signaturePreviewHtmlText = signature.buildSignatureHtmlPreviewText(),
+            )
+        }
+    }
+
+    private fun updateSignatureEditMode(preferHtmlSource: Boolean) {
+        val signature = account.signature.orEmpty()
+        updateState { state ->
+            state.copy(
+                signatureEditMode = signatureFormatter.selectEditMode(
+                    signature = signature,
+                    isHtml = account.signatureIsHtml,
+                    preferHtmlSource = preferHtmlSource || !isSignatureFormattingAvailable,
+                ),
+                canFormatSignature = signatureFormatter.canFormat(signature),
+            )
+        }
     }
 
     private fun String?.buildSignatureHtmlPreviewText(): String? {

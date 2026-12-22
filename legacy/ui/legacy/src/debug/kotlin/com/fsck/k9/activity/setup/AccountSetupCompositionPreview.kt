@@ -28,6 +28,7 @@ internal fun AccountSetupCompositionUseSignaturePreview() {
                 ),
             ),
             saveActionEnabled = false,
+            richTextEditorFactory = { _, _, _, _ -> error("Not available in previews") },
             onEvent = {},
         )
     }
@@ -55,6 +56,7 @@ internal fun AccountSetupCompositionDontUseSignaturePreview() {
                 saveSignatureAsHtml = false,
             ),
             saveActionEnabled = true,
+            richTextEditorFactory = { _, _, _, _ -> error("Not available in previews") },
             onEvent = {},
         )
     }

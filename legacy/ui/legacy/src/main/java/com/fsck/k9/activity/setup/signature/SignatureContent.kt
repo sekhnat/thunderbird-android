@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.fsck.k9.activity.account.identity.LegacyIdentitySignatureWebViewConfigurator
+import com.fsck.k9.activity.account.identity.SignatureEditMode
 import com.fsck.k9.activity.setup.AccountSetupCompositionContract
 import com.fsck.k9.activity.setup.AccountSetupCompositionContract.Event
 import com.fsck.k9.ui.R
@@ -40,11 +41,13 @@ import net.thunderbird.components.ui.bolt.atom.textfield.TextFieldOutlined
 import net.thunderbird.components.ui.bolt.molecule.input.CheckboxInput
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.android.webkit.WebViewConfig
+import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditorFactory
 import net.thunderbird.feature.mail.message.composer.signature.configureForSignaturePreview
 
 @Composable
 internal fun SignatureContent(
     state: AccountSetupCompositionContract.State,
+    richTextEditorFactory: RichTextEditorFactory,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -63,7 +66,7 @@ internal fun SignatureContent(
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
-            SignatureSettings(state = state, onEvent = onEvent)
+            SignatureSettings(state = state, richTextEditorFactory = richTextEditorFactory, onEvent = onEvent)
         }
     }
 }
@@ -71,6 +74,7 @@ internal fun SignatureContent(
 @Composable
 private fun SignatureSettings(
     state: AccountSetupCompositionContract.State,
+    richTextEditorFactory: RichTextEditorFactory,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -88,21 +92,10 @@ private fun SignatureSettings(
             modifier = Modifier.padding(horizontal = BoltTheme.spacings.double),
         )
         Spacer(modifier = Modifier.height(BoltTheme.spacings.default))
-        TextFieldOutlined(
-            isSingleLine = false,
-            label = stringResource(
-                id = if (state.saveSignatureAsHtml) {
-                    R.string.account_settings_signature_html_label
-                } else {
-                    R.string.account_settings_signature_label
-                },
-            ),
-            value = state.signature,
-            onValueChange = { onEvent(Event.SignatureChange(it)) },
-            modifier = Modifier
-                .padding(horizontal = BoltTheme.spacings.double)
-                .fillMaxWidth(),
-        )
+        SignatureField(state = state, richTextEditorFactory = richTextEditorFactory, onEvent = onEvent)
+        if (state.isSignatureFormattingAvailable && state.saveSignatureAsHtml) {
+            SignatureEditModeButton(state = state, onEvent = onEvent)
+        }
         AnimatedVisibility(
             visible = state.signature.isNotBlank(),
             enter = fadeIn(),
@@ -120,11 +113,71 @@ private fun SignatureSettings(
         SignaturePreview(
             signaturePreviewHtmlText = state.signaturePreviewHtmlText,
             webViewConfig = state.webViewConfig,
-            isHtmlSignature = state.saveSignatureAsHtml,
+            isVisible = state.signatureEditMode == SignatureEditMode.HTML_SOURCE,
             modifier = Modifier.padding(horizontal = BoltTheme.spacings.double),
         )
 
         SignatureLocation(state, onEvent)
+    }
+}
+
+@Composable
+private fun SignatureField(
+    state: AccountSetupCompositionContract.State,
+    richTextEditorFactory: RichTextEditorFactory,
+    onEvent: (Event) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fieldModifier = modifier
+        .padding(horizontal = BoltTheme.spacings.double)
+        .fillMaxWidth()
+    if (state.signatureEditMode == SignatureEditMode.FORMATTED) {
+        FormattedSignatureField(
+            signatureHtml = state.signature,
+            onSignatureChange = { onEvent(Event.SignatureChange(it)) },
+            label = stringResource(R.string.account_settings_signature_label),
+            richTextEditorFactory = richTextEditorFactory,
+            modifier = fieldModifier,
+        )
+    } else {
+        TextFieldOutlined(
+            isSingleLine = false,
+            label = stringResource(
+                id = if (state.saveSignatureAsHtml) {
+                    R.string.account_settings_signature_html_label
+                } else {
+                    R.string.account_settings_signature_label
+                },
+            ),
+            value = state.signature,
+            onValueChange = { onEvent(Event.SignatureChange(it)) },
+            modifier = fieldModifier,
+        )
+    }
+}
+
+@Composable
+private fun SignatureEditModeButton(
+    state: AccountSetupCompositionContract.State,
+    onEvent: (Event) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isFormatted = state.signatureEditMode == SignatureEditMode.FORMATTED
+    Column(modifier = modifier.padding(horizontal = BoltTheme.spacings.double)) {
+        ButtonText(
+            text = stringResource(
+                if (isFormatted) {
+                    R.string.account_settings_signature_edit_html_action
+                } else {
+                    R.string.account_settings_signature_edit_formatted_action
+                },
+            ),
+            enabled = isFormatted || state.canFormatSignature,
+            onClick = { onEvent(Event.SignatureEditModeClick) },
+        )
+        if (!state.canFormatSignature) {
+            TextLabelSmall(text = stringResource(R.string.account_settings_signature_formatting_not_supported))
+        }
     }
 }
 
@@ -157,11 +210,11 @@ private fun SignatureLocation(
 private fun SignaturePreview(
     signaturePreviewHtmlText: String?,
     webViewConfig: WebViewConfig?,
-    isHtmlSignature: Boolean,
+    isVisible: Boolean,
     modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
-        visible = isHtmlSignature && webViewConfig != null,
+        visible = isVisible && webViewConfig != null,
         enter = slideInVertically() + fadeIn(),
         exit = slideOutVertically() + fadeOut(),
     ) {

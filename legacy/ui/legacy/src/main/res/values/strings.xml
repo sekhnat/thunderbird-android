@@ -648,6 +648,9 @@
     <string name="account_settings_signature_html_label">HTML Signature</string>
     <string name="account_settings_signature_is_html_label">Save signature as HTML</string>
     <string name="account_settings_signature_is_html_summary">Interpret the signature as HTML. Scripts and event handlers will be removed for security.</string>
+    <string name="account_settings_signature_edit_html_action">Edit HTML</string>
+    <string name="account_settings_signature_edit_formatted_action">Edit formatted text</string>
+    <string name="account_settings_signature_formatting_not_supported">This signature contains HTML that can only be edited as HTML.</string>
     <string name="account_settings_signature_preview">Signature preview</string>
     <string name="account_settings_signature_preview_empty">Your signature preview will appear here</string>
     <string name="account_settings_signature_clear_label">Clear Signature</string>

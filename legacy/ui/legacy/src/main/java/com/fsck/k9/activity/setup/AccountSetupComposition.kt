@@ -39,6 +39,7 @@ import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.ui.contract.mvi.observe
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditorFactory
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
@@ -46,6 +47,7 @@ import org.koin.core.parameter.parametersOf
 class AccountSetupComposition : BaseActivity() {
 
     private val themeProvider: FeatureThemeProvider by inject()
+    private val richTextEditorFactory: RichTextEditorFactory by inject()
     private val viewModel: AccountSetupCompositionViewModel by viewModel {
         val accountId = intent.getStringExtra(EXTRA_ACCOUNT) ?: error("Missing account UUID")
         parametersOf(accountId)
@@ -67,6 +69,7 @@ class AccountSetupComposition : BaseActivity() {
                 AccountSetupCompositionScreen(
                     state = state.value,
                     saveActionEnabled = saveActionEnabled,
+                    richTextEditorFactory = richTextEditorFactory,
                     onEvent = { event -> dispatch(event) },
                 )
             }
@@ -89,6 +92,7 @@ class AccountSetupComposition : BaseActivity() {
 fun AccountSetupCompositionScreen(
     state: AccountSetupCompositionContract.State,
     saveActionEnabled: Boolean,
+    richTextEditorFactory: RichTextEditorFactory,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -139,6 +143,7 @@ fun AccountSetupCompositionScreen(
                 )
                 SignatureContent(
                     state = state,
+                    richTextEditorFactory = richTextEditorFactory,
                     onEvent = onEvent,
                     modifier = Modifier
                         .padding(bottom = BoltTheme.spacings.quadruple)
