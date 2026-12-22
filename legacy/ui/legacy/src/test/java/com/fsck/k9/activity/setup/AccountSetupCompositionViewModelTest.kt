@@ -79,6 +79,7 @@ class AccountSetupCompositionViewModelTest {
         val testSubject = createTestSubject()
         accountManager.updateSync(account.id) { it.copy(oAuthState = "refreshed") }
         testSubject.event(Event.BccEmailChange("bcc@example.com"))
+        testSubject.event(Event.AlwaysBccSelfChange(true))
         testSubject.event(Event.SignatureLocationChange(1 to "Before quoted text"))
 
         // Act
@@ -88,6 +89,7 @@ class AccountSetupCompositionViewModelTest {
         assertThat(accountManager.findById(account.id)).isNotNull().all {
             prop(LegacyAccount::oAuthState).isEqualTo("refreshed")
             prop(LegacyAccount::alwaysBcc).isEqualTo("bcc@example.com")
+            prop(LegacyAccount::isAlwaysBccSelf).isTrue()
             prop(LegacyAccount::isSignatureBeforeQuotedText).isTrue()
         }
     }

@@ -619,6 +619,7 @@
     <string name="edit_identity_save">Save</string>
     <string name="new_identity_action">New identity</string>
 
+    <string name="account_settings_always_bcc_self_label">Always Bcc myself</string>
     <string name="account_settings_always_bcc_label">Bcc all messages to</string>
 
     <string name="manage_identities_edit_action">Edit</string>

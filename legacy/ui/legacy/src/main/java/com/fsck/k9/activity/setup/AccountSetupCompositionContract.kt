@@ -15,6 +15,7 @@ interface AccountSetupCompositionContract {
         val senderName: String,
         val senderEmail: String,
         val bccEmail: String,
+        val alwaysBccSelf: Boolean = false,
         val useSignature: Boolean,
         val signature: String,
         val signatureLocations: PersistentList<Pair<Int, String>>,
@@ -41,6 +42,7 @@ interface AccountSetupCompositionContract {
         data class SenderNameChange(val name: String) : Event
         data class SenderEmailChange(val email: String) : Event
         data class BccEmailChange(val bccEmail: String) : Event
+        data class AlwaysBccSelfChange(val alwaysBccSelf: Boolean) : Event
         data class UseSignatureChange(val useSignature: Boolean) : Event
         data class SignatureChange(val signature: String) : Event
         data class SignatureLocationChange(val signatureLocation: Pair<Int, String>) : Event

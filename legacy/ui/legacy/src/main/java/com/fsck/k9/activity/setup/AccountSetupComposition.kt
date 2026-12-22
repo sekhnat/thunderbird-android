@@ -31,6 +31,7 @@ import net.thunderbird.components.ui.bolt.atom.button.ButtonIcon
 import net.thunderbird.components.ui.bolt.atom.button.ButtonText
 import net.thunderbird.components.ui.bolt.atom.icon.Icons
 import net.thunderbird.components.ui.bolt.atom.textfield.TextFieldOutlinedEmailAddress
+import net.thunderbird.components.ui.bolt.molecule.input.SwitchInput
 import net.thunderbird.components.ui.bolt.molecule.input.TextInput
 import net.thunderbird.components.ui.bolt.organism.TopAppBar
 import net.thunderbird.components.ui.bolt.template.Scaffold
@@ -122,6 +123,11 @@ fun AccountSetupCompositionScreen(
                     modifier = Modifier
                         .padding(horizontal = BoltTheme.spacings.double)
                         .fillMaxWidth(),
+                )
+                SwitchInput(
+                    text = stringResource(id = R.string.account_settings_always_bcc_self_label),
+                    checked = state.alwaysBccSelf,
+                    onCheckedChange = { onEvent(Event.AlwaysBccSelfChange(it)) },
                 )
                 TextFieldOutlinedEmailAddress(
                     value = state.bccEmail,

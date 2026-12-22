@@ -58,6 +58,11 @@ internal class AccountSetupCompositionViewModel(
                 state.copy(bccEmail = account.alwaysBcc ?: "")
             }
 
+            is Event.AlwaysBccSelfChange -> updateState { state ->
+                account = account.copy(isAlwaysBccSelf = event.alwaysBccSelf)
+                state.copy(alwaysBccSelf = account.isAlwaysBccSelf)
+            }
+
             is Event.UseSignatureChange -> updateState { state ->
                 account = account.copy(signatureUse = event.useSignature)
                 state.copy(useSignature = account.signatureUse)
@@ -95,6 +100,7 @@ internal class AccountSetupCompositionViewModel(
                 senderName = account.senderName ?: "",
                 senderEmail = account.email,
                 bccEmail = account.alwaysBcc ?: "",
+                alwaysBccSelf = account.isAlwaysBccSelf,
                 useSignature = account.signatureUse,
                 signature = account.signature ?: "",
                 signatureLocations = signatureLocations,
@@ -138,6 +144,7 @@ internal class AccountSetupCompositionViewModel(
             signature = editedAccount.signature,
             signatureIsHtml = editedAccount.signatureIsHtml,
             alwaysBcc = editedAccount.alwaysBcc,
+            isAlwaysBccSelf = editedAccount.isAlwaysBccSelf,
             isSignatureBeforeQuotedText = editedAccount.isSignatureBeforeQuotedText,
         )
     }
