@@ -12,10 +12,10 @@ class DefaultDeletePolicyProviderTest {
     private val deletePolicyProvider = DefaultDeletePolicyProvider()
 
     @Test
-    fun `getDeletePolicy with IMAP should return ON_DELETE`() {
+    fun `getDeletePolicy with IMAP should return NEVER`() {
         val result = deletePolicyProvider.getDeletePolicy(Protocols.IMAP)
 
-        assertThat(result).isEqualTo(DeletePolicy.ON_DELETE)
+        assertThat(result).isEqualTo(DeletePolicy.NEVER)
     }
 
     @Test

@@ -45,6 +45,17 @@ interface Backend {
     @Throws(MessagingException::class)
     fun deleteMessages(folderServerId: String, messageServerIds: List<String>)
 
+    /**
+     * Deletes drafts that were replaced or sent.
+     *
+     * Unlike [deleteMessages], this doesn't keep them on the server until the folder is expunged, if the server
+     * supports that.
+     */
+    @Throws(MessagingException::class)
+    fun deleteDrafts(folderServerId: String, messageServerIds: List<String>) {
+        deleteMessages(folderServerId, messageServerIds)
+    }
+
     @Throws(MessagingException::class)
     fun deleteAllMessages(folderServerId: String)
 

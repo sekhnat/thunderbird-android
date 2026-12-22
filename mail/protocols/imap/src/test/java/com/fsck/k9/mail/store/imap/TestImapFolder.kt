@@ -113,7 +113,7 @@ internal open class TestImapFolder(
         throw UnsupportedOperationException("not implemented")
     }
 
-    override fun deleteMessages(messages: List<ImapMessage>) {
+    override fun deleteMessages(messages: List<ImapMessage>, alwaysExpunge: Boolean) {
         throw UnsupportedOperationException("not implemented")
     }
 

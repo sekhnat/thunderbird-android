@@ -172,7 +172,7 @@ open class TestImapFolder(override val serverId: String) : ImapFolder {
         throw UnsupportedOperationException("not implemented")
     }
 
-    override fun deleteMessages(messages: List<ImapMessage>) {
+    override fun deleteMessages(messages: List<ImapMessage>, alwaysExpunge: Boolean) {
         setFlags(messages, setOf(Flag.DELETED), true)
     }
 

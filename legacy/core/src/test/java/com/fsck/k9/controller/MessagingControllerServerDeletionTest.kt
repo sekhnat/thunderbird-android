@@ -1,0 +1,175 @@
+package com.fsck.k9.controller
+
+import app.k9mail.legacy.mailstore.MessageStoreManager
+import app.k9mail.legacy.message.controller.MessageReference
+import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
+import com.fsck.k9.FakeLegacyAccount
+import com.fsck.k9.K9RobolectricTest
+import com.fsck.k9.backend.BackendManager
+import com.fsck.k9.backend.api.Backend
+import com.fsck.k9.controller.MessagingControllerCommands.PendingCommand
+import app.k9mail.legacy.mailstore.ListenableMessageStore
+import com.fsck.k9.mailstore.LocalFolder
+import com.fsck.k9.mailstore.LocalMessage
+import com.fsck.k9.mailstore.LocalStore
+import com.fsck.k9.mailstore.LocalStoreProvider
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import net.thunderbird.components.core.logging.testing.TestLogger
+import net.thunderbird.core.android.account.DeletePolicy
+import net.thunderbird.core.android.account.LegacyAccount
+import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
+import net.thunderbird.core.featureflag.FeatureFlagResult
+import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.message.MessageIdFactory
+import net.thunderbird.feature.notification.testing.fake.FakeNotificationManager
+import net.thunderbird.legacy.core.StubLocalDeleteOperationDecider
+import net.thunderbird.legacy.core.mailstore.folder.FakeLocalMessageUidPrefixProvider
+import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
+import org.junit.After
+import org.junit.Test
+import org.mockito.kotlin.any
+import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.whenever
+import org.robolectric.RuntimeEnvironment
+
+class MessagingControllerServerDeletionTest : K9RobolectricTest() {
+    private val pendingCommands = mutableListOf<String>()
+    private val localFolder = mock<LocalFolder> {
+        on { serverId } doReturn "folder"
+        on { folderId } doReturn DRAFTS_FOLDER_ID
+    }
+    private val draftMessage = mock<LocalMessage> {
+        on { id } doReturn DRAFT_ID
+        on { uid } doReturn DRAFT_UID
+        on { folder } doReturn localFolder
+        on { makeMessageReference() } doReturn MessageReference(ACCOUNT_ID, DRAFTS_FOLDER_ID, DRAFT_UID)
+    }
+    private val localStore = mock<LocalStore> {
+        on { getFolder(any<FolderId>()) } doReturn localFolder
+        on { addPendingCommand(any()) } doAnswer {
+            pendingCommands += it.getArgument<PendingCommand>(0).commandName
+        }
+        on { pendingCommands } doReturn emptyList()
+    }
+    private var testSubject: MessagingController? = null
+
+    @After
+    fun tearDown() {
+        testSubject?.stop()
+    }
+
+    @Test
+    fun `emptying trash and spam should not delete messages on the server if they should be kept`() {
+        // Arrange
+        val testSubject = createTestSubject(DeletePolicy.NEVER)
+
+        // Act
+        testSubject.emptyTrash(ACCOUNT_ID, null)
+        testSubject.emptySpam(ACCOUNT_ID, null)
+        testSubject.waitForBackgroundTasks()
+
+        // Assert
+        assertThat(pendingCommands).isEmpty()
+    }
+
+    @Test
+    fun `emptying trash and spam should delete messages on the server if configured`() {
+        // Arrange
+        val testSubject = createTestSubject(DeletePolicy.ON_DELETE)
+
+        // Act
+        testSubject.emptyTrash(ACCOUNT_ID, null)
+        testSubject.emptySpam(ACCOUNT_ID, null)
+        testSubject.waitForBackgroundTasks()
+
+        // Assert
+        assertThat(pendingCommands).containsExactly("empty_trash", "empty_spam")
+    }
+
+    @Test
+    fun `obsolete drafts should always be deleted on the server`() {
+        // Arrange
+        val testSubject = createTestSubject(DeletePolicy.NEVER)
+        whenever(localFolder.getMessagesByReference(any())).thenReturn(listOf(draftMessage))
+
+        // Act
+        testSubject.deleteObsoleteDraft(ACCOUNT_ID, DRAFT_ID)
+        testSubject.waitForBackgroundTasks()
+
+        // Assert
+        assertThat(pendingCommands).containsExactly("delete")
+    }
+
+    private fun MessagingController.waitForBackgroundTasks() {
+        // Tasks can add further tasks to the end of the queue.
+        repeat(2) {
+            val latch = CountDownLatch(1)
+            putBackground("test", null) { latch.countDown() }
+            check(latch.await(10, TimeUnit.SECONDS))
+        }
+    }
+
+    private fun createTestSubject(deletePolicy: DeletePolicy): MessagingController {
+        val accountManager = FakeLegacyAccountManager(listOf(createAccount(deletePolicy)))
+        val backend = mock<Backend> {
+            on { supportsTrashFolder } doReturn true
+        }
+        val backendManager = mock<BackendManager> {
+            on { getBackend(ACCOUNT_ID) } doReturn backend
+        }
+        val localStoreProvider = mock<LocalStoreProvider> {
+            on { getInstance(ACCOUNT_ID) } doReturn localStore
+        }
+        val messageStore = mock<ListenableMessageStore> {
+            on { getMessageServerId(DRAFT_ID) } doReturn DRAFT_UID
+        }
+        val messageStoreManager = mock<MessageStoreManager> {
+            on { getMessageStore(ACCOUNT_ID) } doReturn messageStore
+        }
+        return MessagingController(
+            RuntimeEnvironment.getApplication(),
+            mock(),
+            mock(),
+            localStoreProvider,
+            backendManager,
+            messageStoreManager,
+            mock(),
+            StubLocalDeleteOperationDecider(),
+            FakeLocalMessageUidPrefixProvider(),
+            emptyList(),
+            { FeatureFlagResult.Disabled },
+            TestLogger(),
+            TestLogger(),
+            FakeNotificationManager(
+                emitOnSend = { error("Unexpected notification") },
+                emitOnDismissNotification = { error("Unexpected notification dismissal") },
+                emitOnDismissId = { error("Unexpected notification dismissal") },
+            ),
+            FakeOutboxFolderManager(FolderIdFactory.create()),
+            accountManager,
+        ).also { testSubject = it }
+    }
+
+    private fun createAccount(deletePolicy: DeletePolicy): LegacyAccount {
+        return FakeLegacyAccount.create(ACCOUNT_ID).copy(
+            deletePolicy = deletePolicy,
+            draftsFolderId = DRAFTS_FOLDER_ID,
+            trashFolderId = FolderIdFactory.create(),
+            spamFolderId = FolderIdFactory.create(),
+        )
+    }
+
+    private companion object {
+        val ACCOUNT_ID = AccountIdFactory.create()
+        val DRAFTS_FOLDER_ID = FolderIdFactory.create()
+        val DRAFT_ID = MessageIdFactory.create()
+        const val DRAFT_UID = "1"
+    }
+}

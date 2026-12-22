@@ -7,14 +7,14 @@ import net.thunderbird.core.common.exception.MessagingException
 internal class CommandDelete(private val imapStore: ImapStore) {
 
     @Throws(MessagingException::class)
-    fun deleteMessages(folderServerId: String, messageServerIds: List<String>) {
+    fun deleteMessages(folderServerId: String, messageServerIds: List<String>, alwaysExpunge: Boolean = false) {
         val remoteFolder = imapStore.getFolder(folderServerId)
         try {
             remoteFolder.open(OpenMode.READ_WRITE)
 
             val messages = messageServerIds.map { uid -> remoteFolder.getMessage(uid) }
 
-            remoteFolder.deleteMessages(messages)
+            remoteFolder.deleteMessages(messages, alwaysExpunge)
         } finally {
             remoteFolder.close()
         }

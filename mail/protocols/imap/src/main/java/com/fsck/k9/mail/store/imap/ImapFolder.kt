@@ -82,8 +82,14 @@ interface ImapFolder {
     @Throws(MessagingException::class)
     fun moveMessages(messages: List<ImapMessage>, folder: ImapFolder): Map<String, String>?
 
+    /**
+     * Marks messages as deleted, and expunges them if the account is configured to do so immediately.
+     *
+     * @param alwaysExpunge Whether to expunge the messages in any case. This never affects other messages, so it is
+     *   only done if the server supports expunging individual messages.
+     */
     @Throws(MessagingException::class)
-    fun deleteMessages(messages: List<ImapMessage>)
+    fun deleteMessages(messages: List<ImapMessage>, alwaysExpunge: Boolean = false)
 
     @Throws(MessagingException::class)
     fun deleteAllMessages()

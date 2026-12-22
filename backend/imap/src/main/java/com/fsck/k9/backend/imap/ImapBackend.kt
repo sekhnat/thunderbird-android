@@ -95,6 +95,10 @@ class ImapBackend(
         commandDelete.deleteMessages(folderServerId, messageServerIds)
     }
 
+    override fun deleteDrafts(folderServerId: String, messageServerIds: List<String>) {
+        commandDelete.deleteMessages(folderServerId, messageServerIds, alwaysExpunge = true)
+    }
+
     override fun deleteAllMessages(folderServerId: String) {
         commandDeleteAll.deleteAll(folderServerId)
     }

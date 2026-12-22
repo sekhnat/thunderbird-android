@@ -1135,7 +1135,7 @@ internal class RealImapFolder(
     }
 
     @Throws(MessagingException::class)
-    override fun deleteMessages(messages: List<ImapMessage>) {
+    override fun deleteMessages(messages: List<ImapMessage>, alwaysExpunge: Boolean) {
         checkOpenWithWriteAccess()
 
         setFlags(messages, setOf(Flag.DELETED), true)
@@ -1143,6 +1143,8 @@ internal class RealImapFolder(
         if (internalImapStore.config.isExpungeImmediately()) {
             val uids = messages.map { it.uid }
             expungeUids(uids)
+        } else if (alwaysExpunge) {
+            expungeUidsAfterDelete(messages.map { it.uid })
         }
     }
 

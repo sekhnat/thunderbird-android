@@ -1198,7 +1198,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                     logger.verbose(TAG, null, () ->
                             "Account switch, deleting draft from previous account: " + previousDraftId);
 
-                    messagingController.deleteDraft(previousAccountId, previousDraftId);
+                    messagingController.deleteObsoleteDraft(previousAccountId, previousDraftId);
                 }
             } else {
                 this.account = account;
@@ -1868,7 +1868,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             messagingController.sendMessage(account, message, plaintextSubject, null);
             if (draftId != null) {
                 // TODO set draft id to invalid in MessageCompose!
-                messagingController.deleteDraftSkippingTrashFolder(account, draftId);
+                messagingController.deleteObsoleteDraft(account, draftId);
             }
 
             return null;

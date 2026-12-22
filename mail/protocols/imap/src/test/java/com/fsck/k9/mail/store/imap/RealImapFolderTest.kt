@@ -1316,6 +1316,39 @@ class RealImapFolderTest {
     }
 
     @Test
+    fun `deleteMessages() with alwaysExpunge = true should only expunge the deleted message`() {
+        imapStoreConfig.expungeImmediately = false
+        val folder = createFolder("Folder")
+        prepareImapFolderForOpen(OpenMode.READ_WRITE)
+        imapConnection.stub {
+            on { isUidPlusCapable } doReturn true
+        }
+        folder.open(OpenMode.READ_WRITE)
+
+        folder.deleteMessages(listOf(createImapMessage("1")), alwaysExpunge = true)
+
+        assertCommandWithIdsIssued("UID STORE 1 +FLAGS.SILENT (\\Deleted)")
+        assertCommandWithIdsIssued("UID EXPUNGE 1")
+        verify(imapConnection, never()).executeSimpleCommand("EXPUNGE")
+    }
+
+    @Test
+    fun `deleteMessages() with alwaysExpunge = true should not expunge other messages`() {
+        imapStoreConfig.expungeImmediately = false
+        val folder = createFolder("Folder")
+        prepareImapFolderForOpen(OpenMode.READ_WRITE)
+        imapConnection.stub {
+            on { isUidPlusCapable } doReturn false
+        }
+        folder.open(OpenMode.READ_WRITE)
+
+        folder.deleteMessages(listOf(createImapMessage("1")), alwaysExpunge = true)
+
+        assertCommandWithIdsIssued("UID STORE 1 +FLAGS.SILENT (\\Deleted)")
+        verify(imapConnection, never()).executeSimpleCommand("EXPUNGE")
+    }
+
+    @Test
     fun `deleteMessages() with expungeImmediately = false should set deleted flag but not expunge message`() {
         imapStoreConfig.expungeImmediately = false
         val folder = createFolder("Folder")

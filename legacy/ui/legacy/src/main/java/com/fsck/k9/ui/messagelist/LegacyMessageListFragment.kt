@@ -1072,6 +1072,14 @@ class LegacyMessageListFragment :
         }
     }
 
+    private fun getEmptyFolderMessage(@StringRes question: Int): String {
+        return if (account?.isDeletingFromServer == false) {
+            getString(question) + "\n\n" + getString(R.string.dialog_confirm_empty_folder_keep_on_server_message)
+        } else {
+            getString(question)
+        }
+    }
+
     private fun onEmptySpam() {
         if (isShowingSpamFolder) {
             showDialog(R.id.dialog_confirm_empty_spam)
@@ -1132,7 +1140,7 @@ class LegacyMessageListFragment :
 
             R.id.dialog_confirm_empty_spam -> {
                 val title = getString(R.string.dialog_confirm_empty_spam_title)
-                val message = getString(R.string.dialog_confirm_empty_spam_message)
+                val message = getEmptyFolderMessage(R.string.dialog_confirm_empty_spam_message)
                 val confirmText = getString(R.string.dialog_confirm_delete_confirm_button)
                 val cancelText = getString(R.string.dialog_confirm_delete_cancel_button)
                 ConfirmationDialogFragment.newInstance(dialogId, title, message, confirmText, cancelText)
@@ -1140,7 +1148,7 @@ class LegacyMessageListFragment :
 
             R.id.dialog_confirm_empty_trash -> {
                 val title = getString(R.string.dialog_confirm_empty_trash_title)
-                val message = getString(R.string.dialog_confirm_empty_trash_message)
+                val message = getEmptyFolderMessage(R.string.dialog_confirm_empty_trash_message)
                 val confirmText = getString(R.string.dialog_confirm_delete_confirm_button)
                 val cancelText = getString(R.string.dialog_confirm_delete_cancel_button)
                 ConfirmationDialogFragment.newInstance(dialogId, title, message, confirmText, cancelText)

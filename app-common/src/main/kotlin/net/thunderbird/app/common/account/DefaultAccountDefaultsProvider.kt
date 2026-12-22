@@ -66,7 +66,7 @@ internal class DefaultAccountDefaultsProvider(
             sortAscending = mapOf(DEFAULT_SORT_TYPE to DEFAULT_SORT_ASCENDING),
             showPictures = ShowPictures.NEVER,
             isSignatureBeforeQuotedText = false,
-            expungePolicy = Expunge.EXPUNGE_IMMEDIATELY,
+            expungePolicy = Expunge.EXPUNGE_MANUALLY,
             importedAutoExpandFolder = null,
             legacyInboxFolder = null,
             maxPushFolders = 10,

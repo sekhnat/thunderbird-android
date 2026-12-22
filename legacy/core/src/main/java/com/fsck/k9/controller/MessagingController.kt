@@ -1039,7 +1039,11 @@ class MessagingController internal constructor(
 
         val backend = getBackend(accountId)
         val folderServerId = getFolderServerId(accountId, folderId)
-        backend.deleteMessages(folderServerId, uids)
+        if (folderId == accountManager.findById(accountId)?.draftsFolderId) {
+            backend.deleteDrafts(folderServerId, uids)
+        } else {
+            backend.deleteMessages(folderServerId, uids)
+        }
 
         val localStore = localStoreProvider.getInstance(accountId)
         val localFolder = localStore.getFolder(command.folderId)
@@ -2085,15 +2089,21 @@ class MessagingController internal constructor(
         }
     }
 
-    fun deleteDraftSkippingTrashFolder(accountId: AccountId, messageId: MessageId) {
-        deleteDraft(accountId, messageId, true)
+    /**
+     * Deletes a draft that was sent or moved to another account.
+     *
+     * It is also deleted on the server, even if the account is configured to keep messages the user deletes. Otherwise
+     * there would be a copy of it for each sent message.
+     */
+    fun deleteObsoleteDraft(accountId: AccountId, messageId: MessageId) {
+        deleteDraft(accountId, messageId, isObsolete = true)
     }
 
     fun deleteDraft(accountId: AccountId, messageId: MessageId) {
-        deleteDraft(accountId, messageId, false)
+        deleteDraft(accountId, messageId, isObsolete = false)
     }
 
-    private fun deleteDraft(accountId: AccountId, messageId: MessageId, skipTrashFolder: Boolean) {
+    private fun deleteDraft(accountId: AccountId, messageId: MessageId, isObsolete: Boolean) {
         val account = accountManager.findById(accountId)
         if (account == null) {
             logger.warn(TAG) { "Account not found $accountId" }
@@ -2109,7 +2119,7 @@ class MessagingController internal constructor(
         val messageServerId = messageStore.getMessageServerId(messageId)
         if (messageServerId != null) {
             val messageReference = MessageReference(accountId, folderId, messageServerId)
-            deleteMessages(listOf(messageReference), skipTrashFolder)
+            deleteMessages(listOf(messageReference), skipTrashFolder = isObsolete, isObsoleteDraft = isObsolete)
         }
     }
 
@@ -2159,14 +2169,18 @@ class MessagingController internal constructor(
     }
 
     fun deleteMessage(message: MessageReference) {
-        deleteMessages(listOf(message), false)
+        deleteMessages(listOf(message), skipTrashFolder = false)
     }
 
     fun deleteMessages(messages: List<MessageReference>) {
-        deleteMessages(messages, false)
+        deleteMessages(messages, skipTrashFolder = false)
     }
 
-    private fun deleteMessages(messages: List<MessageReference>, skipTrashFolder: Boolean) {
+    private fun deleteMessages(
+        messages: List<MessageReference>,
+        skipTrashFolder: Boolean,
+        isObsoleteDraft: Boolean = false,
+    ) {
         actOnMessagesGroupedByAccountAndFolder(
             messages,
         ) { accountId, messageFolder, accountMessages ->
@@ -2177,6 +2191,7 @@ class MessagingController internal constructor(
                     messageFolder.folderId,
                     accountMessages,
                     skipTrashFolder,
+                    isObsoleteDraft,
                 )
             }
         }
@@ -2184,7 +2199,7 @@ class MessagingController internal constructor(
 
     private fun deleteMessagesSynchronous(
         accountId: AccountId, folderId: FolderId, messages: List<LocalMessage>,
-        skipTrashFolder: Boolean,
+        skipTrashFolder: Boolean, isObsoleteDraft: Boolean = false,
     ) {
         try {
             val localOnlyMessages = ArrayList<LocalMessage>()
@@ -2246,7 +2261,7 @@ class MessagingController internal constructor(
 
             queueRemoteDelete(
                 accountId, account, backend, localFolder, trashFolderId, syncedMessageUids, uidMap,
-                doNotMoveToTrashFolder,
+                doNotMoveToTrashFolder, isObsoleteDraft,
             )
 
             unsuppressMessages(accountId, messages)
@@ -2293,7 +2308,7 @@ class MessagingController internal constructor(
     private fun queueRemoteDelete(
         accountId: AccountId, account: LegacyAccount, backend: Backend, localFolder: LocalFolder,
         trashFolderId: FolderId?, syncedMessageUids: List<String>, uidMap: HashMap<String?, String?>?,
-        doNotMoveToTrashFolder: Boolean,
+        doNotMoveToTrashFolder: Boolean, isObsoleteDraft: Boolean,
     ) {
         val folderId = localFolder.folderId
         val outboxFolderId = outboxFolderManager
@@ -2310,7 +2325,7 @@ class MessagingController internal constructor(
         } else if (localFolder.isLocalOnly) {
             // Nothing to do on the remote side
         } else if (syncedMessageUids.isNotEmpty()) {
-            if (account.deletePolicy == DeletePolicy.ON_DELETE) {
+            if (account.isDeletingFromServer || isObsoleteDraft) {
                 if (doNotMoveToTrashFolder || !backend.supportsTrashFolder) {
                     queueDelete(accountId, folderId, syncedMessageUids)
                 } else if (account.isMarkMessageAsReadOnDelete) {
@@ -2378,9 +2393,11 @@ class MessagingController internal constructor(
                     l.folderStatusChanged(accountId, spamFolderId)
                 }
 
-                val command = PendingEmptySpam.create()
-                queuePendingCommand(accountId, command)
-                processPendingCommands(accountId)
+                if (account.isDeletingFromServer) {
+                    val command = PendingEmptySpam.create()
+                    queuePendingCommand(accountId, command)
+                    processPendingCommands(accountId)
+                }
             } catch (e: Exception) {
                 logger.error(TAG, e) { "emptySpam failed" }
             }
@@ -2436,7 +2453,7 @@ class MessagingController internal constructor(
                     l.folderStatusChanged(accountId, trashFolderId)
                 }
 
-                if (!isTrashLocalOnly) {
+                if (!isTrashLocalOnly && account.isDeletingFromServer) {
                     val command = PendingEmptyTrash.create()
                     queuePendingCommand(accountId, command)
                     processPendingCommands(accountId)

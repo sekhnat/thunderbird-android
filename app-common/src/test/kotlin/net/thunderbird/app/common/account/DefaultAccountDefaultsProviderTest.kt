@@ -98,7 +98,7 @@ class DefaultAccountDefaultsProviderTest {
         assertThat(defaultedAccount.sortAscending[DEFAULT_SORT_TYPE]).isEqualTo(DEFAULT_SORT_ASCENDING)
         assertThat(defaultedAccount.showPictures).isEqualTo(ShowPictures.NEVER)
         assertThat(defaultedAccount.isSignatureBeforeQuotedText).isFalse()
-        assertThat(defaultedAccount.expungePolicy).isEqualTo(Expunge.EXPUNGE_IMMEDIATELY)
+        assertThat(defaultedAccount.expungePolicy).isEqualTo(Expunge.EXPUNGE_MANUALLY)
         assertThat(defaultedAccount.importedAutoExpandFolder).isNull()
         assertThat(defaultedAccount.legacyInboxFolder).isNull()
         assertThat(defaultedAccount.maxPushFolders).isEqualTo(10)

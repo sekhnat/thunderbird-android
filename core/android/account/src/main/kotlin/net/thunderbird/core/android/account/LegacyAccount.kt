@@ -123,6 +123,11 @@ data class LegacyAccount(
     val folderSettings: AccountFolderSettings = AccountFolderSettings(),
 ) : Account {
 
+    /**
+     * Whether messages the user deletes are also deleted on the server.
+     */
+    val isDeletingFromServer: Boolean get() = deletePolicy == DeletePolicy.ON_DELETE
+
     fun isSortAscending(sortType: SortType): Boolean {
         return sortAscending[sortType] ?: sortType.isDefaultAscending
     }

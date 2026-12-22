@@ -186,7 +186,7 @@ internal class DraftOperations(
 
         val messageServerIds = listOf(messageServerId)
         val folderServerId = localFolder.serverId
-        backend.deleteMessages(folderServerId, messageServerIds)
+        backend.deleteDrafts(folderServerId, messageServerIds)
 
         messagingController.destroyPlaceholderMessages(localFolder, messageServerIds)
     }

@@ -827,6 +827,8 @@
     <string name="dialog_confirm_empty_trash_title">Confirm empty trash</string>
     <string name="dialog_confirm_empty_trash_message">Do you want to empty the trash folder?</string>
 
+    <string name="dialog_confirm_empty_folder_keep_on_server_message">Messages are only removed from this device. They stay on the server.</string>
+
     <string name="dialog_confirm_mark_all_as_read_confirm_button">Yes</string>
     <string name="dialog_confirm_mark_all_as_read_cancel_button">No</string>
 

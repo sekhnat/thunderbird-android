@@ -48,6 +48,7 @@ class ValidateMockitoUsage {
             legacy/core/src/test/java/com/fsck/k9/controller/DefaultMessageCountsProviderTest.kt
             legacy/core/src/test/java/com/fsck/k9/controller/MessagingControllerRefreshFolderListTest.kt
             legacy/core/src/test/java/com/fsck/k9/controller/MessagingControllerRemovedAccountTest.kt
+            legacy/core/src/test/java/com/fsck/k9/controller/MessagingControllerServerDeletionTest.kt
             legacy/core/src/test/java/com/fsck/k9/controller/NotificationOperationsTest.kt
             legacy/core/src/test/java/com/fsck/k9/helper/MessageHelperTest.kt
             legacy/core/src/test/java/com/fsck/k9/mailstore/folder/DefaultOutboxFolderManagerTest.kt
