@@ -22,6 +22,10 @@ internal class CommandRefreshFolderList(
             serverId.removePrefix(prefix = it)
         } ?: serverId
 
+    /**
+     * Synchronized, because two calls at the same time would both create the folders that don't exist yet.
+     */
+    @Synchronized
     fun refreshFolderList(): FolderPathDelimiter? {
         logger.verbose(TAG) { "refreshFolderList() called" }
         val folders = imapStore.getFolders()
