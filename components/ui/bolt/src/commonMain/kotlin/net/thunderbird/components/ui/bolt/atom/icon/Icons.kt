@@ -2,6 +2,7 @@ package net.thunderbird.components.ui.bolt.atom.icon
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
@@ -24,9 +25,17 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FormatBold
+import androidx.compose.material.icons.outlined.FormatClear
+import androidx.compose.material.icons.outlined.FormatItalic
+import androidx.compose.material.icons.outlined.FormatListNumbered
+import androidx.compose.material.icons.outlined.FormatQuote
+import androidx.compose.material.icons.outlined.FormatStrikethrough
+import androidx.compose.material.icons.outlined.FormatUnderlined
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Report
@@ -144,6 +153,14 @@ object Icons {
         val Flower: ImageVector = OutlinedFlowerIcon
         val Folder: ImageVector = Icons.Outlined.Folder
         val FolderManaged: ImageVector = OutlinedFolderManagedIcon
+        val FormatBold: ImageVector = Icons.Outlined.FormatBold
+        val FormatClear: ImageVector = Icons.Outlined.FormatClear
+        val FormatItalic: ImageVector = Icons.Outlined.FormatItalic
+        val FormatListBulleted: ImageVector = Icons.AutoMirrored.Outlined.FormatListBulleted
+        val FormatListNumbered: ImageVector = Icons.Outlined.FormatListNumbered
+        val FormatQuote: ImageVector = Icons.Outlined.FormatQuote
+        val FormatStrikethrough: ImageVector = Icons.Outlined.FormatStrikethrough
+        val FormatUnderlined: ImageVector = Icons.Outlined.FormatUnderlined
 
         val Game: ImageVector = OutlinedGameIcon
         val Group: ImageVector = OutlinedGroupIcon
@@ -155,6 +172,7 @@ object Icons {
         val Info: ImageVector = Icons.Outlined.Info
 
         val KeyboardArrowDown: ImageVector = Icons.Outlined.KeyboardArrowDown
+        val Link: ImageVector = Icons.Outlined.Link
 
         val Lock: ImageVector = OutlinedLockIcon
 
