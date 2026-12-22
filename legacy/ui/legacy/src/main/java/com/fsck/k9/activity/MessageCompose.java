@@ -449,6 +449,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                     findViewById(R.id.message_compose_rich_text_toolbar),
                     themeManager.getMessageComposeTheme() == Theme.DARK,
                     this::onFormattingChanged);
+            richTextEditor.setTableSupportEnabled(true);
         }
 
         attachmentsView = findViewById(R.id.attachments);
