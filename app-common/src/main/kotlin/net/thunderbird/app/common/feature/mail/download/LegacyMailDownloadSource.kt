@@ -5,17 +5,11 @@ import app.k9mail.legacy.mailstore.FolderDetailsAccessor
 import app.k9mail.legacy.mailstore.MessageStoreManager
 import com.fsck.k9.backend.BackendManager
 import com.fsck.k9.backend.api.MessageDownloadListener
-import com.fsck.k9.mail.AuthenticationFailedException
-import com.fsck.k9.mail.CertificateValidationException
-import com.fsck.k9.mail.MissingCapabilityException
-import java.io.IOException
-import java.security.cert.CertificateException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
-import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.download.DownloadableFolders
 import net.thunderbird.feature.mail.download.FolderDownloadListener
@@ -98,25 +92,6 @@ internal class LegacyMailDownloadSource(
             .getFolder(folderId, FolderDetailsAccessor::serverId)
             ?: throw MailDownloadException.FolderFailed(cause = null)
     }
-
-    private suspend fun <T> translateExceptions(block: suspend () -> T): T {
-        return try {
-            block()
-        } catch (e: MessagingException) {
-            val causes = generateSequence<Throwable>(e) { it.cause }
-            throw when {
-                causes.any { it.isLoginProblem } -> MailDownloadException.LoginFailed(e)
-                causes.any { it is IOException } -> MailDownloadException.ConnectionFailed(e)
-                else -> MailDownloadException.FolderFailed(e)
-            }
-        }
-    }
-
-    private val Throwable.isLoginProblem: Boolean
-        get() = this is AuthenticationFailedException ||
-            this is CertificateValidationException ||
-            this is CertificateException ||
-            this is MissingCapabilityException
 
     private data class LocalFolder(val id: FolderId, val name: String, val serverId: String?)
 

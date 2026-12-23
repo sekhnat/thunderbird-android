@@ -11,6 +11,7 @@ import java.io.IOException
 import kotlin.time.Clock
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.UNASSIGNED_ACCOUNT_NUMBER
+import net.thunderbird.core.android.account.CompleteMessageDownload
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.android.account.Expunge
 import net.thunderbird.core.android.account.FolderMode
@@ -193,6 +194,7 @@ internal class AccountSettingsWriter(
             isSubscribedFoldersOnly = bool("subscribedFoldersOnly"),
             maximumPolledMessageAge = int("maximumPolledMessageAge"),
             maximumAutoDownloadMessageSize = int("maximumAutoDownloadMessageSize"),
+            completeMessageDownload = settings.enum("completeMessageDownload", CompleteMessageDownload.WIFI_ONLY),
             messageFormat = messageFormat,
             isMessageFormatAuto = messageFormat == MessageFormat.AUTO,
             isMessageReadReceipt = bool("messageReadReceipt"),

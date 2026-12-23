@@ -1,6 +1,8 @@
 package net.thunderbird.feature.account.settings.impl.ui.fetchingMail
 
 import kotlinx.collections.immutable.persistentListOf
+import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.DEFAULT_COMPLETE_MESSAGE_DOWNLOAD
+import net.thunderbird.core.android.account.CompleteMessageDownload
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.android.account.Expunge
 import net.thunderbird.core.common.resources.StringsResourceManager
@@ -131,6 +133,20 @@ internal class FetchingMailSettingsOptionsMapper(
         },
         SelectOption("0") {
             resources.stringResource(R.string.account_settings_autodownload_message_size_any)
+        },
+    )
+    private val completeMessageDownloadOptions = persistentListOf(
+        SelectOption(CompleteMessageDownload.ALWAYS.name) {
+            resources.stringResource(R.string.account_settings_complete_message_download_always)
+        },
+        SelectOption(CompleteMessageDownload.WIFI_AND_MOBILE_DATA.name) {
+            resources.stringResource(R.string.account_settings_complete_message_download_wifi_and_mobile_data)
+        },
+        SelectOption(CompleteMessageDownload.WIFI_ONLY.name) {
+            resources.stringResource(R.string.account_settings_complete_message_download_wifi_only)
+        },
+        SelectOption(CompleteMessageDownload.NEVER.name) {
+            resources.stringResource(R.string.account_settings_complete_message_download_never)
         },
     )
     private val folderPollFrequencyOptions = persistentListOf(
@@ -271,6 +287,13 @@ internal class FetchingMailSettingsOptionsMapper(
     fun localFolderSizeOptions() = localFolderSizeOptions
     fun syncMessageFromOption() = syncMessageFromOptions
     fun fetchMessageUpToOptions() = fetchMessageUpToOptions
+
+    fun completeMessageDownloadOptions() = completeMessageDownloadOptions
+
+    fun completeMessageDownloadOption(
+        value: CompleteMessageDownload = DEFAULT_COMPLETE_MESSAGE_DOWNLOAD,
+    ): SelectOption =
+        completeMessageDownloadOptions.first { it.id == value.name }
 
     fun folderPollFrequencyOptions() = folderPollFrequencyOptions
     fun eraseDeletedMessageOnServerOptions() = eraseDeletedMessageOnServerOptions

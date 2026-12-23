@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import net.thunderbird.components.core.outcome.Outcome
+import net.thunderbird.core.android.account.CompleteMessageDownload
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.android.account.Expunge
 import net.thunderbird.core.android.account.Identity
@@ -271,6 +272,25 @@ internal class UpdateFetchingMailSettingsTest {
 
         val updated = requireNotNull(repo.updated)
         assertThat(updated.maximumAutoDownloadMessageSize).isEqualTo(4096)
+    }
+
+    @Test
+    fun `should update complete message download`() = runTest {
+        // Arrange
+        val account = createAccount()
+        val repository = repoWith(account)
+        val testSubject = UpdateFetchingMailSettings(repository)
+
+        // Act
+        testSubject(
+            account.id,
+            AccountSettingsDomainContract.UpdateFetchingMailSettingsCommand.UpdateCompleteMessageDownload(
+                "WIFI_AND_MOBILE_DATA",
+            ),
+        )
+
+        // Assert
+        assertThat(repository.updated?.completeMessageDownload).isEqualTo(CompleteMessageDownload.WIFI_AND_MOBILE_DATA)
     }
 
     @Test

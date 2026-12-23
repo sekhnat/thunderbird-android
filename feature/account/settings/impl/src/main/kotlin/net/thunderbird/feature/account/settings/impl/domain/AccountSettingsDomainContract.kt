@@ -94,6 +94,7 @@ internal interface AccountSettingsDomainContract {
         data class UpdateLocalFolderSize(val value: Int) : UpdateFetchingMailSettingsCommand
         data class UpdateSyncMessageFrom(val value: Int) : UpdateFetchingMailSettingsCommand
         data class UpdateFetchMessageUpTo(val value: Int) : UpdateFetchingMailSettingsCommand
+        data class UpdateCompleteMessageDownload(val value: String) : UpdateFetchingMailSettingsCommand
         data class UpdateFolderPollFrequency(val value: Int) : UpdateFetchingMailSettingsCommand
         data class UpdateSyncServerDeletions(val value: Boolean) : UpdateFetchingMailSettingsCommand
         data class UpdateMarkAsReadWhenDeleted(val value: Boolean) : UpdateFetchingMailSettingsCommand

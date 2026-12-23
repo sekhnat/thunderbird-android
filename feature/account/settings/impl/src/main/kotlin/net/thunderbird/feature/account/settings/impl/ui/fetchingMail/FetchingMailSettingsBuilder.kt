@@ -22,6 +22,7 @@ internal class FetchingMailSettingsBuilder(
         settings += localFolderSize(value = state.localFolderSize)
         settings += syncMessageFrom(value = state.syncMessageFrom)
         settings += fetchMessageUpTo(value = state.fetchMessageUpTo)
+        settings += completeMessageDownload(value = state.completeMessageDownload)
         settings += folderPollFrequency(value = state.folderPollFrequency)
         settings += syncServerDeletions(value = state.syncServerDeletions)
         settings += markAsReadWhenDeleted(value = state.markAsReadWhenDeleted)
@@ -74,6 +75,16 @@ internal class FetchingMailSettingsBuilder(
         displayValueAsSecondaryText = true,
         value = value,
         options = fetchingMailSettingsOptionsMapper.fetchMessageUpToOptions(),
+    )
+
+    private fun completeMessageDownload(value: SelectOption): Setting = SettingValue.Select(
+        id = FetchingMailSettingsId.COMPLETE_MESSAGE_DOWNLOAD,
+        title = { resources.stringResource(R.string.account_settings_complete_message_download_label) },
+        description = { resources.stringResource(R.string.account_settings_complete_message_download_description) },
+        icon = { null },
+        displayValueAsSecondaryText = true,
+        value = value,
+        options = fetchingMailSettingsOptionsMapper.completeMessageDownloadOptions(),
     )
 
     private fun folderPollFrequency(value: SelectOption): Setting = SettingValue.Select(

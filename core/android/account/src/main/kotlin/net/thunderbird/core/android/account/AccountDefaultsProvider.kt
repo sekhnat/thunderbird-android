@@ -21,6 +21,9 @@ interface AccountDefaultsProvider {
         const val DEFAULT_MAXIMUM_AUTO_DOWNLOAD_MESSAGE_SIZE = 131072
 
         @JvmStatic
+        val DEFAULT_COMPLETE_MESSAGE_DOWNLOAD = CompleteMessageDownload.WIFI_ONLY
+
+        @JvmStatic
         val DEFAULT_MESSAGE_FORMAT = MessageFormat.HTML
 
         const val DEFAULT_MESSAGE_FORMAT_AUTO = false

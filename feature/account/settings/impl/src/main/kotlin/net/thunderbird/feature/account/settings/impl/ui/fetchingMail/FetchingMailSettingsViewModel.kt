@@ -30,6 +30,7 @@ internal class FetchingMailSettingsViewModel(
         localFolderSize = fetchingMailSettingsOptionsMapper.defaultLocalFolderSizeOption(),
         syncMessageFrom = fetchingMailSettingsOptionsMapper.defaultSyncMessageFromOption(),
         fetchMessageUpTo = fetchingMailSettingsOptionsMapper.defaultFetchMessageUpToOption(),
+        completeMessageDownload = fetchingMailSettingsOptionsMapper.completeMessageDownloadOption(),
         folderPollFrequency = fetchingMailSettingsOptionsMapper.defaultFolderPollFrequencyOption(),
         syncServerDeletions = false,
         markAsReadWhenDeleted = false,
@@ -101,6 +102,25 @@ internal class FetchingMailSettingsViewModel(
                     ).handle(
                         onSuccess = {
                             updateState { state -> state.copy(fetchMessageUpTo = event.fetchMessageUpTo) }
+                        },
+                        onFailure = {
+                            handleError(it)
+                        },
+                    )
+                }
+            }
+
+            is Event.OnCompleteMessageDownloadChange -> {
+                viewModelScope.launch {
+                    updateFetchingMailSettings(
+                        accountId = accountId,
+                        command = AccountSettingsDomainContract
+                            .UpdateFetchingMailSettingsCommand.UpdateCompleteMessageDownload(
+                                event.completeMessageDownload.id,
+                            ),
+                    ).handle(
+                        onSuccess = {
+                            updateState { state -> state.copy(completeMessageDownload = event.completeMessageDownload) }
                         },
                         onFailure = {
                             handleError(it)
@@ -272,6 +292,8 @@ internal class FetchingMailSettingsViewModel(
                         fetchingMailSettingsOptionsMapper.fetchMessageUpToOption(it.maximumAutoDownloadMessageSize)
                     val syncMessageFrom =
                         fetchingMailSettingsOptionsMapper.syncMessageFromOption(it.maximumPolledMessageAge)
+                    val completeMessageDownload =
+                        fetchingMailSettingsOptionsMapper.completeMessageDownloadOption(it.completeMessageDownload)
                     val folderPollFrequency =
                         fetchingMailSettingsOptionsMapper.folderPollFrequencyOption(it.automaticCheckIntervalMinutes)
                     val syncServerDeletions = it.isSyncRemoteDeletions
@@ -290,6 +312,7 @@ internal class FetchingMailSettingsViewModel(
                             localFolderSize = localFolderSize,
                             syncMessageFrom = syncMessageFrom,
                             fetchMessageUpTo = fetchMessageUpTo,
+                            completeMessageDownload = completeMessageDownload,
                             folderPollFrequency = folderPollFrequency,
                             syncServerDeletions = syncServerDeletions,
                             markAsReadWhenDeleted = markReadWhenDeleted,

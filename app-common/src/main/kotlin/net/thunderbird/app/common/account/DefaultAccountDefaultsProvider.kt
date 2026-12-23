@@ -2,6 +2,7 @@ package net.thunderbird.app.common.account
 
 import com.fsck.k9.CoreResourceProvider
 import net.thunderbird.core.android.account.AccountDefaultsProvider
+import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.DEFAULT_COMPLETE_MESSAGE_DOWNLOAD
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.DEFAULT_MAXIMUM_AUTO_DOWNLOAD_MESSAGE_SIZE
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.DEFAULT_MESSAGE_FORMAT
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.DEFAULT_MESSAGE_FORMAT_AUTO
@@ -73,6 +74,7 @@ internal class DefaultAccountDefaultsProvider(
             isSubscribedFoldersOnly = false,
             maximumPolledMessageAge = -1,
             maximumAutoDownloadMessageSize = DEFAULT_MAXIMUM_AUTO_DOWNLOAD_MESSAGE_SIZE,
+            completeMessageDownload = DEFAULT_COMPLETE_MESSAGE_DOWNLOAD,
             messageFormat = DEFAULT_MESSAGE_FORMAT,
             isMessageFormatAuto = DEFAULT_MESSAGE_FORMAT_AUTO,
             isMessageReadReceipt = DEFAULT_MESSAGE_READ_RECEIPT,

@@ -16,6 +16,7 @@ import kotlin.test.Test
 import net.thunderbird.account.fake.FakeAccountData
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.AccountDefaultsProvider
+import net.thunderbird.core.android.account.CompleteMessageDownload
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.android.account.Expunge
 import net.thunderbird.core.android.account.FolderMode
@@ -537,6 +538,7 @@ class LegacyAccountStorageHandlerTest {
             isSubscribedFoldersOnly = true,
             maximumPolledMessageAge = 28,
             maximumAutoDownloadMessageSize = 65536,
+            completeMessageDownload = CompleteMessageDownload.WIFI_AND_MOBILE_DATA,
             messageFormat = MessageFormat.AUTO,
             isMessageFormatAuto = true,
             isMessageReadReceipt = true,

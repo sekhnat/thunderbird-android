@@ -105,6 +105,13 @@
     <string name="account_settings_autodownload_message_size_10240">10 MiB</string>
     <string name="account_settings_autodownload_message_size_any">any size (no limit)</string>
 
+    <string name="account_settings_complete_message_download_label">Download complete messages</string>
+    <string name="account_settings_complete_message_download_description">New messages arrive quickly. Attachments and other missing parts follow in the background.</string>
+    <string name="account_settings_complete_message_download_always">Always, even while roaming</string>
+    <string name="account_settings_complete_message_download_wifi_and_mobile_data">Wi-Fi and mobile data</string>
+    <string name="account_settings_complete_message_download_wifi_only">Wi-Fi only</string>
+    <string name="account_settings_complete_message_download_never">Never</string>
+
     <string name="account_settings_mail_check_frequency_label">Folder poll frequency</string>
     <string name="account_settings_options_mail_check_frequency_never">Never</string>
     <string name="account_settings_options_mail_check_frequency_15min">Every 15 minutes</string>

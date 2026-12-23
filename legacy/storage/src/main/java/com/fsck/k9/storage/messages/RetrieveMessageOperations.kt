@@ -85,6 +85,28 @@ internal class RetrieveMessageOperations(
         }
     }
 
+    fun getIncompleteMessages(folderIds: Collection<Long>): List<Pair<Long, String>> {
+        if (folderIds.isEmpty()) return emptyList()
+
+        val localMessageUidPrefix = localMessageUidPrefixProvider.get()
+        return lockableDatabase.execute(false) { database ->
+            database.rawQuery(
+                "SELECT folder_id, uid FROM messages" +
+                    " WHERE empty = 0 AND deleted = 0 AND folder_id IN (${folderIds.joinToString()})" +
+                    " AND uid NOT LIKE '$localMessageUidPrefix%'" +
+                    " AND IFNULL(flags, '') NOT LIKE '%${Flag.X_DOWNLOADED_FULL.name}%'" +
+                    " ORDER BY date DESC",
+                null,
+            ).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        add(cursor.getLong(0) to cursor.getString(1))
+                    }
+                }
+            }
+        }
+    }
+
     fun isMessagePresent(folderId: Long, messageServerId: String): Boolean {
         return lockableDatabase.execute(false) { db ->
             db.query(

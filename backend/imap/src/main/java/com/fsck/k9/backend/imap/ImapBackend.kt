@@ -4,6 +4,7 @@ import com.fsck.k9.backend.api.Backend
 import com.fsck.k9.backend.api.BackendPusher
 import com.fsck.k9.backend.api.BackendPusherCallback
 import com.fsck.k9.backend.api.BackendStorage
+import com.fsck.k9.backend.api.MessageCompletionListener
 import com.fsck.k9.backend.api.MessageDownloadListener
 import com.fsck.k9.backend.api.ServerFolderSummary
 import com.fsck.k9.backend.api.SyncConfig
@@ -45,6 +46,7 @@ class ImapBackend(
     private val commandSearch = CommandSearch(imapStore)
     private val commandDownloadMessage = CommandDownloadMessage(backendStorage, imapStore)
     private val commandDownloadAllMessages = CommandDownloadAllMessages(backendStorage, imapStore, logger)
+    private val commandCompleteMessages = CommandCompleteMessages(backendStorage, imapStore, logger)
     private val commandFetchMessage = CommandFetchMessage(imapStore)
     private val commandFindByMessageId = CommandFindByMessageId(imapStore)
     private val commandUploadMessage = CommandUploadMessage(imapStore)
@@ -59,6 +61,8 @@ class ImapBackend(
     override val supportsFolderSubscriptions = true
     override val isPushCapable = true
     override val supportsDownloadingAllMessages = true
+    override val supportsCompletingMessages = true
+    override val supportsParallelConnections = true
 
     override fun refreshFolderList(): FolderPathDelimiter? {
         return commandRefreshFolderList.refreshFolderList()
@@ -92,6 +96,14 @@ class ImapBackend(
         withContext(ioDispatcher) {
             commandDownloadAllMessages.downloadAllMessages(folderServerId, listener)
         }
+
+    override suspend fun completeMessages(
+        folderServerId: String,
+        messageServerIds: List<String>,
+        listener: MessageCompletionListener,
+    ) = withContext(ioDispatcher) {
+        commandCompleteMessages.completeMessages(folderServerId, messageServerIds, listener)
+    }
 
     override fun setFlag(folderServerId: String, messageServerIds: List<String>, flag: Flag, newState: Boolean) {
         commandSetFlag.setFlag(folderServerId, messageServerIds, flag, newState)

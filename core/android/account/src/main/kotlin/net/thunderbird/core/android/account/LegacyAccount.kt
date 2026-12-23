@@ -87,6 +87,7 @@ data class LegacyAccount(
     val isSubscribedFoldersOnly: Boolean = false,
     val maximumPolledMessageAge: Int = 0,
     val maximumAutoDownloadMessageSize: Int = 0,
+    val completeMessageDownload: CompleteMessageDownload = CompleteMessageDownload.NEVER,
     val messageFormat: MessageFormat = MessageFormat.HTML,
     val isMessageFormatAuto: Boolean = false,
     val isMessageReadReceipt: Boolean = false,

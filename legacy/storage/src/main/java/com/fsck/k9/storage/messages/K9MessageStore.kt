@@ -2,6 +2,7 @@ package com.fsck.k9.storage.messages
 
 import app.k9mail.legacy.mailstore.CreateFolderInfo
 import app.k9mail.legacy.mailstore.FolderMapper
+import app.k9mail.legacy.mailstore.IncompleteMessage
 import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.mailstore.MessageStore
 import app.k9mail.legacy.mailstore.MoreMessages
@@ -135,6 +136,13 @@ class K9MessageStore(
 
     override fun getMessageServerIds(folderId: FolderId): Set<String> {
         return retrieveMessageOperations.getMessageServerIds(folderId.toLegacyId())
+    }
+
+    override fun getIncompleteMessages(folderIds: Collection<FolderId>): List<IncompleteMessage> {
+        return retrieveMessageOperations.getIncompleteMessages(folderIds.map { it.toLegacyId() })
+            .map { (folderId, messageServerId) ->
+                IncompleteMessage(folderIds.first { it.toLegacyId() == folderId }, messageServerId)
+            }
     }
 
     override fun isMessagePresent(folderId: FolderId, messageServerId: String): Boolean {

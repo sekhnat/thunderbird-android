@@ -15,6 +15,7 @@ interface FetchingMailSettingsContract {
         val localFolderSize: SelectOption,
         val syncMessageFrom: SelectOption,
         val fetchMessageUpTo: SelectOption,
+        val completeMessageDownload: SelectOption,
         val folderPollFrequency: SelectOption,
         val syncServerDeletions: Boolean = false,
         val markAsReadWhenDeleted: Boolean = false,
@@ -30,6 +31,7 @@ interface FetchingMailSettingsContract {
         data class OnLocalFolderSizeChange(val localFolderSize: SelectOption) : Event
         data class OnSyncMessageFromChange(val syncMessageFrom: SelectOption) : Event
         data class OnFetchMessageUpToChange(val fetchMessageUpTo: SelectOption) : Event
+        data class OnCompleteMessageDownloadChange(val completeMessageDownload: SelectOption) : Event
         data class OnFolderPollFrequencyChange(val folderPollFrequency: SelectOption) : Event
         data class OnSyncServerDeletionsToggle(
             val syncServerDeletions: Boolean,

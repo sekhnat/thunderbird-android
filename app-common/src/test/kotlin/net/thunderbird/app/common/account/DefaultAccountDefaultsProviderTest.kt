@@ -26,6 +26,7 @@ import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.DE
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.DEFAULT_VISIBLE_LIMIT
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.NO_OPENPGP_KEY
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.UNASSIGNED_ACCOUNT_NUMBER
+import net.thunderbird.core.android.account.CompleteMessageDownload
 import net.thunderbird.core.android.account.Expunge
 import net.thunderbird.core.android.account.FolderMode
 import net.thunderbird.core.android.account.Identity
@@ -104,6 +105,7 @@ class DefaultAccountDefaultsProviderTest {
         assertThat(defaultedAccount.maxPushFolders).isEqualTo(10)
         assertThat(defaultedAccount.isSubscribedFoldersOnly).isFalse()
         assertThat(defaultedAccount.maximumPolledMessageAge).isEqualTo(-1)
+        assertThat(defaultedAccount.completeMessageDownload).isEqualTo(CompleteMessageDownload.WIFI_ONLY)
         assertThat(defaultedAccount.maximumAutoDownloadMessageSize)
             .isEqualTo(DEFAULT_MAXIMUM_AUTO_DOWNLOAD_MESSAGE_SIZE)
         assertThat(defaultedAccount.messageFormat).isEqualTo(DEFAULT_MESSAGE_FORMAT)

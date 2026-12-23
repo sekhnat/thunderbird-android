@@ -28,6 +28,7 @@ import com.fsck.k9.preferences.upgrader.AccountSettingsUpgraderTo80;
 import com.fsck.k9.preferences.upgrader.AccountSettingsUpgraderTo81;
 import com.fsck.k9.preferences.upgrader.AccountSettingsUpgraderTo91;
 import net.thunderbird.core.android.account.AccountDefaultsProvider;
+import net.thunderbird.core.android.account.CompleteMessageDownload;
 import net.thunderbird.core.android.account.DeletePolicy;
 import net.thunderbird.core.android.account.Expunge;
 import net.thunderbird.core.android.account.FolderMode;
@@ -154,6 +155,12 @@ class AccountSettingsDescriptions {
         s.put("maximumAutoDownloadMessageSize", Settings.versions(
                 new V(1, new IntegerResourceSetting(32768, R.array.autodownload_message_size_values)),
                 new V(93, new IntegerResourceSetting(131072, R.array.autodownload_message_size_values))
+        ));
+        s.put("completeMessageDownload", Settings.versions(
+                new V(116, new EnumSetting<>(
+                    CompleteMessageDownload.class,
+                    AccountDefaultsProvider.getDEFAULT_COMPLETE_MESSAGE_DOWNLOAD()
+                ))
         ));
         s.put("maximumPolledMessageAge", Settings.versions(
                 new V(1, new IntegerResourceSetting(-1, R.array.message_age_values))

@@ -21,6 +21,12 @@ interface Backend {
     /** Whether [getServerFolderSummary] and [downloadAllMessages] can be used. */
     val supportsDownloadingAllMessages: Boolean get() = false
 
+    /** Whether [completeMessages] can be used. */
+    val supportsCompletingMessages: Boolean get() = false
+
+    /** Whether messages can be downloaded while the account is synchronized. */
+    val supportsParallelConnections: Boolean get() = false
+
     @Throws(MessagingException::class)
     fun refreshFolderList(): FolderPathDelimiter?
 
@@ -49,6 +55,20 @@ interface Backend {
      */
     @Throws(MessagingException::class)
     suspend fun downloadAllMessages(folderServerId: String, listener: MessageDownloadListener) {
+        throw UnsupportedOperationException("not implemented")
+    }
+
+    /**
+     * Downloads the missing content of messages that are present, including their attachments.
+     *
+     * An exception means that there is a problem with the connection or the folder, not with a single message.
+     */
+    @Throws(MessagingException::class)
+    suspend fun completeMessages(
+        folderServerId: String,
+        messageServerIds: List<String>,
+        listener: MessageCompletionListener,
+    ) {
         throw UnsupportedOperationException("not implemented")
     }
 

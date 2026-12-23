@@ -8,6 +8,7 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isTrue
 import assertk.assertions.prop
 import kotlin.test.Test
+import net.thunderbird.core.android.account.CompleteMessageDownload
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.android.account.Expunge
 import net.thunderbird.core.common.resources.StringsResourceManager
@@ -37,6 +38,7 @@ internal class FetchingMailSettingsBuilderTest {
         folderPollFrequency: String = "15",
         syncServerDeletions: Boolean = false,
         markAsReadWhenDeleted: Boolean = false,
+        completeMessageDownload: CompleteMessageDownload = CompleteMessageDownload.WIFI_ONLY,
         deletePolicy: DeletePolicy = DeletePolicy.NEVER,
         expunge: Expunge = Expunge.EXPUNGE_IMMEDIATELY,
         maxFolderPush: String = "5",
@@ -46,6 +48,7 @@ internal class FetchingMailSettingsBuilderTest {
             localFolderSize = SelectOption(localFolderSize) { "" },
             syncMessageFrom = SelectOption(syncMessageFrom) { "" },
             fetchMessageUpTo = SelectOption(fetchMessageUpTo) { "" },
+            completeMessageDownload = SelectOption(completeMessageDownload.name) { "" },
             folderPollFrequency = SelectOption(folderPollFrequency) { "" },
             syncServerDeletions = syncServerDeletions,
             markAsReadWhenDeleted = markAsReadWhenDeleted,
@@ -64,6 +67,7 @@ internal class FetchingMailSettingsBuilderTest {
             FetchingMailSettingsId.LOCAL_FOLDER_SIZE,
             FetchingMailSettingsId.SYNC_MESSAGE_FROM,
             FetchingMailSettingsId.FETCH_MESSAGE_UP_TO,
+            FetchingMailSettingsId.COMPLETE_MESSAGE_DOWNLOAD,
             FetchingMailSettingsId.FOLDER_POLL_FREQUENCY,
             FetchingMailSettingsId.SYNC_SERVER_DELETIONS,
             FetchingMailSettingsId.MARK_AS_READ_WHEN_DELETED,
@@ -80,7 +84,7 @@ internal class FetchingMailSettingsBuilderTest {
 
         val settings = builder.buildCoreFetchingMailSettings(state) {}
 
-        assertThat(settings[8]).all {
+        assertThat(settings[9]).all {
             isInstanceOf<SettingValue.ActionText>()
             prop(Setting::id).isEqualTo(FetchingMailSettingsId.DOWNLOAD_ALL_MAIL)
         }
@@ -105,12 +109,12 @@ internal class FetchingMailSettingsBuilderTest {
             prop(Setting::id).isEqualTo(FetchingMailSettingsId.LOCAL_FOLDER_SIZE)
         }
 
-        assertThat(settings[4]).all {
+        assertThat(settings[5]).all {
             isInstanceOf<SettingValue.Switch>()
             prop(Setting::id).isEqualTo(FetchingMailSettingsId.SYNC_SERVER_DELETIONS)
         }
 
-        assertThat(settings[8]).all {
+        assertThat(settings[9]).all {
             isInstanceOf<SettingValue.ActionText>()
             prop(Setting::id).isEqualTo(FetchingMailSettingsId.IN_COMING_SERVER)
         }
@@ -131,6 +135,7 @@ internal class FetchingMailSettingsBuilderTest {
             localFolderSize = "500",
             syncMessageFrom = "365",
             fetchMessageUpTo = "5242880",
+            completeMessageDownload = CompleteMessageDownload.ALWAYS,
             folderPollFrequency = "720",
         )
 
@@ -146,6 +151,9 @@ internal class FetchingMailSettingsBuilderTest {
             .isEqualTo("5242880")
 
         assertThat((settings[3] as SettingValue.Select).value.id)
+            .isEqualTo("ALWAYS")
+
+        assertThat((settings[4] as SettingValue.Select).value.id)
             .isEqualTo("720")
     }
 
@@ -174,9 +182,9 @@ internal class FetchingMailSettingsBuilderTest {
 
         val settings = builder.buildCoreFetchingMailSettings(state) {}
 
-        assertThat((settings[4] as SettingValue.Switch).value).isTrue()
-
         assertThat((settings[5] as SettingValue.Switch).value).isTrue()
+
+        assertThat((settings[6] as SettingValue.Switch).value).isTrue()
     }
 
     @Test
@@ -187,7 +195,7 @@ internal class FetchingMailSettingsBuilderTest {
             event = it
         }
 
-        val action = settings[8] as SettingValue.ActionText
+        val action = settings[9] as SettingValue.ActionText
 
         action.onClick()
 
@@ -203,7 +211,7 @@ internal class FetchingMailSettingsBuilderTest {
             event = it
         }
 
-        val action = settings[9] as SettingValue.ActionText
+        val action = settings[10] as SettingValue.ActionText
 
         action.onClick()
 
@@ -215,7 +223,7 @@ internal class FetchingMailSettingsBuilderTest {
     fun `delete policy options should contain all enum values`() {
         val settings = builder.buildCoreFetchingMailSettings(createState()) {}
 
-        val select = settings[6] as SettingValue.Select
+        val select = settings[7] as SettingValue.Select
 
         assertThat(select.options.map { it.id }).containsExactly(
             DeletePolicy.NEVER.name,
@@ -228,7 +236,7 @@ internal class FetchingMailSettingsBuilderTest {
     fun `expunge policy options should contain all enum values`() {
         val settings = builder.buildCoreFetchingMailSettings(createState()) {}
 
-        val select = settings[7] as SettingValue.Select
+        val select = settings[8] as SettingValue.Select
 
         assertThat(select.options.map { it.id }).containsExactly(
             Expunge.EXPUNGE_IMMEDIATELY.name,

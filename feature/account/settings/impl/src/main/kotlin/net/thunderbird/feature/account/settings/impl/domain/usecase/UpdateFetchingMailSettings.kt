@@ -1,6 +1,7 @@
 package net.thunderbird.feature.account.settings.impl.domain.usecase
 
 import net.thunderbird.components.core.outcome.Outcome
+import net.thunderbird.core.android.account.CompleteMessageDownload
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.android.account.Expunge
 import net.thunderbird.core.android.account.LegacyAccount
@@ -42,6 +43,10 @@ internal class UpdateFetchingMailSettings(
 
             is Command.UpdateFetchMessageUpTo -> {
                 account.copy(maximumAutoDownloadMessageSize = command.value)
+            }
+
+            is Command.UpdateCompleteMessageDownload -> {
+                account.copy(completeMessageDownload = CompleteMessageDownload.valueOf(command.value))
             }
 
             is Command.UpdateFolderPollFrequency -> {

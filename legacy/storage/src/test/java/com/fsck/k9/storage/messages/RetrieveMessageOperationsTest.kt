@@ -84,6 +84,25 @@ class RetrieveMessageOperationsTest : RobolectricTest() {
     }
 
     @Test
+    fun `get incomplete messages of the given folders, newest first`() {
+        // Arrange
+        sqliteDatabase.createMessage(folderId = 1, uid = "old", date = 1, flags = "X_DOWNLOADED_PARTIAL")
+        sqliteDatabase.createMessage(folderId = 2, uid = "newest", date = 4, flags = "")
+        sqliteDatabase.createMessage(folderId = 1, uid = "new", date = 3, flags = "X_DOWNLOADED_PARTIAL")
+        sqliteDatabase.createMessage(folderId = 1, uid = "complete", flags = "X_DOWNLOADED_FULL")
+        sqliteDatabase.createMessage(folderId = 1, uid = "deleted", deleted = true)
+        sqliteDatabase.createMessage(folderId = 1, uid = "empty", empty = true)
+        sqliteDatabase.createMessage(folderId = 1, uid = "K9LOCAL:1")
+        sqliteDatabase.createMessage(folderId = 3, uid = "other folder")
+
+        // Act
+        val result = retrieveMessageOperations.getIncompleteMessages(folderIds = listOf(1, 2))
+
+        // Assert
+        assertThat(result).isEqualTo(listOf(2L to "newest", 1L to "new", 1L to "old"))
+    }
+
+    @Test
     fun `check if message is present`() {
         sqliteDatabase.createMessage(folderId = 1, uid = "uid1")
 

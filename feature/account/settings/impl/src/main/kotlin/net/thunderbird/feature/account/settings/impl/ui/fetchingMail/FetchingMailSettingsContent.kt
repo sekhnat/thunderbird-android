@@ -137,6 +137,10 @@ private fun handleSettingChange(
                     onEvent(Event.OnFetchMessageUpToChange(setting.value))
                 }
 
+                FetchingMailSettingsId.COMPLETE_MESSAGE_DOWNLOAD -> {
+                    onEvent(Event.OnCompleteMessageDownloadChange(setting.value))
+                }
+
                 else -> Unit
             }
         }

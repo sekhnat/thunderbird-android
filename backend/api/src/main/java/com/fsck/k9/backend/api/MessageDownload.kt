@@ -34,3 +34,25 @@ interface MessageDownloadListener {
      */
     fun onMessageProcessed(isSuccessful: Boolean)
 }
+
+/**
+ * Receives the progress of [Backend.completeMessages].
+ */
+interface MessageCompletionListener {
+    /**
+     * Called before a message is downloaded.
+     *
+     * @return `false` to stop. This message and the remaining ones are not downloaded then.
+     */
+    fun onBeforeMessage(messageServerId: String): Boolean
+
+    /**
+     * Called when all of the content was saved.
+     */
+    fun onMessageCompleted(messageServerId: String)
+
+    /**
+     * Called if a message couldn't be retrieved, read or saved.
+     */
+    fun onMessageFailed(messageServerId: String)
+}

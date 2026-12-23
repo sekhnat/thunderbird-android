@@ -123,6 +123,11 @@ interface MessageStore {
     fun getMessageServerIds(folderId: FolderId): Set<String>
 
     /**
+     * Retrieve all remote messages in the given folders whose content is not completely available, newest first.
+     */
+    fun getIncompleteMessages(folderIds: Collection<FolderId>): List<IncompleteMessage>
+
+    /**
      * Check if a message is present in the store.
      */
     fun isMessagePresent(folderId: FolderId, messageServerId: String): Boolean

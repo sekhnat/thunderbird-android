@@ -169,6 +169,11 @@ class LegacyAccountStorageHandler(
                 keyGen.create("maximumAutoDownloadMessageSize"),
                 AccountDefaultsProvider.DEFAULT_MAXIMUM_AUTO_DOWNLOAD_MESSAGE_SIZE,
             ),
+            completeMessageDownload = getEnumStringPref(
+                storage,
+                keyGen.create("completeMessageDownload"),
+                AccountDefaultsProvider.DEFAULT_COMPLETE_MESSAGE_DOWNLOAD,
+            ),
             messageFormat = messageFormat,
             isMessageFormatAuto = messageFormat == MessageFormat.AUTO,
             isMessageReadReceipt = storage.getBoolean(
@@ -398,6 +403,7 @@ class LegacyAccountStorageHandler(
             editor.putBoolean(keyGen.create("subscribedFoldersOnly"), isSubscribedFoldersOnly)
             editor.putInt(keyGen.create("maximumPolledMessageAge"), maximumPolledMessageAge)
             editor.putInt(keyGen.create("maximumAutoDownloadMessageSize"), maximumAutoDownloadMessageSize)
+            editor.putString(keyGen.create("completeMessageDownload"), completeMessageDownload.name)
             editor.putString(keyGen.create("messageFormat"), messageFormat.name)
             editor.putBoolean(keyGen.create("messageReadReceipt"), isMessageReadReceipt)
             editor.putString(keyGen.create("quoteStyle"), quoteStyle.name)

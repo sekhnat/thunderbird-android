@@ -58,6 +58,7 @@ internal class FetchingMailSettingsViewModelTest {
         localFolderSize = SelectOption("10") { "" },
         syncMessageFrom = SelectOption("-1") { "" },
         fetchMessageUpTo = SelectOption("1024") { "" },
+        completeMessageDownload = SelectOption("NEVER") { "" },
         folderPollFrequency = SelectOption("-1") { "" },
         syncServerDeletions = false,
         markAsReadWhenDeleted = false,
@@ -368,6 +369,30 @@ internal class FetchingMailSettingsViewModelTest {
 
         assertThat(vm.state.value.fetchMessageUpTo.id)
             .isEqualTo("2097152")
+    }
+
+    @Test
+    fun `should update complete message download`() = runTest {
+        // Arrange
+        var command: AccountSettingsDomainContract.UpdateFetchingMailSettingsCommand? = null
+        val testSubject = createViewModel(
+            accountId = AccountIdFactory.create(),
+            updateFetchingMailSettings = { _, updateCommand ->
+                command = updateCommand
+                Outcome.success(Unit)
+            },
+        )
+        val option = SelectOption("WIFI_ONLY") { "" }
+
+        // Act
+        testSubject.event(FetchingMailSettingsContract.Event.OnCompleteMessageDownloadChange(option))
+        advanceUntilIdle()
+
+        // Assert
+        assertThat(command).isEqualTo(
+            AccountSettingsDomainContract.UpdateFetchingMailSettingsCommand.UpdateCompleteMessageDownload("WIFI_ONLY"),
+        )
+        assertThat(testSubject.state.value.completeMessageDownload.id).isEqualTo("WIFI_ONLY")
     }
 
     @Test

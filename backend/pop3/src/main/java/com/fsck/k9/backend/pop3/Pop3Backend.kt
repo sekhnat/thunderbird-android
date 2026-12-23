@@ -4,6 +4,7 @@ import com.fsck.k9.backend.api.Backend
 import com.fsck.k9.backend.api.BackendPusher
 import com.fsck.k9.backend.api.BackendPusherCallback
 import com.fsck.k9.backend.api.BackendStorage
+import com.fsck.k9.backend.api.MessageCompletionListener
 import com.fsck.k9.backend.api.SyncConfig
 import com.fsck.k9.backend.api.SyncListener
 import com.fsck.k9.mail.BodyFactory
@@ -26,6 +27,7 @@ class Pop3Backend(
     private val commandRefreshFolderList = CommandRefreshFolderList(backendStorage)
     private val commandSetFlag = CommandSetFlag(pop3Store)
     private val commandDownloadMessage = CommandDownloadMessage(backendStorage, pop3Store)
+    private val commandCompleteMessages = CommandCompleteMessages(backendStorage, pop3Store, logger)
 
     override val supportsFlags = false
     override val supportsExpunge = false
@@ -36,6 +38,7 @@ class Pop3Backend(
     override val supportsSearchByDate = false
     override val supportsFolderSubscriptions = false
     override val isPushCapable = false
+    override val supportsCompletingMessages = true
 
     override fun refreshFolderList(): FolderPathDelimiter? {
         commandRefreshFolderList.refreshFolderList()
@@ -56,6 +59,14 @@ class Pop3Backend(
 
     override suspend fun downloadCompleteMessage(folderServerId: String, messageServerId: String) {
         commandDownloadMessage.downloadCompleteMessage(folderServerId, messageServerId)
+    }
+
+    override suspend fun completeMessages(
+        folderServerId: String,
+        messageServerIds: List<String>,
+        listener: MessageCompletionListener,
+    ) {
+        commandCompleteMessages.completeMessages(folderServerId, messageServerIds, listener)
     }
 
     override fun setFlag(folderServerId: String, messageServerIds: List<String>, flag: Flag, newState: Boolean) {
