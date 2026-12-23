@@ -67,6 +67,9 @@ class MessagingControllerServerChangesTest : K9RobolectricTest() {
         on { supportsTrashFolder } doReturn true
         on { supportsFlags } doReturn true
     }
+    private val messageStore = mock<ListenableMessageStore> {
+        on { getMessageServerId(DRAFT_ID) } doReturn DRAFT_UID
+    }
     private var testSubject: MessagingController? = null
 
     @After
@@ -146,6 +149,30 @@ class MessagingControllerServerChangesTest : K9RobolectricTest() {
     }
 
     @Test
+    fun `deleting messages should not leave placeholders if the folder only exists on this device`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        val uid = "${FakeLocalMessageUidPrefixProvider().get()}1"
+        val message = createMessage(uid)
+        val movedMessageIds = mapOf(message.id to DRAFT_ID)
+        val placeholder = mock<LocalMessage> {
+            on { isSet(Flag.DELETED) } doReturn true
+        }
+        whenever(localFolder.isLocalOnly).thenReturn(true)
+        whenever(localFolder.getMessagesByReference(any())).thenReturn(listOf(message))
+        whenever(localFolder.getMessage(uid)).thenReturn(placeholder)
+        whenever(messageStore.moveMessages(any(), any())).thenReturn(movedMessageIds)
+
+        // Act
+        testSubject.deleteMessages(listOf(message.makeMessageReference()))
+        testSubject.waitForBackgroundTasks()
+
+        // Assert
+        verify(placeholder).destroy()
+        assertThat(pendingCommands).isEmpty()
+    }
+
+    @Test
     fun `archiving should only hide messages that can be moved on the server`() {
         val testCases = mapOf("1" to true, "${FakeLocalMessageUidPrefixProvider().get()}1" to false)
         for ((uid, isHidden) in testCases) {
@@ -189,9 +216,6 @@ class MessagingControllerServerChangesTest : K9RobolectricTest() {
         }
         val localStoreProvider = mock<LocalStoreProvider> {
             on { getInstance(ACCOUNT_ID) } doReturn localStore
-        }
-        val messageStore = mock<ListenableMessageStore> {
-            on { getMessageServerId(DRAFT_ID) } doReturn DRAFT_UID
         }
         val messageStoreManager = mock<MessageStoreManager> {
             on { getMessageStore(ACCOUNT_ID) } doReturn messageStore

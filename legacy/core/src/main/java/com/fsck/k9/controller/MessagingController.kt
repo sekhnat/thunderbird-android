@@ -2323,7 +2323,8 @@ class MessagingController internal constructor(
             }
             processPendingCommands(accountId)
         } else if (localFolder.isLocalOnly) {
-            // Nothing to do on the remote side
+            // There's nothing to do on the remote side, so the placeholders are not needed.
+            destroyPlaceholderMessages(localFolder, uidMap.orEmpty().keys.filterNotNull())
         } else if (syncedMessageUids.isNotEmpty()) {
             if (account.isDeletingFromServer || isObsoleteDraft) {
                 if (doNotMoveToTrashFolder || !backend.supportsTrashFolder) {
