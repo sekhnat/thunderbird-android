@@ -1818,7 +1818,7 @@ class MessageListFragment :
 
     private val isRemoteFolder: Boolean
         get() {
-            if (localSearch.isManualSearch || isOutbox) return false
+            if (localSearch.isManualSearch || isOutbox || currentFolder?.isLocalOnly == true) return false
 
             val accountId = account?.id
             return if (accountId == null || !messagingController.isMoveCapable(accountId)) {

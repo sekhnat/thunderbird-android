@@ -1087,7 +1087,7 @@ class MessagingController internal constructor(
         }
 
         val backend = getBackend(accountId)
-        if (backend.supportsFlags) {
+        if (backend.supportsFlags && !localFolder.isLocalOnly) {
             backend.markAllAsRead(folderServerId)
         }
     }
