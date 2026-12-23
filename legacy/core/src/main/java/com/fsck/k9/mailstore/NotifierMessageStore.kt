@@ -21,6 +21,11 @@ class NotifierMessageStore(
         notifyChange()
     }
 
+    override fun completeMessage(folderId: FolderId, messageServerId: String, messageData: SaveMessageData) {
+        messageStore.completeMessage(folderId, messageServerId, messageData)
+        notifyChange()
+    }
+
     override fun saveLocalMessage(
         folderId: FolderId,
         messageData: SaveMessageData,

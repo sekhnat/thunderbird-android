@@ -133,6 +133,16 @@ class InMemoryBackendFolder(
         messageFlags[messageServerId] = flags
     }
 
+    override suspend fun completeMessage(message: Message) {
+        val messageServerId = checkNotNull(message.uid)
+        val flags = messageFlags[messageServerId] ?: return
+        if (Flag.X_DOWNLOADED_FULL in flags) return
+
+        messages[messageServerId] = message
+        flags.remove(Flag.X_DOWNLOADED_PARTIAL)
+        flags.add(Flag.X_DOWNLOADED_FULL)
+    }
+
     override fun getOldestMessageDate(): Date? {
         throw UnsupportedOperationException("not implemented")
     }

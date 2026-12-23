@@ -42,7 +42,7 @@ internal class CommandDownloadMessage(private val backendStorage: BackendStorage
             fetchMessage(folder, message, fetchProfileOf(FLAGS, BODY))
 
             val backendFolder = backendStorage.getFolder(folderServerId)
-            backendFolder.saveMessage(message, MessageDownloadState.FULL)
+            backendFolder.completeMessage(message)
         } finally {
             folder.close()
         }

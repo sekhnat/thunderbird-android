@@ -7,9 +7,7 @@ import com.fsck.k9.backend.api.MessageDownloadListener
 import com.fsck.k9.backend.api.ServerFolderSummary
 import com.fsck.k9.mail.FetchProfile
 import com.fsck.k9.mail.MessageDownloadState
-import com.fsck.k9.mail.Multipart
-import com.fsck.k9.mail.Part
-import com.fsck.k9.mail.internet.BinaryTempFileBody
+import com.fsck.k9.mail.internet.deleteTemporaryFiles
 import com.fsck.k9.mail.store.imap.FetchListener
 import com.fsck.k9.mail.store.imap.ImapFolder
 import com.fsck.k9.mail.store.imap.ImapMessage
@@ -112,7 +110,11 @@ internal class CommandDownloadAllMessages(
     @Suppress("TooGenericExceptionCaught")
     private suspend fun saveMessage(backendFolder: BackendFolder, message: ImapMessage): Boolean {
         return try {
-            backendFolder.saveMessage(message, MessageDownloadState.FULL)
+            if (backendFolder.isMessagePresent(message.uid)) {
+                backendFolder.completeMessage(message)
+            } else {
+                backendFolder.saveMessage(message, MessageDownloadState.FULL)
+            }
             true
         } catch (e: CancellationException) {
             throw e
@@ -121,19 +123,7 @@ internal class CommandDownloadAllMessages(
             logger.error(TAG, e) { "Failed to save a message" }
             false
         } finally {
-            deleteTemporaryFiles(message)
-        }
-    }
-
-    /**
-     * The content of a message is written to temporary files that are only deleted when it is read. Because that isn't
-     * the case for all parts of a saved message, thousands of files would be left.
-     */
-    private fun deleteTemporaryFiles(part: Part) {
-        when (val body = part.body) {
-            is BinaryTempFileBody -> body.file?.delete()
-            is Multipart -> body.bodyParts.forEach { deleteTemporaryFiles(it) }
-            is Part -> deleteTemporaryFiles(body)
+            message.deleteTemporaryFiles()
         }
     }
 

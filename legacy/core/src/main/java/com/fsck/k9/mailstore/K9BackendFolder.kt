@@ -89,6 +89,13 @@ class K9BackendFolder(
         messageStore.saveRemoteMessage(folderId, message.uid, messageData)
     }
 
+    override suspend fun completeMessage(message: LegacyMessage) {
+        requireMessageServerId(message)
+
+        val messageData = saveMessageDataCreator.createSaveMessageData(message, MessageDownloadState.FULL)
+        messageStore.completeMessage(folderId, message.uid, messageData)
+    }
+
     override fun getOldestMessageDate(): Date? {
         return messageStore.getOldestMessageDate(folderId)
     }

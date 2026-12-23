@@ -1,6 +1,7 @@
 package com.fsck.k9.storage.messages
 
 import android.content.ContentValues
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import app.k9mail.legacy.mailstore.SaveMessageData
 import app.k9mail.legacy.message.extractors.PreviewResult.PreviewType
@@ -28,6 +29,10 @@ import java.io.IOException
 import java.io.InputStream
 import java.util.Stack
 import java.util.UUID
+import net.thunderbird.core.android.common.database.getIntOrNull
+import net.thunderbird.core.android.common.database.getLongOrNull
+import net.thunderbird.core.android.common.database.getLongOrThrow
+import net.thunderbird.core.android.common.database.getStringOrNull
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
@@ -48,6 +53,60 @@ internal class SaveMessageOperations(
 ) {
     fun saveRemoteMessage(folderId: Long, messageServerId: String, messageData: SaveMessageData) {
         saveMessage(folderId, messageServerId, messageData)
+    }
+
+    /**
+     * Replace the content of a message that wasn't downloaded completely.
+     *
+     * The state on this device wins, because the server might not know about it (yet).
+     */
+    fun completeMessage(folderId: Long, messageServerId: String, messageData: SaveMessageData) {
+        lockableDatabase.execute(true) { database ->
+            val message = getIncompleteMessage(database, folderId, messageServerId) ?: return@execute
+
+            replaceMessage(
+                database,
+                folderId,
+                messageServerId,
+                existingMessageId = message.id,
+                existingRootMessagePartId = message.rootMessagePartId,
+                messageData,
+            )
+            database.update("messages", message.localState, "id = ?", arrayOf(message.id.toString()))
+        }
+    }
+
+    private fun getIncompleteMessage(
+        database: SQLiteDatabase,
+        folderId: Long,
+        messageServerId: String,
+    ): MessageToComplete? {
+        return database.query(
+            "messages",
+            arrayOf("id", "message_part_id", "flags", "internal_date") + SPECIAL_FLAG_COLUMNS,
+            "folder_id = ? AND uid = ? AND deleted = 0 AND empty = 0",
+            arrayOf(folderId.toString(), messageServerId),
+            null,
+            null,
+            null,
+        ).use { cursor ->
+            if (cursor.moveToFirst()) cursor.toMessageToComplete() else null
+        }
+    }
+
+    private fun Cursor.toMessageToComplete(): MessageToComplete? {
+        val flags = getStringOrNull("flags").orEmpty().split(',').filter { it.isNotBlank() }.map { Flag.valueOf(it) }
+        if (Flag.X_DOWNLOADED_FULL in flags) return null
+
+        return MessageToComplete(
+            id = getLongOrThrow("id"),
+            rootMessagePartId = getLongOrNull("message_part_id"),
+            localState = ContentValues().apply {
+                put("flags", (flags.toSet() - Flag.X_DOWNLOADED_PARTIAL + Flag.X_DOWNLOADED_FULL).toDatabaseValue())
+                getLongOrNull("internal_date")?.let { put("internal_date", it) }
+                SPECIAL_FLAG_COLUMNS.forEach { put(it, getIntOrNull(it)) }
+            },
+        )
     }
 
     fun saveLocalMessage(folderId: Long, messageData: SaveMessageData, existingMessageId: Long?): Long {
@@ -541,3 +600,7 @@ internal object DataLocation {
 }
 
 private data class PartContainer(val parentId: Long?, val part: Part)
+
+private val SPECIAL_FLAG_COLUMNS = arrayOf("read", "flagged", "answered", "forwarded")
+
+private class MessageToComplete(val id: Long, val rootMessagePartId: Long?, val localState: ContentValues)

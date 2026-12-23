@@ -25,6 +25,14 @@ interface MessageStore {
     fun saveRemoteMessage(folderId: FolderId, messageServerId: String, messageData: SaveMessageData)
 
     /**
+     * Add the missing content to a message that is already present.
+     *
+     * Flags and the internal date are not changed. This does nothing if the message was deleted or moved in the
+     * meantime, or if it is already complete.
+     */
+    fun completeMessage(folderId: FolderId, messageServerId: String, messageData: SaveMessageData)
+
+    /**
      * Save a local message in this store.
      *
      * @param existingMessageId The message with this ID is replaced if not `null`.

@@ -75,6 +75,10 @@ class K9MessageStore(
         saveMessageOperations.saveRemoteMessage(folderId.toLegacyId(), messageServerId, messageData)
     }
 
+    override fun completeMessage(folderId: FolderId, messageServerId: String, messageData: SaveMessageData) {
+        saveMessageOperations.completeMessage(folderId.toLegacyId(), messageServerId, messageData)
+    }
+
     override fun saveLocalMessage(
         folderId: FolderId,
         messageData: SaveMessageData,

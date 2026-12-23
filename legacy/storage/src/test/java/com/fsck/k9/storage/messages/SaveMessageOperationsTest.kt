@@ -5,6 +5,7 @@ import app.k9mail.legacy.mailstore.SaveMessageData
 import app.k9mail.legacy.message.extractors.PreviewResult
 import assertk.assertThat
 import assertk.assertions.hasSize
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
@@ -376,6 +377,95 @@ class SaveMessageOperationsTest : RobolectricTest() {
         assertThat(thread.root).isEqualTo(thread.id)
         assertThat(thread.parent).isNull()
         assertThat(thread.messageId).isEqualTo(message.id)
+    }
+
+    @Test
+    fun `complete message should add content and keep local state`() {
+        // Arrange
+        val partialMessage = buildMessage {
+            header("Subject", "Test")
+            textBody("Partial")
+        }.apply { setFlag(Flag.X_REMOTE_COPY_STARTED, true) }
+        saveMessageOperations.saveRemoteMessage(
+            folderId = 1,
+            messageServerId = "uid1",
+            partialMessage.toSaveMessageData(
+                date = 1000L,
+                internalDate = 2000L,
+                downloadState = MessageDownloadState.PARTIAL,
+            ),
+        )
+        sqliteDatabase.execSQL(
+            "UPDATE messages SET read = 1, flagged = 1, answered = 1, forwarded = 1, new_message = 1",
+        )
+        val oldMessage = sqliteDatabase.readMessages().single()
+        val completeMessage = buildMessage {
+            header("Subject", "Test")
+            textBody("Complete")
+        }
+
+        // Act
+        saveMessageOperations.completeMessage(
+            folderId = 1,
+            messageServerId = "uid1",
+            completeMessage.toSaveMessageData(
+                date = 1000L,
+                internalDate = 9999L,
+                downloadState = MessageDownloadState.FULL,
+            ),
+        )
+
+        // Assert
+        val message = sqliteDatabase.readMessages().single()
+        assertThat(message).isEqualTo(
+            oldMessage.copy(messagePartId = message.messagePartId, flags = "X_REMOTE_COPY_STARTED,X_DOWNLOADED_FULL"),
+        )
+        val messagePart = sqliteDatabase.readMessageParts().single()
+        assertThat(messagePart.id).isEqualTo(message.messagePartId)
+        assertThat(messagePart.data?.toString(Charsets.UTF_8)).isEqualTo("Complete")
+    }
+
+    @Test
+    fun `complete message should not bring back a removed message`() {
+        // Arrange
+        val messageData = buildMessage { textBody("Complete") }.toSaveMessageData()
+
+        // Act
+        saveMessageOperations.completeMessage(folderId = 1, messageServerId = "uid1", messageData)
+
+        // Assert
+        assertThat(sqliteDatabase.readMessages()).isEmpty()
+        assertThat(sqliteDatabase.readMessageParts()).isEmpty()
+    }
+
+    @Test
+    fun `complete message should not change a placeholder of a deleted message`() {
+        // Arrange
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1", deleted = true)
+        val messagesBefore = sqliteDatabase.readMessages()
+        val messageData = buildMessage { textBody("Complete") }.toSaveMessageData()
+
+        // Act
+        saveMessageOperations.completeMessage(folderId = 1, messageServerId = "uid1", messageData)
+
+        // Assert
+        assertThat(sqliteDatabase.readMessages()).isEqualTo(messagesBefore)
+        assertThat(sqliteDatabase.readMessageParts()).isEmpty()
+    }
+
+    @Test
+    fun `complete message should not change a message that is already complete`() {
+        // Arrange
+        val originalMessageData = buildMessage { textBody("Original") }.toSaveMessageData()
+        saveMessageOperations.saveRemoteMessage(folderId = 1, messageServerId = "uid1", originalMessageData)
+        val messagesBefore = sqliteDatabase.readMessages()
+        val messageData = buildMessage { textBody("Other") }.toSaveMessageData()
+
+        // Act
+        saveMessageOperations.completeMessage(folderId = 1, messageServerId = "uid1", messageData)
+
+        // Assert
+        assertThat(sqliteDatabase.readMessages()).isEqualTo(messagesBefore)
     }
 
     @Test

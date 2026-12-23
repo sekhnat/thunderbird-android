@@ -22,6 +22,13 @@ interface BackendFolder {
     fun getMessageFlags(messageServerId: String): Set<Flag>
     fun setMessageFlag(messageServerId: String, flag: Flag, value: Boolean)
     suspend fun saveMessage(message: Message, downloadState: MessageDownloadState)
+
+    /**
+     * Adds the missing content to a message that is already present, without changing its flags.
+     *
+     * This does nothing if the message was removed in the meantime, or if it is already complete.
+     */
+    suspend fun completeMessage(message: Message)
     fun getOldestMessageDate(): Date?
     fun getFolderExtraString(name: String): String?
     fun setFolderExtraString(name: String, value: String?)

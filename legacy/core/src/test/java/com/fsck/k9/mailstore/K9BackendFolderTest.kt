@@ -99,6 +99,20 @@ class K9BackendFolderTest : K9RobolectricTest() {
             .hasMessage("Message requires a server ID to be set")
     }
 
+    @Test
+    fun `complete message should keep the flags of this device`() = runTest {
+        // Arrange
+        val partialMessage = createMessage(MESSAGE_SERVER_ID, setOf(Flag.SEEN, Flag.FLAGGED))
+        backendFolder.saveMessage(partialMessage, MessageDownloadState.PARTIAL)
+
+        // Act
+        backendFolder.completeMessage(createMessage(MESSAGE_SERVER_ID))
+
+        // Assert
+        assertThat(backendFolder.getMessageFlags(MESSAGE_SERVER_ID))
+            .isEqualTo(setOf(Flag.SEEN, Flag.FLAGGED, Flag.X_DOWNLOADED_FULL))
+    }
+
     fun createBackendFolder(): BackendFolder {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val backendStorage = K9BackendStorage(
