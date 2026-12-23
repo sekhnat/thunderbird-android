@@ -6,6 +6,7 @@ import app.k9mail.legacy.mailstore.FolderSettings
 import assertk.assertThat
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
 import com.fsck.k9.mail.FolderType
 import com.fsck.k9.storage.RobolectricTest
 import net.thunderbird.feature.account.AccountIdFactory
@@ -63,6 +64,25 @@ class CreateFolderOperationsTest : RobolectricTest() {
         assertThat(folder.notificationsEnabled).isEqualTo(1)
         assertThat(folder.pushEnabled).isEqualTo(0)
         assertThat(folder.inTopGroup).isEqualTo(1)
+    }
+
+    @Test
+    fun `create local folder`() {
+        // Act
+        val folderId = createFolderOperations.createLocalFolder("[Gmail]/Import")
+
+        // Assert
+        val folder = sqliteDatabase.readFolders().single()
+        assertThat(folder.id).isEqualTo(folderId)
+        assertThat(folder.name).isEqualTo("[Gmail]/Import")
+        assertThat(folder.serverId).isNull()
+        assertThat(folder.isLocalOnly).isEqualTo(1)
+        assertThat(folder.type).isEqualTo("regular")
+        assertThat(folder.visible).isEqualTo(1)
+        assertThat(folder.syncEnabled).isEqualTo(0)
+        assertThat(folder.pushEnabled).isEqualTo(0)
+        assertThat(folder.notificationsEnabled).isEqualTo(0)
+        assertThat(folder.moreMessages).isEqualTo("false")
     }
 
     @Test

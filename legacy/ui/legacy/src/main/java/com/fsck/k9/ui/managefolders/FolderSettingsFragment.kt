@@ -25,6 +25,7 @@ import com.fsck.k9.ui.base.R as BaseR
 class FolderSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFragmentListener {
     private val viewModel: FolderSettingsViewModel by viewModel()
     private val folderNameFormatter: FolderNameFormatter by inject()
+    private var isLocalOnly = false
 
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         // Set empty preferences resource while data is being loaded
@@ -84,6 +85,7 @@ class FolderSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFra
     }
 
     private fun initPreferences(folderSettings: FolderSettingsData) {
+        isLocalOnly = folderSettings.folder.isLocalOnly
         preferenceManager.preferenceDataStore = folderSettings.dataStore
         setPreferencesFromResource(R.xml.folder_settings_preferences, null)
 
@@ -111,7 +113,13 @@ class FolderSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFra
         val dialogFragment = ConfirmationDialogFragment.newInstance(
             DIALOG_CLEAR_FOLDER,
             getString(R.string.dialog_confirm_clear_local_folder_title),
-            getString(R.string.dialog_confirm_clear_local_folder_message),
+            getString(
+                if (isLocalOnly) {
+                    R.string.dialog_confirm_clear_local_folder_message_local_only
+                } else {
+                    R.string.dialog_confirm_clear_local_folder_message
+                },
+            ),
             getString(R.string.dialog_confirm_clear_local_folder_action),
             getString(BaseR.string.cancel_action),
         )

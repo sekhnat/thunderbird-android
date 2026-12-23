@@ -58,8 +58,44 @@ class DeleteFolderOperationsTest : RobolectricTest() {
             .extracting { it.name }.containsExactly(messagePartId.toString())
     }
 
+    @Test
+    fun `delete local folder should remove message part files`() {
+        // Arrange
+        val folderId = sqliteDatabase.createFolder(name = "delete", isLocalOnly = true)
+        createMessageWithFile(folderId, "message1")
+        val messagePartId = createFolderWithMessage("retain", "message2")
+
+        // Act
+        deleteFolderOperations.deleteLocalFolder(folderId)
+
+        // Assert
+        assertThat(sqliteDatabase.readFolders()).extracting { it.serverId }.containsExactly("retain")
+        assertThat(sqliteDatabase.readMessages()).extracting { it.uid }.containsExactly("message2")
+        assertThat(messagePartDirectory.listFiles()).isNotNull()
+            .extracting { it.name }.containsExactly(messagePartId.toString())
+    }
+
+    @Test
+    fun `delete local folder should ignore folders on the server`() {
+        // Arrange
+        val folderId = sqliteDatabase.createFolder(serverId = "retain", isLocalOnly = false)
+        val messagePartId = createMessageWithFile(folderId, "message")
+
+        // Act
+        deleteFolderOperations.deleteLocalFolder(folderId)
+
+        // Assert
+        assertThat(sqliteDatabase.readFolders()).extracting { it.serverId }.containsExactly("retain")
+        assertThat(sqliteDatabase.readMessages()).extracting { it.uid }.containsExactly("message")
+        assertThat(messagePartDirectory.listFiles()).isNotNull()
+            .extracting { it.name }.containsExactly(messagePartId.toString())
+    }
+
     private fun createFolderWithMessage(folderServerId: String, messageServerId: String): Long {
-        val folderId = sqliteDatabase.createFolder(serverId = folderServerId)
+        return createMessageWithFile(sqliteDatabase.createFolder(serverId = folderServerId), messageServerId)
+    }
+
+    private fun createMessageWithFile(folderId: Long, messageServerId: String): Long {
         val messagePartId = sqliteDatabase.createMessagePart(dataLocation = 2, directory = messagePartDirectory)
         sqliteDatabase.createMessage(folderId = folderId, uid = messageServerId, messagePartId = messagePartId)
 

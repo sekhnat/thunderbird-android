@@ -29,6 +29,17 @@ class ListenableMessageStore(
         notifyFolderSettingsChanged()
     }
 
+    override fun createLocalFolder(name: String): FolderId {
+        return messageStore.createLocalFolder(name).also {
+            notifyFolderSettingsChanged()
+        }
+    }
+
+    override fun deleteLocalFolder(folderId: FolderId) {
+        messageStore.deleteLocalFolder(folderId)
+        notifyFolderSettingsChanged()
+    }
+
     override fun updateFolderSettings(folderDetails: FolderDetails) {
         messageStore.updateFolderSettings(folderDetails)
         notifyFolderSettingsChanged()

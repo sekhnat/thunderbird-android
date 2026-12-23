@@ -115,6 +115,8 @@ class ChooseFolderActivity : BaseActivity() {
         val folderListItems = displayFolders.asSequence()
             .filterNot { it.folder.type == FolderType.OUTBOX }
             .filterNot { it.folder.id == currentFolderId }
+            // Messages are moved on the server.
+            .filterNot { it.folder.isLocalOnly && action != Action.CHOOSE }
             .map { displayFolder ->
                 val folderIconResource = folderIconProvider.getFolderIcon(displayFolder.folder.type)
                 val displayName = folderNameFormatter.displayName(displayFolder.folder)

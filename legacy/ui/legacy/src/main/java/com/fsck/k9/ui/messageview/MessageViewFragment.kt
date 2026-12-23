@@ -1092,10 +1092,12 @@ class MessageViewFragment :
         get() = message != null
 
     private val isCopyCapable: Boolean
-        get() = !isOutbox && messagingController.isCopyCapable(account.id)
+        get() = !isOutbox && messagingController.isCopyCapable(account.id) &&
+            messagingController.isCopyCapable(messageReference)
 
     private val isMoveCapable: Boolean
-        get() = !isOutbox && messagingController.isMoveCapable(account.id)
+        get() = !isOutbox && messagingController.isMoveCapable(account.id) &&
+            messagingController.isMoveCapable(messageReference)
 
     private fun canMessageBeArchived(): Boolean {
         val archiveFolderId = account.archiveFolderId ?: return false

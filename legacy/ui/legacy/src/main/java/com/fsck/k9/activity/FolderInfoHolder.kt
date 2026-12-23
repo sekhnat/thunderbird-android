@@ -17,6 +17,8 @@ class FolderInfoHolder(
     @JvmField
     val folderId: FolderId = localFolder.folderId
 
+    val isLocalOnly: Boolean = localFolder.isLocalOnly
+
     @JvmField
     val displayName = getDisplayName(account, localFolder)
 

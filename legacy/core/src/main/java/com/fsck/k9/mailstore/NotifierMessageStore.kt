@@ -67,6 +67,11 @@ class NotifierMessageStore(
         notifyChange()
     }
 
+    override fun deleteLocalFolder(folderId: FolderId) {
+        messageStore.deleteLocalFolder(folderId)
+        notifyChange()
+    }
+
     override fun setMoreMessages(folderId: FolderId, moreMessages: MoreMessages) {
         messageStore.setMoreMessages(folderId, moreMessages)
         notifyChange()

@@ -2384,14 +2384,20 @@ class LegacyMessageListFragment :
             SwipeAction.ToggleRead -> !isOutbox
             SwipeAction.ToggleStar -> !isOutbox
             SwipeAction.Archive, SwipeAction.ArchiveDisabled, SwipeAction.ArchiveSetupArchiveFolder -> {
-                !isOutbox && item.folderId != item.account.archiveFolderId
+                !isOutbox && item.folderId != item.account.archiveFolderId &&
+                    messagingController.isMoveCapable(item.messageReference)
             }
 
             SwipeAction.Delete -> true
-            SwipeAction.Move -> !isOutbox && messagingController.isMoveCapable(item.account.id)
+            SwipeAction.Move -> {
+                !isOutbox && messagingController.isMoveCapable(item.account.id) &&
+                    messagingController.isMoveCapable(item.messageReference)
+            }
+
             SwipeAction.Spam -> {
                 !isOutbox && item.account.hasSpamFolder() &&
-                    item.folderId != item.account.spamFolderId
+                    item.folderId != item.account.spamFolderId &&
+                    messagingController.isMoveCapable(item.messageReference)
             }
         }
     }
@@ -2668,11 +2674,12 @@ class LegacyMessageListFragment :
                     menu.findItem(R.id.move_to_drafts).isVisible = true
                 }
             } else {
-                if (!messagingController.isCopyCapable(account.id)) {
+                val isLocalOnly = currentFolder?.isLocalOnly == true
+                if (isLocalOnly || !messagingController.isCopyCapable(account.id)) {
                     menu.findItem(R.id.copy).isVisible = false
                 }
 
-                if (!messagingController.isMoveCapable(account.id)) {
+                if (isLocalOnly || !messagingController.isMoveCapable(account.id)) {
                     menu.findItem(R.id.move).isVisible = false
                     menu.findItem(R.id.archive).isVisible = false
                     menu.findItem(R.id.spam).isVisible = false

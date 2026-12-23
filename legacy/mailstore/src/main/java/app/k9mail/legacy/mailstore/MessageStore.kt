@@ -332,6 +332,17 @@ interface MessageStore {
     fun deleteFolders(folderServerIds: List<String>)
 
     /**
+     * Create a folder that only exists on this device.
+     */
+    @Throws(MessagingException::class)
+    fun createLocalFolder(name: String): FolderId
+
+    /**
+     * Delete a folder that only exists on this device. This does nothing if the folder also exists on the server.
+     */
+    fun deleteLocalFolder(folderId: FolderId)
+
+    /**
      * Retrieve a string property by name.
      *
      * For everything that doesn't fit into existing structures this message store offers a generic key/value store.

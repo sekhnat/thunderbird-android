@@ -300,6 +300,14 @@ class K9MessageStore(
         deleteFolderOperations.deleteFolders(folderServerIds)
     }
 
+    override fun createLocalFolder(name: String): FolderId {
+        return LegacyFolderIdFactory.of(accountId.value, createFolderOperations.createLocalFolder(name))
+    }
+
+    override fun deleteLocalFolder(folderId: FolderId) {
+        deleteFolderOperations.deleteLocalFolder(folderId.toLegacyId())
+    }
+
     override fun getExtraString(name: String): String? {
         return keyValueStoreOperations.getExtraString(name)
     }

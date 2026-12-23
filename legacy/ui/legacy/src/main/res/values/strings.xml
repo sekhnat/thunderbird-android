@@ -808,6 +808,7 @@
 
     <string name="dialog_confirm_clear_local_folder_title">Clear local messages?</string>
     <string name="dialog_confirm_clear_local_folder_message">This will remove all local messages from the folder. No messages will be deleted from the server.</string>
+    <string name="dialog_confirm_clear_local_folder_message_local_only">This folder only exists on this device. Its messages will be deleted permanently.</string>
     <string name="dialog_confirm_clear_local_folder_action">Clear messages</string>
 
     <string name="dialog_confirm_delete_title">Confirm deletion</string>
