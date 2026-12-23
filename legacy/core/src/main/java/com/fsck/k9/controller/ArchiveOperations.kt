@@ -50,7 +50,9 @@ internal class ArchiveOperations(
             archiveFolderId: FolderId,
         ) -> Unit,
     ) {
-        actOnMessagesGroupedByAccountAndFolder(messages) { accountId, messageFolder, messagesInFolder ->
+        // Messages that only exist on this device can't be moved. Hiding them would make them disappear from the list.
+        val movableMessages = messages.filter { messagingController.isMoveCapable(it) }
+        actOnMessagesGroupedByAccountAndFolder(movableMessages) { accountId, messageFolder, messagesInFolder ->
             val sourceFolderId = messageFolder.folderId
             val account = accountManager.findById(accountId) ?: return@actOnMessagesGroupedByAccountAndFolder
             when (val archiveFolderId = account.archiveFolderId) {
