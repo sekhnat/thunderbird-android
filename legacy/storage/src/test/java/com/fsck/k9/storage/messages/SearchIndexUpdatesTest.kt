@@ -14,11 +14,13 @@ import com.fsck.k9.mail.internet.TextBody
 import com.fsck.k9.mailstore.StorageFilesProvider
 import com.fsck.k9.message.extractors.BasicPartInfoExtractor
 import com.fsck.k9.storage.RobolectricTest
+import kotlinx.coroutines.flow.Flow
 import net.thunderbird.components.core.logging.testing.TestLogger
+import net.thunderbird.core.preference.GeneralSettings
+import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountIdFactory
 import org.junit.After
 import org.junit.Test
-import org.mockito.kotlin.mock
 
 /**
  * The search index has to stay up to date when messages are saved, copied, moved, and deleted.
@@ -28,7 +30,11 @@ class SearchIndexUpdatesTest : RobolectricTest() {
     private val uidPrefixProvider = FakeLocalMessageUidPrefixProvider()
     private val database = createDatabase()
     private val lockableDatabase = createLockableDatabaseMock(database)
-    private val attachmentFileManager = AttachmentFileManager(mock<StorageFilesProvider>(), mock(), TestLogger())
+    private val attachmentFileManager = AttachmentFileManager(
+        UnusedStorageFilesProvider,
+        UnusedGeneralSettingsManager,
+        TestLogger(),
+    )
     private val threadMessageOperations = ThreadMessageOperations()
     private val folder1 = database.createFolder()
     private val folder2 = database.createFolder()
@@ -185,5 +191,23 @@ class SearchIndexUpdatesTest : RobolectricTest() {
     private fun moveMessage() {
         MoveMessageOperations(lockableDatabase, threadMessageOperations, accountId, uidPrefixProvider, TestLogger())
             .moveMessage(messageId = 1, folder2)
+    }
+
+    // All message parts in this test are small enough to be stored in the database.
+    private object UnusedStorageFilesProvider : StorageFilesProvider {
+        override fun getDatabaseFile() = error("Not implemented")
+        override fun getAttachmentDirectory() = error("Not implemented")
+    }
+
+    private object UnusedGeneralSettingsManager : GeneralSettingsManager {
+        override fun save(config: GeneralSettings) = error("Not implemented")
+        override fun getConfig(): GeneralSettings = error("Not implemented")
+        override fun getConfigFlow(): Flow<GeneralSettings> = error("Not implemented")
+
+        @Deprecated("Use getConfig() instead")
+        override fun getSettings(): GeneralSettings = error("Not implemented")
+
+        @Deprecated("Use getConfigFlow() instead")
+        override fun getSettingsFlow(): Flow<GeneralSettings> = error("Not implemented")
     }
 }
