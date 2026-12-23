@@ -6,7 +6,9 @@ import app.k9mail.legacy.mailstore.IncompleteMessage
 import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.mailstore.MessageStore
 import app.k9mail.legacy.mailstore.MoreMessages
+import app.k9mail.legacy.mailstore.QueuedSearchMessage
 import app.k9mail.legacy.mailstore.SaveMessageData
+import app.k9mail.legacy.mailstore.SearchIndexState
 import com.fsck.k9.mail.FolderType
 import com.fsck.k9.mail.Header
 import com.fsck.k9.mailstore.LockableDatabase
@@ -70,6 +72,7 @@ class K9MessageStore(
     private val updateFolderOperations = UpdateFolderOperations(database, accountId)
     private val deleteFolderOperations = DeleteFolderOperations(database, attachmentFileManager)
     private val keyValueStoreOperations = KeyValueStoreOperations(database)
+    private val searchIndexOperations = SearchIndexOperations(database)
     private val databaseOperations = DatabaseOperations(database, storageFilesProvider, logger)
 
     override fun saveRemoteMessage(folderId: FolderId, messageServerId: String, messageData: SaveMessageData) {
@@ -169,6 +172,22 @@ class K9MessageStore(
         messageMapper: MessageMapper<out T?>,
     ): List<T> {
         return retrieveMessageListOperations.getMessages(selection, selectionArgs, sortOrder, messageMapper)
+    }
+
+    override fun <T> getFirstMessages(
+        selection: String,
+        selectionArgs: Array<String>,
+        sortOrder: String,
+        limit: Int,
+        messageMapper: MessageMapper<out T?>,
+    ): List<T> {
+        return retrieveMessageListOperations.getFirstMessages(
+            selection,
+            selectionArgs,
+            sortOrder,
+            limit,
+            messageMapper,
+        )
     }
 
     override fun <T> getThreadedMessages(
@@ -354,6 +373,33 @@ class K9MessageStore(
 
     override fun compact() {
         return databaseOperations.compact()
+    }
+
+    override fun getSearchIndexState(): SearchIndexState {
+        return searchIndexOperations.getState()
+    }
+
+    override fun queueAllMessagesForSearchIndex() {
+        searchIndexOperations.queueAllMessages()
+    }
+
+    override fun clearSearchIndexQueue() {
+        searchIndexOperations.clearQueue()
+    }
+
+    override fun getQueuedSearchMessages(limit: Int): List<QueuedSearchMessage> {
+        return searchIndexOperations.getQueuedMessages(limit).map { message ->
+            QueuedSearchMessage(
+                messageId = LegacyMessageIdFactory.of(accountId.value, message.messageId),
+                folderId = LegacyFolderIdFactory.of(accountId.value, message.folderId),
+                messageServerId = message.messageServerId,
+                isMissing = message.isMissing,
+            )
+        }
+    }
+
+    override fun indexQueuedSearchMessages(texts: Map<MessageId, String?>) {
+        searchIndexOperations.indexQueuedMessages(texts.mapKeys { (messageId, _) -> messageId.toLegacyId() })
     }
 
     private fun FolderId.toLegacyId(): Long {

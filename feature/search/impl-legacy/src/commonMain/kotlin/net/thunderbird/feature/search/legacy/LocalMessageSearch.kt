@@ -180,7 +180,9 @@ class LocalMessageSearch : MessageSearchSpecification {
     val remoteSearchArguments: String?
         get() = leafSet.firstNotNullOfOrNull { node ->
             node.condition?.takeIf {
-                it.field == MessageSearchField.SUBJECT || it.field == MessageSearchField.SENDER
+                it.field == MessageSearchField.ANY_TEXT ||
+                    it.field == MessageSearchField.SUBJECT ||
+                    it.field == MessageSearchField.SENDER
             }?.value
         }
 

@@ -30,8 +30,11 @@ enum class MessageSearchField(
     MESSAGE_CONTENTS(
         fieldName = "message_contents",
         fieldType = SearchFieldType.CUSTOM,
-        customQueryTemplate = "messages.id IN (SELECT docid FROM messages_fulltext WHERE fulltext MATCH ?)",
+        customQueryTemplate = "messages.id IN (SELECT docid FROM messages_fulltext WHERE body MATCH ?)",
     ),
+
+    /** What a user typed. It can be anywhere in a message, see [SqlWhereClause.Builder]. */
+    ANY_TEXT("any_text", SearchFieldType.CUSTOM),
     ATTACHMENT_COUNT("attachment_count", SearchFieldType.NUMBER),
     DELETED("deleted", SearchFieldType.NUMBER),
     THREAD_ID("threads.root", SearchFieldType.NUMBER),

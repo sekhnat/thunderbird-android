@@ -59,6 +59,21 @@ class DefaultMessageListRepository(
         return messageStore.getMessages(selection, selectionArgs, sortOrder, mapper)
     }
 
+    override fun <T> getFirstMessages(
+        accountId: AccountId,
+        selection: String,
+        selectionArgs: Array<String>,
+        sortOrder: String,
+        limit: Int,
+        messageMapper: MessageMapper<T>,
+    ): List<T> {
+        val messageStore = messageStoreManager.getMessageStore(accountId)
+        val cache = MessageListCache.getCache(accountId)
+
+        val mapper = if (cache.isEmpty()) messageMapper else CacheAwareMessageMapper(cache, messageMapper)
+        return messageStore.getFirstMessages(selection, selectionArgs, sortOrder, limit, mapper)
+    }
+
     /**
      * Retrieve threaded list of messages from [MessageStore] but override values with data from [MessageListCache].
      */

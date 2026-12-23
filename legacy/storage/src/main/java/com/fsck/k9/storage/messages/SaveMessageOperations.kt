@@ -51,6 +51,8 @@ internal class SaveMessageOperations(
     private val accountId: AccountId,
     private val localMessageUidPrefixProvider: LocalMessageUidPrefixProvider,
 ) {
+    private val searchIndexEntryOperations = SearchIndexEntryOperations()
+
     fun saveRemoteMessage(folderId: Long, messageServerId: String, messageData: SaveMessageData) {
         saveMessage(folderId, messageServerId, messageData)
     }
@@ -185,7 +187,7 @@ internal class SaveMessageOperations(
             threadMessageOperations.createThreadEntry(database, messageId, threadInfo?.rootId, threadInfo?.parentId)
         }
 
-        createOrReplaceFulltextEntry(database, messageId, messageData)
+        searchIndexEntryOperations.createOrReplaceEntry(database, messageId, messageData.textForSearchIndex)
 
         return messageId
     }
@@ -212,7 +214,7 @@ internal class SaveMessageOperations(
             replaceMessageId = existingMessageId,
         )
 
-        createOrReplaceFulltextEntry(database, messageId, messageData)
+        searchIndexEntryOperations.createOrReplaceEntry(database, messageId, messageData.textForSearchIndex)
     }
 
     private fun saveMessageParts(database: SQLiteDatabase, message: Message): Long {
@@ -491,17 +493,6 @@ internal class SaveMessageOperations(
         } else {
             database.insert("messages", null, values)
         }
-    }
-
-    private fun createOrReplaceFulltextEntry(database: SQLiteDatabase, messageId: Long, messageData: SaveMessageData) {
-        val fulltext = messageData.textForSearchIndex ?: return
-
-        val values = ContentValues().apply {
-            put("docid", messageId)
-            put("fulltext", fulltext)
-        }
-
-        database.replace("messages_fulltext", null, values)
     }
 
     private fun getMessage(folderId: Long, messageServerId: String): Pair<Long, Long?>? {

@@ -16,6 +16,19 @@ interface MessageListRepository {
         messageMapper: MessageMapper<T>,
     ): List<T>
 
+    /**
+     * Retrieve the first messages of the list that [getMessages] returns.
+     */
+    @Suppress("LongParameterList")
+    fun <T> getFirstMessages(
+        accountId: AccountId,
+        selection: String,
+        selectionArgs: Array<String>,
+        sortOrder: String,
+        limit: Int,
+        messageMapper: MessageMapper<T>,
+    ): List<T>
+
     fun <T> getThreadedMessages(
         accountId: AccountId,
         selection: String,

@@ -48,6 +48,38 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
     }
 
     @Test
+    fun `getFirstMessages() should return the first messages`() {
+        createMessagesWithThreads(5)
+
+        assertThat(getFirstMessages(limit = 3) { it.messageServerId }).containsExactly("1", "2", "3")
+        assertThat(getFirstMessages(limit = 10) { it.messageServerId }).containsExactly("1", "2", "3", "4", "5")
+    }
+
+    @Test
+    fun `getFirstMessages() should replace messages that are skipped`() {
+        createMessagesWithThreads(5)
+
+        val result = getFirstMessages(limit = 3) { message -> message.messageServerId.takeIf { it != "2" } }
+
+        assertThat(result).containsExactly("1", "3", "4")
+    }
+
+    private fun createMessagesWithThreads(count: Int) {
+        val folderId = sqliteDatabase.createFolder()
+        (1..count).forEach { sqliteDatabase.createThread(sqliteDatabase.createMessage(folderId, uid = "$it")) }
+    }
+
+    private fun getFirstMessages(limit: Int, mapper: MessageMapper<String?>): List<String> {
+        return retrieveMessageListOperations.getFirstMessages(
+            selection = "1",
+            selectionArgs = emptyArray(),
+            sortOrder = "uid",
+            limit = limit,
+            mapper = mapper,
+        )
+    }
+
+    @Test
     fun `getMessages() with only a deleted message`() {
         val folderId = sqliteDatabase.createFolder()
         val messageId = sqliteDatabase.createMessage(folderId, uid = "uid1", deleted = true)

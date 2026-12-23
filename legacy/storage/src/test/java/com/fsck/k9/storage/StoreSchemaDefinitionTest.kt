@@ -359,7 +359,8 @@ class StoreSchemaDefinitionTest : RobolectricTest() {
             .matchEntire(sql) ?: error("Can't parse SQL: $sql")
 
         val isVirtualTable = matchResult.groups[1] != null
-        val tableName = matchResult.groups[2]!!.value.removeSurrounding("'")
+        // SQLite adds quotation marks when a table is renamed
+        val tableName = matchResult.groups[2]!!.value.removeSurrounding("'").removeSurrounding("\"")
         val usingClause = matchResult.groups[3]?.value
         val columnDefinitionsSql = matchResult.groups[4]!!.value
         val columnDefinitions = columnDefinitionsSql

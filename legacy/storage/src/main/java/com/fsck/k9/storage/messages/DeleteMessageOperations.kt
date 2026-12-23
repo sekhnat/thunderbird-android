@@ -8,6 +8,8 @@ internal class DeleteMessageOperations(
     private val lockableDatabase: LockableDatabase,
     private val attachmentFileManager: AttachmentFileManager,
 ) {
+    private val searchIndexEntryOperations = SearchIndexEntryOperations()
+
     fun destroyMessages(folderId: Long, messageServerIds: Collection<String>) {
         for (messageServerId in messageServerIds) {
             destroyMessage(folderId, messageServerId)
@@ -24,7 +26,7 @@ internal class DeleteMessageOperations(
                 // We're not deleting the 'messages' row so we'll have to manually delete the associated
                 // 'message_parts' and 'messages_fulltext' rows.
                 database.deleteMessagePartRows(rootMessagePartId)
-                database.deleteFulltextIndexEntry(messageId)
+                searchIndexEntryOperations.deleteEntry(database, messageId)
 
                 // This message has children in the thread structure so we need to make it an empty message.
                 database.convertToEmptyMessage(messageId)
@@ -78,10 +80,6 @@ WHERE folder_id = ? AND uid = ?
 
     private fun SQLiteDatabase.deleteMessagePartRows(rootMessagePartId: Long) {
         delete("message_parts", "root = ?", arrayOf(rootMessagePartId.toString()))
-    }
-
-    private fun SQLiteDatabase.deleteFulltextIndexEntry(messageId: Long) {
-        delete("messages_fulltext", "docid = ?", arrayOf(messageId.toString()))
     }
 
     private fun SQLiteDatabase.convertToEmptyMessage(messageId: Long) {

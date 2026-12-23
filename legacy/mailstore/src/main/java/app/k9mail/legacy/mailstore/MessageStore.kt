@@ -160,6 +160,17 @@ interface MessageStore {
     ): List<T>
 
     /**
+     * Retrieve the first messages of the list that [getMessages] returns.
+     */
+    fun <T> getFirstMessages(
+        selection: String,
+        selectionArgs: Array<String>,
+        sortOrder: String,
+        limit: Int,
+        messageMapper: MessageMapper<out T?>,
+    ): List<T>
+
+    /**
      * Retrieve threaded list of messages.
      */
     fun <T> getThreadedMessages(
@@ -401,4 +412,32 @@ interface MessageStore {
      * Optimize the message store with the goal of using the minimal amount of disk space.
      */
     fun compact()
+
+    /**
+     * Retrieve how many messages are in the search index.
+     */
+    fun getSearchIndexState(): SearchIndexState
+
+    /**
+     * Request that all messages are added to the search index again. Until then, the current entries are used.
+     */
+    fun queueAllMessagesForSearchIndex()
+
+    /**
+     * Withdraw the request of [queueAllMessagesForSearchIndex]. Messages that are missing in the index stay in the
+     * queue.
+     */
+    fun clearSearchIndexQueue()
+
+    /**
+     * Retrieve messages that have to be added to the search index, starting with the newest one.
+     */
+    fun getQueuedSearchMessages(limit: Int): List<QueuedSearchMessage>
+
+    /**
+     * Add messages to the search index and remove them from the queue.
+     *
+     * @param texts The text of each message, or `null` to keep the text that was indexed before.
+     */
+    fun indexQueuedSearchMessages(texts: Map<MessageId, String?>)
 }

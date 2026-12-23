@@ -13,7 +13,7 @@ import net.thunderbird.components.core.logging.Logger;
 class StoreSchemaDefinition implements SchemaDefinition {
     private static final String TAG = "StoreSchemaDefinition";
 
-    static final int DB_VERSION = 92;
+    static final int DB_VERSION = 93;
 
     private final MigrationsHelper migrationsHelper;
     private final Logger logger;
@@ -261,11 +261,27 @@ class StoreSchemaDefinition implements SchemaDefinition {
                 "BEGIN " +
                 "DELETE FROM message_parts WHERE root = OLD.message_part_id; " +
                 "DELETE FROM messages_fulltext WHERE docid = OLD.id; " +
+                "DELETE FROM messages_fulltext_old WHERE docid = OLD.id; " +
+                "DELETE FROM fulltext_queue WHERE message_id = OLD.id; " +
                 "DELETE FROM threads WHERE message_id = OLD.id; " +
                 "END");
 
         db.execSQL("DROP TABLE IF EXISTS messages_fulltext");
-        db.execSQL("CREATE VIRTUAL TABLE messages_fulltext USING fts4 (fulltext)");
+        db.execSQL("CREATE VIRTUAL TABLE messages_fulltext " +
+                "USING fts4 (subject, senders, recipients, body, attachments, tokenize=unicode61)");
+
+        // Only contains data after an upgrade, until all messages have been added to 'messages_fulltext'
+        db.execSQL("DROP TABLE IF EXISTS messages_fulltext_old");
+        db.execSQL("CREATE VIRTUAL TABLE messages_fulltext_old USING fts4 (fulltext)");
+
+        // Messages that have yet to be added to 'messages_fulltext' (is_missing = 1), or to be added again
+        db.execSQL("DROP TABLE IF EXISTS fulltext_queue");
+        db.execSQL("CREATE TABLE fulltext_queue (" +
+                "message_id INTEGER PRIMARY KEY, " +
+                "date INTEGER, " +
+                "is_missing INTEGER NOT NULL" +
+                ")");
+        db.execSQL("CREATE INDEX fulltext_queue_date ON fulltext_queue(date)");
 
         db.execSQL("DROP TABLE IF EXISTS notifications");
         db.execSQL("CREATE TABLE notifications (" +

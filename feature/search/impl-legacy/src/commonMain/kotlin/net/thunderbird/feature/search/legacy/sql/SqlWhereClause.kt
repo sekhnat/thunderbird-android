@@ -28,6 +28,7 @@ class SqlWhereClause private constructor(
 ) {
     class Builder {
         private var root: SearchConditionTreeNode? = null
+        private var isMatchingWordParts = false
 
         /**
          * Sets the root of the search condition tree.
@@ -39,6 +40,16 @@ class SqlWhereClause private constructor(
          */
         fun withConditions(node: SearchConditionTreeNode): Builder {
             root = node
+            return this
+        }
+
+        /**
+         * Looks for [MessageSearchField.ANY_TEXT] in the middle of words, too.
+         *
+         * This can't use the search index. So it is slow, and only looks at the subject and the addresses.
+         */
+        fun matchWordParts(): Builder {
+            isMatchingWordParts = true
             return this
         }
 
@@ -71,7 +82,14 @@ class SqlWhereClause private constructor(
             if (node.left == null && node.right == null) {
                 val condition = node.condition ?: error("Leaf node missing condition")
 
-                if (condition.field.fieldType == SearchFieldType.CUSTOM) {
+                if (condition.field == MessageSearchField.ANY_TEXT) {
+                    val clause = AnyTextClause(condition.value)
+                    if (isMatchingWordParts) {
+                        clause.appendWordPartsCondition(query, selectionArgs)
+                    } else {
+                        clause.appendIndexCondition(query, selectionArgs)
+                    }
+                } else if (condition.field.fieldType == SearchFieldType.CUSTOM) {
                     require(condition.attribute == SearchAttribute.CONTAINS) {
                         "Custom fields only support CONTAINS"
                     }

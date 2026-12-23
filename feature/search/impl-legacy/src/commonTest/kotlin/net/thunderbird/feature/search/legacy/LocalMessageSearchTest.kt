@@ -223,6 +223,20 @@ class LocalMessageSearchTest {
     }
 
     @Test
+    fun `should return remote search arguments exactly as typed by the user`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        val searchValue = "\"annual report\" OR (invo*"
+        testSubject.and(MessageSearchField.ANY_TEXT, searchValue, SearchAttribute.CONTAINS)
+
+        // Act
+        val result = testSubject.remoteSearchArguments
+
+        // Assert
+        assertThat(result).isEqualTo(searchValue)
+    }
+
+    @Test
     fun `should return remote search arguments when sender condition exists`() {
         // Arrange
         val testSubject = LocalMessageSearch()

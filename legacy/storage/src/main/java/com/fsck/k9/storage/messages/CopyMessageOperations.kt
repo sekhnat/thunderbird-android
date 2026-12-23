@@ -18,11 +18,13 @@ internal class CopyMessageOperations(
     private val accountId: AccountId,
     private val localMessageUidPrefixProvider: LocalMessageUidPrefixProvider,
 ) {
+    private val searchIndexEntryOperations = SearchIndexEntryOperations()
+
     fun copyMessage(messageId: Long, destinationFolderId: Long): Long {
         return lockableDatabase.execute(true) { database ->
             val newMessageId = copyMessage(database, messageId, destinationFolderId)
 
-            copyFulltextEntry(database, newMessageId, messageId)
+            searchIndexEntryOperations.copyEntry(database, messageId, newMessageId)
 
             newMessageId
         }
@@ -201,14 +203,6 @@ ORDER BY message_parts.seq
             put("message_part_id", rootMessagePartId)
             put("account_id", accountId.toString())
         }
-    }
-
-    private fun copyFulltextEntry(database: SQLiteDatabase, newMessageId: Long, messageId: Long) {
-        database.execSQL(
-            "INSERT OR REPLACE INTO messages_fulltext (docid, fulltext) " +
-                "SELECT ?, fulltext FROM messages_fulltext WHERE docid = ?",
-            arrayOf(newMessageId.toString(), messageId.toString()),
-        )
     }
 
     private fun readMessageToContentValues(database: SQLiteDatabase, messageId: Long): ContentValues {

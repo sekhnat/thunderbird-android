@@ -20,6 +20,8 @@ internal class MoveMessageOperations(
     private val localMessageUidPrefixProvider: LocalMessageUidPrefixProvider,
     private val logger: Logger,
 ) {
+    private val searchIndexEntryOperations = SearchIndexEntryOperations()
+
     fun moveMessage(messageId: Long, destinationFolderId: Long): Long {
         logger.debug(tag = TAG) { "Moving message [ID: $messageId] to folder [ID: $destinationFolderId]" }
 
@@ -30,18 +32,10 @@ internal class MoveMessageOperations(
             threadMessageOperations.createThreadEntryIfNecessary(database, destinationMessageId, threadInfo)
 
             convertOriginalMessageEntryToPlaceholderEntry(database, messageId)
-            moveFulltextEntry(database, messageId, destinationMessageId)
+            searchIndexEntryOperations.moveEntry(database, messageId, destinationMessageId)
 
             destinationMessageId
         }
-    }
-
-    private fun moveFulltextEntry(database: SQLiteDatabase, messageId: Long, destinationMessageId: Long) {
-        val values = ContentValues().apply {
-            put("docid", destinationMessageId)
-        }
-
-        database.update("messages_fulltext", values, "docid = ?", arrayOf(messageId.toString()))
     }
 
     private fun createMessageEntry(

@@ -25,6 +25,40 @@ internal class RetrieveMessageListOperations(
         sortOrder: String,
         mapper: MessageMapper<out T?>,
     ): List<T> {
+        return queryMessages<T>(selection, selectionArgs, sortOrder, mapper).messages
+    }
+
+    fun <T> getFirstMessages(
+        selection: String,
+        selectionArgs: Array<String>,
+        sortOrder: String,
+        limit: Int,
+        mapper: MessageMapper<out T?>,
+    ): List<T> {
+        val result = queryMessages<T>(selection, selectionArgs, sortOrder, mapper, limit)
+
+        // The mapper skips messages that are about to be deleted. Fill the gaps, so this isn't mistaken for the end.
+        val isIncomplete = result.rowCount == limit && result.messages.size < limit
+        return if (isIncomplete) {
+            getMessages<T>(selection, selectionArgs, sortOrder, mapper).take(limit)
+        } else {
+            result.messages
+        }
+    }
+
+    private fun <T> queryMessages(
+        selection: String,
+        selectionArgs: Array<String>,
+        sortOrder: String,
+        mapper: MessageMapper<out T?>,
+        limit: Int? = null,
+    ): QueryResult<T> {
+        val limitClause = limit?.let { "LIMIT $it" }.orEmpty()
+
+        // Only a few of the messages are of interest if there is a limit. Then it's faster to look up the selected
+        // messages first. The plus sign prevents that SQLite uses the index of these columns, and visits all messages.
+        val visibility = if (limit != null) "+empty = 0 AND +deleted = 0" else "empty = 0 AND deleted = 0"
+
         return lockableDatabase.execute(false) { database ->
             database.rawQuery(
                 """
@@ -51,13 +85,14 @@ JOIN threads ON (threads.message_id = messages.id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
 WHERE
   ($selection)
-  AND empty = 0 AND deleted = 0
+  AND $visibility
 ORDER BY $sortOrder
+$limitClause
                 """,
                 selectionArgs,
             ).use { cursor ->
                 val cursorMessageAccessor = CursorMessageAccessor(cursor, includesThreadCount = false, accountId)
-                buildList {
+                val messages = buildList<T> {
                     while (cursor.moveToNext()) {
                         val value = mapper.map(cursorMessageAccessor)
                         if (value != null) {
@@ -65,6 +100,7 @@ ORDER BY $sortOrder
                         }
                     }
                 }
+                QueryResult(messages, rowCount = cursor.count)
             }
         }
     }
@@ -198,6 +234,8 @@ ORDER BY $sortOrder
         }
     }
 }
+
+private class QueryResult<T>(val messages: List<T>, val rowCount: Int)
 
 private class CursorMessageAccessor(
     val cursor: Cursor,
