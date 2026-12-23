@@ -38,6 +38,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
 import app.k9mail.legacy.message.controller.MessageReference
+import app.k9mail.legacy.message.controller.SimpleMessagingListener
 import com.eygraber.uri.toKmpUri
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.MessageLoaderHelper
@@ -90,6 +91,7 @@ import net.thunderbird.core.ui.contract.mvi.observe
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.core.ui.theme.api.Theme
 import net.thunderbird.core.ui.theme.manager.ThemeManager
+import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.export.MessageExporter
@@ -175,6 +177,8 @@ class MessageViewFragment :
     private var currentAttachmentViewInfo: AttachmentViewInfo? = null
     private var isDeleteMenuItemDisabled: Boolean = false
     private var wasMessageMarkedAsOpened: Boolean = false
+    private var isDownloadRequested: Boolean = false
+    private var isRefreshing: Boolean = false
 
     // Tracks whether the current Create Document flow is for exporting EML (and not for attachments)
     private var pendingEmlExport: Boolean = false
@@ -225,6 +229,8 @@ class MessageViewFragment :
         )
 
         setFragmentResultListener(MessageDetailsFragment.FRAGMENT_RESULT_KEY, ::onMessageDetailsResult)
+
+        messagingController.addListener(messageCompletedListener)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -371,6 +377,8 @@ class MessageViewFragment :
 
     override fun onDestroy() {
         super.onDestroy()
+
+        messagingController.removeListener(messageCompletedListener)
 
         if (requireActivity().isChangingConfigurations) {
             messageLoaderHelper.onDestroyChangingConfigurations()
@@ -629,7 +637,25 @@ class MessageViewFragment :
         attachmentListBottomSheetState.update { allAttachments.toPersistentList() }
     }
 
+    /**
+     * The missing content of a message can be downloaded in the background while the message is displayed.
+     */
+    private val messageCompletedListener = object : SimpleMessagingListener() {
+        override fun loadMessageRemoteFinished(accountId: AccountId, folderId: FolderId, uid: String) {
+            if (!messageReference.equals(accountId, folderId, uid)) return
+
+            activity?.runOnUiThread {
+                // If the user requested the download, MessageLoaderHelper takes care of it.
+                if (view != null && !isDownloadRequested && message?.isSet(Flag.X_DOWNLOADED_FULL) == false) {
+                    isRefreshing = true
+                    messageLoaderHelper.asyncRefreshMessage()
+                }
+            }
+        }
+    }
+
     private fun onDownloadButtonClicked() {
+        isDownloadRequested = true
         messageTopView.disableDownloadButton()
         messageLoaderHelper.downloadCompleteMessage()
     }
@@ -1197,7 +1223,12 @@ class MessageViewFragment :
             this@MessageViewFragment.message = message
 
             displayHeaderForLoadingMessage(message)
-            messageTopView.setToLoadingState()
+            if (isRefreshing) {
+                messageTopView.keepScrollPosition()
+            } else {
+                messageTopView.setToLoadingState()
+            }
+            isRefreshing = false
             showProgressThreshold = null
 
             // Only mark the message as opened when the fragment is resumed, i.e. when this is the active message.

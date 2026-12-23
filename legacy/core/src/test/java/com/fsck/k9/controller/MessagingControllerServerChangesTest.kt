@@ -2,6 +2,7 @@ package com.fsck.k9.controller
 
 import app.k9mail.legacy.mailstore.MessageStoreManager
 import app.k9mail.legacy.message.controller.MessageReference
+import app.k9mail.legacy.message.controller.MessagingListener
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
@@ -13,6 +14,7 @@ import com.fsck.k9.backend.api.Backend
 import com.fsck.k9.controller.MessagingControllerCommands.PendingCommand
 import com.fsck.k9.controller.MessagingControllerCommands.PendingMarkAllAsRead
 import app.k9mail.legacy.mailstore.ListenableMessageStore
+import com.fsck.k9.mail.Part
 import com.fsck.k9.mailstore.LocalFolder
 import com.fsck.k9.mailstore.LocalMessage
 import com.fsck.k9.mailstore.LocalStore
@@ -187,6 +189,23 @@ class MessagingControllerServerChangesTest : K9RobolectricTest() {
             // Assert
             assertThat(testSubject.isMessageSuppressed(message)).isEqualTo(isHidden)
         }
+    }
+
+    @Test
+    fun `loading an attachment should fail if the message was completed or removed in the meantime`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        val part = mock<Part>()
+        val listener = mock<MessagingListener>()
+        whenever(localStore.getFolder("folder")).thenReturn(localFolder)
+        whenever(localFolder.addPartToMessage(draftMessage, part)).thenThrow(IllegalStateException("part not found"))
+
+        // Act
+        testSubject.loadAttachment(ACCOUNT_ID, draftMessage, part, listener)
+        testSubject.waitForBackgroundTasks()
+
+        // Assert
+        verify(listener).loadAttachmentFailed(ACCOUNT_ID, draftMessage, part, "part not found")
     }
 
     private fun createMessage(uid: String): LocalMessage {

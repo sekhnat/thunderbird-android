@@ -158,6 +158,22 @@ public class MessageLoaderHelper {
         startOrResumeLocalMessageLoader();
     }
 
+    /**
+     * Call this after the message was changed in the database, because everything that was loaded before is outdated.
+     */
+    @UiThread
+    public void asyncRefreshMessage() {
+        if (callback == null) {
+            return;
+        }
+
+        cancelAndClearLocalMessageLoader();
+        cancelAndClearDecodeLoader();
+        cancelAndClearCryptoOperation();
+
+        startOrResumeLocalMessageLoader();
+    }
+
     public void resumeCryptoOperationIfNecessary() {
         if (messageCryptoHelper != null) {
             messageCryptoHelper.resumeCryptoOperationIfNecessary();
@@ -495,18 +511,6 @@ public class MessageLoaderHelper {
         }
     }
 
-    private void onMessageDownloadFinished() {
-        if (callback == null) {
-            return;
-        }
-
-        cancelAndClearLocalMessageLoader();
-        cancelAndClearDecodeLoader();
-        cancelAndClearCryptoOperation();
-
-        startOrResumeLocalMessageLoader();
-    }
-
     private void onDownloadMessageFailed(final Throwable t) {
         if (callback == null) {
             return;
@@ -526,7 +530,7 @@ public class MessageLoaderHelper {
                 if (!messageReference.equals(accountId, folderId, uid)) {
                     return;
                 }
-                onMessageDownloadFinished();
+                asyncRefreshMessage();
             });
         }
 

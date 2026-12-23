@@ -365,7 +365,16 @@ class MessageTopView(
         animator.start()
     }
 
+    /**
+     * Call this before showing a new version of the same message. Otherwise the scroll position would be lost while the
+     * content is being loaded.
+     */
+    fun keepScrollPosition() {
+        containerView.minimumHeight = containerView.height
+    }
+
     fun setToLoadingState() {
+        containerView.minimumHeight = 0
         viewAnimator.displayedChild = 0
         progressBar.progress = 0
         isShowingProgress = false

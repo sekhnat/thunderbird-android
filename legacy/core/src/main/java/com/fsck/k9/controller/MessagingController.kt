@@ -1468,6 +1468,13 @@ class MessagingController internal constructor(
                     l.loadAttachmentFailed(accountId, message, part, me.message)
                 }
                 notifyUserIfCertificateProblem(accountId, me, true)
+            } catch (e: IllegalStateException) {
+                // The complete message was downloaded in the meantime, or the message was removed.
+                logger.warn(TAG, e) { "Couldn't save attachment" }
+
+                for (l in getListeners(listener)) {
+                    l.loadAttachmentFailed(accountId, message, part, e.message)
+                }
             }
         }
     }
