@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
 import assertk.Assert
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -102,6 +103,31 @@ class MessageListAdapterTest : RobolectricTest() {
 
         // Assert
         assertThat(testSubject.selectedMessages).containsExactlyInAnyOrder(message, otherMessage)
+    }
+
+    @Test
+    fun `changing the selection should only update the messages concerned`() {
+        // Arrange
+        val testSubject = createAdapter()
+        val messages = List(5) { createMessageListItem(uniqueId = it.toLong()) }
+        testSubject.viewItems = messages.map { MessageListViewItem.Message(it) } + MessageListViewItem.Footer("text")
+        testSubject.selectMessage(messages[2])
+        val changes = mutableListOf<Pair<Int, Int>>()
+        testSubject.registerAdapterDataObserver(
+            object : RecyclerView.AdapterDataObserver() {
+                override fun onItemRangeChanged(positionStart: Int, itemCount: Int) {
+                    changes.add(positionStart to itemCount)
+                }
+            },
+        )
+
+        // Act
+        testSubject.selectAll()
+        testSubject.deselectMessage(messages[4])
+        testSubject.clearSelected()
+
+        // Assert
+        assertThat(changes).containsExactly(0 to 2, 3 to 2, 4 to 1, 0 to 4)
     }
 
     @Test

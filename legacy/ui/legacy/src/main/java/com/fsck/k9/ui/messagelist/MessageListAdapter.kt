@@ -94,27 +94,26 @@ class MessageListAdapter internal constructor(
         private set(value) {
             if (value == field) return
 
-            // Selection removed
-            field.asSequence()
-                .filter { key -> key !in value }
-                .mapNotNull { key -> messagesMap[key] }
-                .mapNotNull { messageListItem -> getPosition(messageListItem) }
-                .forEach { position ->
-                    notifyItemChanged(position)
-                }
-
-            // Selection added
-            value.asSequence()
-                .filter { key -> key !in field }
-                .mapNotNull { key -> messagesMap[key] }
-                .mapNotNull { messageListItem -> getPosition(messageListItem) }
-                .forEach { position ->
-                    notifyItemChanged(position)
-                }
+            notifyMessagesChanged((field - value) + (value - field))
 
             field = value
             selectedCount = calculateSelectionCount()
         }
+
+    /**
+     * Visits each item only once, because all messages of a long list can be selected at the same time.
+     */
+    private fun notifyMessagesChanged(keys: Set<MessageListItemKey>) {
+        var rangeStart = 0
+        for (position in 0..viewItems.size) {
+            val item = viewItems.getOrNull(position)
+            val isChanged = item is MessageListViewItem.Message && item.item.key in keys
+            if (!isChanged) {
+                if (position > rangeStart) notifyItemRangeChanged(rangeStart, position - rangeStart)
+                rangeStart = position + 1
+            }
+        }
+    }
 
     val selectedMessages: List<MessageListItem>
         get() = selected.map { messagesMap[it]!! }
