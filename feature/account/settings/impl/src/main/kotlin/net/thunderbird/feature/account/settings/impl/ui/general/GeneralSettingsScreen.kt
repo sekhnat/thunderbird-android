@@ -10,6 +10,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import app.k9mail.feature.launcher.FeatureLauncherActivity
+import app.k9mail.feature.launcher.FeatureLauncherTarget
 import com.eygraber.uri.toKmpUri
 import com.fsck.k9.ui.settings.account.AccountSettingsActivity
 import com.fsck.k9.ui.settings.account.AccountSettingsFragment
@@ -57,6 +59,11 @@ internal fun GeneralSettingsScreen(
                     startScreenKey = AccountSettingsFragment.PREFERENCE_FOLDERS,
                 )
             }
+
+            is Effect.OpenOutlookImport -> FeatureLauncherActivity.launch(
+                context = context,
+                target = FeatureLauncherTarget.OutlookImport(accountId),
+            )
 
             is Effect.CopyAccountId -> copyAccountId(context, effect.accountId)
         }

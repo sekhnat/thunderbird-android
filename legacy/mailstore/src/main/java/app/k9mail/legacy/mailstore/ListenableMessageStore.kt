@@ -78,7 +78,10 @@ class ListenableMessageStore(
         folderSettingsListener.remove(listener)
     }
 
-    private fun notifyFolderSettingsChanged() {
+    /**
+     * This can also be used to update the number of messages displayed for folders.
+     */
+    fun notifyFolderSettingsChanged() {
         scope.launch {
             for (listener in folderSettingsListener) {
                 listener.onFolderSettingsChanged()

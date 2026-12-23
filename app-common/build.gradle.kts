@@ -51,6 +51,8 @@ dependencies {
     implementation(projects.feature.mail.download.api)
     implementation(projects.feature.mail.download.internal)
     implementation(projects.feature.mail.message.composer.internal)
+    implementation(projects.feature.mail.outlookImport.api)
+    implementation(projects.feature.mail.outlookImport.internal)
     implementation(projects.feature.migration.provider)
     implementation(projects.feature.notification.api)
     implementation(projects.feature.widget.messageList)
@@ -61,6 +63,7 @@ dependencies {
     implementation(projects.feature.mail.message.list.api)
     implementation(projects.feature.mail.message.reader.api)
 
+    implementation(projects.library.outlookPst)
     implementation(projects.mail.protocols.imap)
     implementation(projects.backend.imap)
 
@@ -71,6 +74,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.lifecycle.process)
 
+    implementation(libs.mime4j.core)
     implementation(libs.okio)
 
     testImplementation(projects.core.android.account.fake)

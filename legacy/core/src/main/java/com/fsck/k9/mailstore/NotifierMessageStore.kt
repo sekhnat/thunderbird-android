@@ -10,6 +10,7 @@ import net.thunderbird.feature.mail.message.MessageId
 /**
  * [MessageStore] wrapper that triggers notifications on certain changes to the message store.
  */
+@Suppress("TooManyFunctions")
 class NotifierMessageStore(
     private val messageStore: MessageStore,
     private val localStore: LocalStore,

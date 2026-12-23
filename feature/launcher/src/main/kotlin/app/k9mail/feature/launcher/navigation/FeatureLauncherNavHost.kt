@@ -23,6 +23,7 @@ import net.thunderbird.feature.debug.settings.navigation.SecretDebugSettingsRout
 import net.thunderbird.feature.funding.api.FundingNavigation
 import net.thunderbird.feature.mail.addresslist.AddressListNavigation
 import net.thunderbird.feature.mail.download.MailDownloadNavigation
+import net.thunderbird.feature.mail.outlookimport.OutlookImportNavigation
 import net.thunderbird.feature.navigation.changelog.api.ChangelogNavigation
 import net.thunderbird.feature.thundermail.navigation.ThundermailNavigation
 import net.thunderbird.feature.thundermail.navigation.ThundermailRoute
@@ -47,6 +48,7 @@ fun FeatureLauncherNavHost(
     changelogNavigation: ChangelogNavigation = koinInject(),
     remoteFeatureFlagNavigation: RemoteFeatureFlagNavigation = koinInject(),
     mailDownloadNavigation: MailDownloadNavigation = koinInject(),
+    outlookImportNavigation: OutlookImportNavigation = koinInject(),
     addressListNavigation: AddressListNavigation = koinInject(),
 ) {
     val activity = LocalActivity.current as ComponentActivity
@@ -141,6 +143,12 @@ fun FeatureLauncherNavHost(
         )
 
         mailDownloadNavigation.registerRoutes(
+            navGraphBuilder = this,
+            onBack = onBack,
+            onFinish = { onBack() },
+        )
+
+        outlookImportNavigation.registerRoutes(
             navGraphBuilder = this,
             onBack = onBack,
             onFinish = { onBack() },

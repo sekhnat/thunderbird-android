@@ -25,6 +25,7 @@ import kotlin.test.Test
 import net.openid.appauth.AppAuthConfiguration
 import net.thunderbird.app.common.feature.account.AccountRemoverWorker
 import net.thunderbird.app.common.feature.mail.download.MailDownloadWorker
+import net.thunderbird.app.common.feature.mail.outlookimport.OutlookImportWorker
 import net.thunderbird.core.common.mail.html.HtmlSettings
 import net.thunderbird.core.configstore.ConfigId
 import net.thunderbird.feature.account.AccountId
@@ -72,6 +73,7 @@ class ThunderbirdDiModuleTest {
                 definition<FoldableStateObserver>(Activity::class),
                 definition<K9WebViewClient>(AttachmentResolver::class, MessageWebView.OnPageFinishedListener::class),
                 definition<MailDownloadWorker>(WorkerParameters::class),
+                definition<OutlookImportWorker>(WorkerParameters::class),
                 definition<MailSyncWorker>(WorkerParameters::class),
                 definition<SyncDebugWorker>(WorkerParameters::class),
                 definition<OpenPgpApiManager>(LifecycleOwner::class),

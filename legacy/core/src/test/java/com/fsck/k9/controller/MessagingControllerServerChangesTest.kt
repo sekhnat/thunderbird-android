@@ -5,11 +5,13 @@ import app.k9mail.legacy.message.controller.MessageReference
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
 import com.fsck.k9.FakeLegacyAccount
 import com.fsck.k9.K9RobolectricTest
 import com.fsck.k9.backend.BackendManager
 import com.fsck.k9.backend.api.Backend
 import com.fsck.k9.controller.MessagingControllerCommands.PendingCommand
+import com.fsck.k9.controller.MessagingControllerCommands.PendingMarkAllAsRead
 import app.k9mail.legacy.mailstore.ListenableMessageStore
 import com.fsck.k9.mailstore.LocalFolder
 import com.fsck.k9.mailstore.LocalMessage
@@ -21,6 +23,7 @@ import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
+import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
@@ -36,10 +39,12 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RuntimeEnvironment
 
-class MessagingControllerServerDeletionTest : K9RobolectricTest() {
+class MessagingControllerServerChangesTest : K9RobolectricTest() {
     private val pendingCommands = mutableListOf<String>()
     private val localFolder = mock<LocalFolder> {
         on { serverId } doReturn "folder"
@@ -57,6 +62,10 @@ class MessagingControllerServerDeletionTest : K9RobolectricTest() {
             pendingCommands += it.getArgument<PendingCommand>(0).commandName
         }
         on { pendingCommands } doReturn emptyList()
+    }
+    private val backend = mock<Backend> {
+        on { supportsTrashFolder } doReturn true
+        on { supportsFlags } doReturn true
     }
     private var testSubject: MessagingController? = null
 
@@ -107,6 +116,63 @@ class MessagingControllerServerDeletionTest : K9RobolectricTest() {
         assertThat(pendingCommands).containsExactly("delete")
     }
 
+    @Test
+    fun `marking all messages as read should not affect the server if the folder only exists on this device`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        whenever(localFolder.isLocalOnly).thenReturn(true)
+        whenever(localFolder.getMessages(false)).thenReturn(listOf(draftMessage))
+
+        // Act
+        testSubject.processPendingMarkAllAsRead(PendingMarkAllAsRead.create(DRAFTS_FOLDER_ID), ACCOUNT_ID)
+
+        // Assert
+        verify(draftMessage).setFlag(Flag.SEEN, true)
+        verify(backend, never()).markAllAsRead(any())
+    }
+
+    @Test
+    fun `marking all messages as read should affect the server`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        whenever(localFolder.getMessages(false)).thenReturn(listOf(draftMessage))
+
+        // Act
+        testSubject.processPendingMarkAllAsRead(PendingMarkAllAsRead.create(DRAFTS_FOLDER_ID), ACCOUNT_ID)
+
+        // Assert
+        verify(draftMessage).setFlag(Flag.SEEN, true)
+        verify(backend).markAllAsRead("folder")
+    }
+
+    @Test
+    fun `archiving should only hide messages that can be moved on the server`() {
+        val testCases = mapOf("1" to true, "${FakeLocalMessageUidPrefixProvider().get()}1" to false)
+        for ((uid, isHidden) in testCases) {
+            // Arrange
+            val testSubject = createTestSubject()
+            val message = createMessage(uid)
+            whenever(localFolder.getMessagesByReference(any())).thenReturn(listOf(message))
+
+            // Act
+            testSubject.archiveMessages(listOf(message.makeMessageReference()))
+
+            // Assert
+            assertThat(testSubject.isMessageSuppressed(message)).isEqualTo(isHidden)
+        }
+    }
+
+    private fun createMessage(uid: String): LocalMessage {
+        val messageId = MessageIdFactory.create()
+        whenever(localFolder.accountId).thenReturn(ACCOUNT_ID)
+        return mock<LocalMessage> {
+            on { this.id } doReturn messageId
+            on { this.uid } doReturn uid
+            on { folder } doReturn localFolder
+            on { makeMessageReference() } doReturn MessageReference(ACCOUNT_ID, DRAFTS_FOLDER_ID, uid)
+        }
+    }
+
     private fun MessagingController.waitForBackgroundTasks() {
         // Tasks can add further tasks to the end of the queue.
         repeat(2) {
@@ -116,11 +182,8 @@ class MessagingControllerServerDeletionTest : K9RobolectricTest() {
         }
     }
 
-    private fun createTestSubject(deletePolicy: DeletePolicy): MessagingController {
+    private fun createTestSubject(deletePolicy: DeletePolicy = DeletePolicy.NEVER): MessagingController {
         val accountManager = FakeLegacyAccountManager(listOf(createAccount(deletePolicy)))
-        val backend = mock<Backend> {
-            on { supportsTrashFolder } doReturn true
-        }
         val backendManager = mock<BackendManager> {
             on { getBackend(ACCOUNT_ID) } doReturn backend
         }
@@ -163,6 +226,7 @@ class MessagingControllerServerDeletionTest : K9RobolectricTest() {
             draftsFolderId = DRAFTS_FOLDER_ID,
             trashFolderId = FolderIdFactory.create(),
             spamFolderId = FolderIdFactory.create(),
+            archiveFolderId = FolderIdFactory.create(),
         )
     }
 

@@ -39,6 +39,7 @@ internal interface GeneralSettingsContract {
         data object OnSelectAvatarImageClick : Event
         data class OnAvatarImagePicked(val uri: Uri) : Event
         data object OnManageFoldersSelected : Event
+        data object OnImportOutlookFileClick : Event
         data object OnAccountIdClick : Event
 
         data object OnBackPressed : Event
@@ -48,6 +49,7 @@ internal interface GeneralSettingsContract {
         object NavigateBack : Effect
         object OpenAvatarImagePicker : Effect
         object OpenManageFolders : Effect
+        object OpenOutlookImport : Effect
         data class CopyAccountId(val accountId: String) : Effect
     }
 

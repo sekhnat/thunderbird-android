@@ -12,6 +12,8 @@ import net.thunderbird.feature.mail.addresslist.MessageAddresses
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
+/** Reserved for addresses that don't exist. Used for messages that only contain the name of a person. */
+private const val INVALID_DOMAIN = ".invalid"
 private val RECIPIENT_COLUMNS = listOf("to_list", "cc_list", "bcc_list")
 
 /**
@@ -63,7 +65,8 @@ internal class LegacyAddressSource(
 
     private fun Cursor.readAddresses(columnName: String): List<KnownAddress> {
         return Address.unpack(getString(getColumnIndexOrThrow(columnName))).mapNotNull { address ->
-            address.address?.let { KnownAddress(it, address.personal) }
+            address.address?.takeUnless { it.endsWith(INVALID_DOMAIN, ignoreCase = true) }
+                ?.let { KnownAddress(it, address.personal) }
         }
     }
 }

@@ -5,6 +5,7 @@ import com.fsck.k9.mailstore.DefaultSpecialFolderUpdaterFactory
 import net.thunderbird.app.common.feature.mail.addresslist.mailAddressListDiModule
 import net.thunderbird.app.common.feature.mail.download.mailDownloadDiModule
 import net.thunderbird.app.common.feature.mail.message.mailMessageDiModule
+import net.thunderbird.app.common.feature.mail.outlookimport.mailOutlookImportDiModule
 import net.thunderbird.backend.api.folder.RemoteFolderCreator
 import net.thunderbird.backend.imap.DefaultImapRemoteFolderCreatorFactory
 import net.thunderbird.backend.imap.ImapRemoteFolderCreatorFactory
@@ -17,6 +18,7 @@ internal val appCommonFeatureMailDiModule = module {
     includes(mailAddressListDiModule)
     includes(mailDownloadDiModule)
     includes(mailMessageDiModule)
+    includes(mailOutlookImportDiModule)
 
     factory<SpecialFolderUpdater.Factory> {
         DefaultSpecialFolderUpdaterFactory(

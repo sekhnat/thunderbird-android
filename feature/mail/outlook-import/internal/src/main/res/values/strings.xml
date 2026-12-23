@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outlook_import_title">Import Outlook file</string>
+    <string name="outlook_import_description">Imports emails from an Outlook data file (.pst), including attachments. Contacts, calendar entries, tasks and notes are not imported.</string>
+    <string name="outlook_import_local_only_notice">The emails are only stored on this device, and not sent to your mail server. They are deleted when you remove this account or uninstall the app, so keep the Outlook file.</string>
+    <string name="outlook_import_choose_file_action">Choose file</string>
+    <string name="outlook_import_imported_files_title">Imported files</string>
+    <string name="outlook_import_remove_from_device_action">Remove from this device</string>
+    <string name="outlook_import_remove_dialog_title">Remove imported emails?</string>
+    <!-- The placeholder is the name of a file. -->
+    <string name="outlook_import_remove_dialog_text">This deletes all emails imported from “%s” from this device. The Outlook file is not changed.</string>
+    <string name="outlook_import_remove_action">Remove</string>
+    <string name="outlook_import_error_invalid_file">This is not an Outlook data file, or it is damaged.</string>
+    <string name="outlook_import_error_unsupported_file">This kind of Outlook file is not supported. Only .pst files that are not encrypted can be imported.</string>
+    <string name="outlook_import_error_file_unavailable">The file couldn’t be opened.</string>
+    <string name="outlook_import_error_file_not_on_device">Emails can’t be imported directly from this location. Save the file on this device first.</string>
+    <string name="outlook_import_error_no_messages">There are no emails in this file.</string>
+    <string name="outlook_import_selection_description">Select the folders to import.</string>
+    <plurals name="outlook_import_damaged_folders">
+        <item quantity="one">%d folder of this file is damaged and can’t be imported.</item>
+        <item quantity="other">%d folders of this file are damaged and can’t be imported.</item>
+    </plurals>
+    <!-- The name of a folder, the number of messages, and the size. Example: Inbox (12 messages, 3 MB) -->
+    <string name="outlook_import_folder_label">%1$s (%2$s, %3$s)</string>
+    <!-- The number of messages, and the size. Example: 12 messages, about 3 MB -->
+    <string name="outlook_import_summary">%1$s, about %2$s</string>
+    <plurals name="outlook_import_messages">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+    <string name="outlook_import_free_space">Available storage space: %s</string>
+    <string name="outlook_import_low_space_warning">There is probably not enough storage space for this. The import stops before the storage is full.</string>
+    <string name="outlook_import_start_action">Import</string>
+    <string name="outlook_import_status_waiting">Preparing import</string>
+    <string name="outlook_import_status_running">Importing emails</string>
+    <string name="outlook_import_status_paused">Import paused</string>
+    <string name="outlook_import_status_finished">Import finished</string>
+    <string name="outlook_import_status_storage_full">Stopped, because there is not enough storage space left</string>
+    <string name="outlook_import_status_file_unavailable">Stopped, because the Outlook file can’t be read anymore. If you moved it, cancel and choose the file again. Emails that are already imported will not be duplicated.</string>
+    <string name="outlook_import_progress">%1$d of %2$d messages</string>
+    <string name="outlook_import_current_folder">Folder: %s</string>
+    <plurals name="outlook_import_imported_messages">
+        <item quantity="one">%d email is on this device.</item>
+        <item quantity="other">%d emails are on this device.</item>
+    </plurals>
+    <string name="outlook_import_result_location">You find them in the folder list of this account below “Outlook import”.</string>
+    <plurals name="outlook_import_failed_messages">
+        <item quantity="one">%d email couldn’t be imported, because it is damaged.</item>
+        <item quantity="other">%d emails couldn’t be imported, because they are damaged.</item>
+    </plurals>
+    <plurals name="outlook_import_skipped_items">
+        <item quantity="one">%d item was skipped, because it is not an email.</item>
+        <item quantity="other">%d items were skipped, because they are not emails.</item>
+    </plurals>
+    <string name="outlook_import_pause_action">Pause</string>
+    <string name="outlook_import_resume_action">Resume</string>
+    <string name="outlook_import_cancel_action">Cancel</string>
+    <string name="outlook_import_done_action">Done</string>
+</resources>

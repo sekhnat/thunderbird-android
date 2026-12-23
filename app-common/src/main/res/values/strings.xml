@@ -8,4 +8,14 @@
     <string name="mail_download_notification_login_failed">Email download stopped, signing in failed</string>
     <string name="mail_download_notification_pause_action">Pause</string>
     <string name="mail_download_notification_cancel_action">Cancel</string>
+
+    <string name="outlook_import_notification_title">Importing emails</string>
+    <string name="outlook_import_notification_progress">%1$d of %2$d messages</string>
+    <string name="outlook_import_notification_finished">Outlook file imported</string>
+    <string name="outlook_import_notification_storage_full">Email import stopped, storage is almost full</string>
+    <string name="outlook_import_notification_file_unavailable">Email import stopped, the Outlook file can’t be read</string>
+    <string name="outlook_import_notification_pause_action">Pause</string>
+    <string name="outlook_import_notification_cancel_action">Cancel</string>
+    <!-- The name of a folder. It contains a folder for each Outlook file that was imported. -->
+    <string name="outlook_import_root_folder_name">Outlook import</string>
 </resources>
