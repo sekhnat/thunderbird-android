@@ -25,6 +25,7 @@ import net.thunderbird.feature.mail.addresslist.AddressListNavigation
 import net.thunderbird.feature.mail.download.MailDownloadNavigation
 import net.thunderbird.feature.mail.outlookimport.OutlookImportNavigation
 import net.thunderbird.feature.navigation.changelog.api.ChangelogNavigation
+import net.thunderbird.feature.search.index.SearchIndexNavigation
 import net.thunderbird.feature.thundermail.navigation.ThundermailNavigation
 import net.thunderbird.feature.thundermail.navigation.ThundermailRoute
 import org.koin.compose.koinInject
@@ -50,6 +51,7 @@ fun FeatureLauncherNavHost(
     mailDownloadNavigation: MailDownloadNavigation = koinInject(),
     outlookImportNavigation: OutlookImportNavigation = koinInject(),
     addressListNavigation: AddressListNavigation = koinInject(),
+    searchIndexNavigation: SearchIndexNavigation = koinInject(),
 ) {
     val activity = LocalActivity.current as ComponentActivity
 
@@ -149,6 +151,12 @@ fun FeatureLauncherNavHost(
         )
 
         outlookImportNavigation.registerRoutes(
+            navGraphBuilder = this,
+            onBack = onBack,
+            onFinish = { onBack() },
+        )
+
+        searchIndexNavigation.registerRoutes(
             navGraphBuilder = this,
             onBack = onBack,
             onFinish = { onBack() },

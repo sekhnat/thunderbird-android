@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="search_index_title">Search index</string>
+    <string name="search_index_description">The search index makes searching fast. It contains the subject, sender, recipients, text and attachment names of your emails. New emails are added automatically. If a search doesn’t find an email that is on this device, you can index all emails again. Your emails aren’t changed.</string>
+    <!-- %1$d is the number of emails in the search index, %2$d is the number of all emails -->
+    <plurals name="search_index_indexed_emails">
+        <item quantity="one">%1$d of %2$d email is indexed</item>
+        <item quantity="other">%1$d of %2$d emails are indexed</item>
+    </plurals>
+    <string name="search_index_incomplete_notice">Searching is slower until all emails are indexed.</string>
+    <string name="search_index_rebuild_action">Reindex all emails</string>
+    <string name="search_index_cancel_action">Cancel</string>
+    <string name="search_index_status_waiting">Waiting to start…</string>
+    <string name="search_index_status_running">Indexing emails…</string>
+    <!-- %1$d is the number of emails that are done, %2$d is the number of all emails, %3$d is the percentage -->
+    <plurals name="search_index_progress">
+        <item quantity="one">%1$d of %2$d email (%3$d%%)</item>
+        <item quantity="other">%1$d of %2$d emails (%3$d%%)</item>
+    </plurals>
+    <string name="search_index_background_notice">You can close this screen and keep searching. This continues in the background.</string>
+    <!-- Displayed above the search results, together with the progress -->
+    <string name="search_index_slow_search_notice">Indexing your emails. Searching is slower until this is done.</string>
+</resources>

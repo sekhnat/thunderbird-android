@@ -188,6 +188,8 @@ include(
 
 include(
     ":feature:search:impl-legacy",
+    ":feature:search:index:api",
+    ":feature:search:index:internal",
 )
 
 include(

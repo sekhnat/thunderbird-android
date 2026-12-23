@@ -16,6 +16,7 @@ import net.thunderbird.feature.mail.download.MailDownloadRoute
 import net.thunderbird.feature.mail.outlookimport.OutlookImportRoute
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
 import net.thunderbird.feature.navigation.changelog.api.ChangelogRoute
+import net.thunderbird.feature.search.index.SearchIndexRoute
 
 sealed class FeatureLauncherTarget(
     val deepLinkUri: Uri,
@@ -75,6 +76,10 @@ sealed class FeatureLauncherTarget(
 
     data class OutlookImport(val accountId: AccountId) : FeatureLauncherTarget(
         deepLinkUri = OutlookImportRoute(accountId.toString()).route().toUri(),
+    )
+
+    data object SearchIndex : FeatureLauncherTarget(
+        deepLinkUri = SearchIndexRoute.route().toUri(),
     )
 
     data class AccountSearchSettings(val accountId: AccountId) : FeatureLauncherTarget(

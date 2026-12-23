@@ -55,6 +55,8 @@ dependencies {
     implementation(projects.feature.mail.outlookImport.internal)
     implementation(projects.feature.migration.provider)
     implementation(projects.feature.notification.api)
+    implementation(projects.feature.search.index.api)
+    implementation(projects.feature.search.index.internal)
     implementation(projects.feature.widget.messageList)
 
     implementation(projects.feature.mail.message.api)

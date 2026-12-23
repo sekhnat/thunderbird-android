@@ -25,6 +25,7 @@ dependencies {
     implementation(projects.feature.mail.addressList.api)
     implementation(projects.feature.mail.download.api)
     implementation(projects.feature.mail.outlookImport.api)
+    implementation(projects.feature.search.index.api)
     implementation(projects.feature.debugSettings)
 
     implementation(libs.androidx.activity.compose)

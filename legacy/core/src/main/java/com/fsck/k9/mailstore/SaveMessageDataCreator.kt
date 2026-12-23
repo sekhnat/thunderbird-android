@@ -51,4 +51,16 @@ class SaveMessageDataCreator(
             )
         }
     }
+
+    /**
+     * Returns the text a search looks for, or `null` if there is none.
+     */
+    fun createTextForSearchIndex(message: Message): String? {
+        val encryptionResult = encryptionExtractor.extractEncryption(message)
+        return if (encryptionResult != null) {
+            encryptionResult.textForSearchIndex
+        } else {
+            messageFulltextCreator.createFulltext(message)
+        }
+    }
 }

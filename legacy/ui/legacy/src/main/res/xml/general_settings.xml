@@ -534,6 +534,13 @@
 
     </PreferenceScreen>
 
+    <Preference
+        android:icon="@drawable/ic_search"
+        android:key="search_index"
+        android:summary="@string/general_settings_search_index_summary"
+        android:title="@string/general_settings_search_index_title"
+        />
+
     <PreferenceScreen
         android:icon="@drawable/ic_security"
         android:key="privacy_preferences"

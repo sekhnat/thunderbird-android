@@ -18,4 +18,11 @@
     <string name="outlook_import_notification_cancel_action">Cancel</string>
     <!-- The name of a folder. It contains a folder for each Outlook file that was imported. -->
     <string name="outlook_import_root_folder_name">Outlook import</string>
+
+    <string name="search_index_notification_title">Indexing emails for search</string>
+    <!-- %1$d is the number of emails that are done, %2$d is the number of all emails, %3$d is the percentage -->
+    <plurals name="search_index_notification_progress">
+        <item quantity="one">%1$d of %2$d email (%3$d%%)</item>
+        <item quantity="other">%1$d of %2$d emails (%3$d%%)</item>
+    </plurals>
 </resources>

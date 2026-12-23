@@ -87,23 +87,9 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
                 context?.let { NotificationActionsSettingsActivity.start(it) }
                 true
             }
-        findPreference<Preference>("remote_feature_flag")?.onPreferenceClickListener =
-            Preference.OnPreferenceClickListener {
-                FeatureLauncherActivity.launch(
-                    context = requireContext(),
-                    target = FeatureLauncherTarget.RemoteFeatureFlag,
-                )
-                true
-            }
-
-        findPreference<Preference>("privacy_address_suggestions")?.onPreferenceClickListener =
-            Preference.OnPreferenceClickListener {
-                FeatureLauncherActivity.launch(
-                    context = requireContext(),
-                    target = FeatureLauncherTarget.AddressList,
-                )
-                true
-            }
+        launchOnClick("remote_feature_flag", FeatureLauncherTarget.RemoteFeatureFlag)
+        launchOnClick("privacy_address_suggestions", FeatureLauncherTarget.AddressList)
+        launchOnClick("search_index", FeatureLauncherTarget.SearchIndex)
 
         val listener = Preference.OnPreferenceChangeListener { _, newValue ->
             if (!(newValue as Boolean)) {
@@ -143,6 +129,14 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
         viewModel.uiState.observe(this) { uiState ->
             updateUiState(uiState)
         }
+    }
+
+    private fun launchOnClick(preferenceKey: String, target: FeatureLauncherTarget) {
+        findPreference<Preference>(preferenceKey)?.onPreferenceClickListener =
+            Preference.OnPreferenceClickListener {
+                FeatureLauncherActivity.launch(context = requireContext(), target = target)
+                true
+            }
     }
 
     override fun onDestroyView() {
