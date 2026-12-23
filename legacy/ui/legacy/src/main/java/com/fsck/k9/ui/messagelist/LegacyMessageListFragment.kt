@@ -19,6 +19,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.SearchView
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
@@ -128,6 +129,7 @@ import net.thunderbird.feature.notification.api.ui.dialog.ErrorNotificationsDial
 import net.thunderbird.feature.notification.api.ui.host.DisplayInAppNotificationFlag
 import net.thunderbird.feature.notification.api.ui.host.visual.SnackbarVisual
 import net.thunderbird.feature.notification.api.ui.style.SnackbarDuration
+import net.thunderbird.feature.search.index.SearchIndexProgressBanner
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
 import org.koin.android.ext.android.inject
@@ -137,6 +139,9 @@ import net.thunderbird.feature.mail.message.list.R as MessageListApiR
 
 const val MAXIMUM_MESSAGE_SORT_OVERRIDES = 3
 const val MINIMUM_CLICK_INTERVAL = 200L
+
+/** The next page of search results is loaded when the user is this many messages away from the end of the list. */
+private const val SEARCH_RESULTS_PREFETCH_DISTANCE = 50
 const val RECENT_CHANGES_SNACKBAR_DURATION = 10 * 1000
 
 private const val TAG = "BaseMessageListFragment"
@@ -187,6 +192,7 @@ class LegacyMessageListFragment :
     private val outboxFolderManager: OutboxFolderManager by inject()
     private val authDebugActions: AuthDebugActions by inject()
     private val errorNotificationsDialogFragmentFactory: ErrorNotificationsDialogFragmentFactory by inject()
+    private val searchIndexProgressBanner: SearchIndexProgressBanner by inject()
 
     private val handler = MessageListHandler(this)
     private val activityListener = MessageListActivityListener()
@@ -264,6 +270,7 @@ class LegacyMessageListFragment :
         private set
     private var isSingleFolderMode = false
     private var isRemoteSearch = false
+    private var isSelectAllPending = false
     private var initialMessageListLoad = true
 
     private val isUnifiedFoldersView: Boolean
@@ -610,13 +617,38 @@ class LegacyMessageListFragment :
         itemTouchHelper.attachToRecyclerView(recyclerView)
 
         recyclerView.adapter = adapter
+        if (isManualSearch) {
+            recyclerView.addOnScrollListener(
+                object : RecyclerView.OnScrollListener() {
+                    override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                        loadMoreSearchResultsIfNecessary()
+                    }
+                },
+            )
+        }
 
+        initializeBanners(view, recyclerView)
+
+        this.recyclerView = recyclerView
+        this.itemTouchHelper = itemTouchHelper
+    }
+
+    private fun initializeBanners(view: View, recyclerView: RecyclerView) {
         val isDisplayInAppNotificationEnabled = featureFlagProvider
             .provide(GeneratedFeatureFlagKey.DISPLAY_IN_APP_NOTIFICATIONS) == FeatureFlagResult.Enabled
-        if (isDisplayInAppNotificationEnabled) {
-            view.findViewById<ComposeView>(R.id.banner_global_compose_view).apply {
-                setContent {
-                    featureThemeProvider.WithTheme {
+        if (!isDisplayInAppNotificationEnabled && !isManualSearch) return
+
+        view.findViewById<ComposeView>(R.id.banner_global_compose_view).setContent {
+            featureThemeProvider.WithTheme {
+                Column(
+                    modifier = Modifier
+                        .animateContentSize()
+                        .onSizeChanged { size -> recyclerView.updatePadding(top = size.height) },
+                ) {
+                    if (isManualSearch) {
+                        searchIndexProgressBanner.Content(Modifier)
+                    }
+                    if (isDisplayInAppNotificationEnabled) {
                         InAppNotificationHost(
                             onActionClick = { },
                             enabled = persistentSetOf(
@@ -625,19 +657,18 @@ class LegacyMessageListFragment :
                             ),
                             onSnackbarNotificationEvent = ::onSnackbarInAppNotificationEvent,
                             eventFilter = ::filterInAppNotificationEvents,
-                            modifier = Modifier
-                                .animateContentSize()
-                                .onSizeChanged { size ->
-                                    recyclerView.updatePadding(top = size.height)
-                                },
                         )
                     }
                 }
             }
         }
+    }
 
-        this.recyclerView = recyclerView
-        this.itemTouchHelper = itemTouchHelper
+    private fun loadMoreSearchResultsIfNecessary() {
+        val layoutManager = recyclerView?.layoutManager as? LinearLayoutManager ?: return
+        if (layoutManager.findLastVisibleItemPosition() >= adapter.itemCount - SEARCH_RESULTS_PREFETCH_DISTANCE) {
+            legacyViewModel.loadMoreSearchResults()
+        }
     }
 
     private fun requireCoordinatorLayout(): CoordinatorLayout {
@@ -733,6 +764,7 @@ class LegacyMessageListFragment :
             sortDateAscending,
             activeMessage,
             legacyViewModel.messageSortOverrides.toMap(),
+            limit = legacyViewModel.searchResultLimit.takeIf { isManualSearch },
         )
 
         if (forceUpdate) {
@@ -1487,6 +1519,13 @@ class LegacyMessageListFragment :
             return
         }
 
+        if (legacyViewModel.getMessageListLiveData().value?.hasMoreSearchResults == true) {
+            // Continued in setMessageList()
+            isSelectAllPending = true
+            legacyViewModel.loadAllSearchResults()
+            return
+        }
+
         adapter.selectAll()
 
         if (actionMode == null) {
@@ -2112,10 +2151,20 @@ class LegacyMessageListFragment :
             .toSet()
             .forEach { account -> messagingController.checkAuthenticationProblem(account.id) }
 
+        if (isSelectAllPending && !messageListInfo.hasMoreSearchResults) {
+            isSelectAllPending = false
+            selectAll()
+        }
+
         resetActionMode()
         computeBatchDirection()
 
         invalidateMenu()
+
+        if (messageListInfo.hasMoreSearchResults) {
+            // The user might have reached the end of the list while more messages were being loaded.
+            recyclerView?.post { loadMoreSearchResultsIfNecessary() }
+        }
 
         if (initialMessageListLoad) {
             // Tells the system the message list is shown, so startup benchmarks can measure the time to full display.

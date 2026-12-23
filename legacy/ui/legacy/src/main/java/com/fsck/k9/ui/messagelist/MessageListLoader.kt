@@ -60,11 +60,13 @@ class MessageListLoader(
 
     private fun getMessageListInfo(config: MessageListConfig): MessageListInfo {
         val accounts = config.search.getLegacyAccounts(accountManager)
-        val messageListItems = accounts
-            .flatMap { account ->
-                loadMessageListForAccount(account, config)
-            }
-            .sortedWith(config)
+        val (messageListItems, hasMoreSearchResults) = if (config.search.isManualSearch) {
+            SearchResultLoader { searchConfig, isMatchingWordParts ->
+                loadMessages(accounts, searchConfig, isMatchingWordParts)
+            }.load(config)
+        } else {
+            SearchResults(loadMessages(accounts, config))
+        }
 
         val folders = loadFolders(accounts, config.search)
         // Local folders like the outbox have nothing more to download from the server.
@@ -74,7 +76,23 @@ class MessageListLoader(
             folders.orEmpty().any { folder -> !folder.isLocalOnly && folder.lastChecked == 0L }
         val hasRemoteFolders = folders?.any { folder -> !folder.isLocalOnly } ?: true
 
-        return MessageListInfo(messageListItems, hasMoreMessages, hasUnsyncedFolders, hasRemoteFolders)
+        return MessageListInfo(
+            messageListItems,
+            hasMoreMessages,
+            hasUnsyncedFolders,
+            hasRemoteFolders,
+            hasMoreSearchResults,
+        )
+    }
+
+    private fun loadMessages(
+        accounts: List<LegacyAccount>,
+        config: MessageListConfig,
+        isMatchingWordParts: Boolean = false,
+    ): List<MessageListItem> {
+        return accounts
+            .flatMap { account -> loadMessageListForAccount(account, config, isMatchingWordParts) }
+            .sortedWith(config)
     }
 
     /**
@@ -107,7 +125,11 @@ class MessageListLoader(
         }
     }
 
-    private fun loadMessageListForAccount(account: LegacyAccount, config: MessageListConfig): List<MessageListItem> {
+    private fun loadMessageListForAccount(
+        account: LegacyAccount,
+        config: MessageListConfig,
+        isMatchingWordParts: Boolean,
+    ): List<MessageListItem> {
         val accountId = account.id
         val conditions = config.search.conditionsFor(account, outboxFolderManager) ?: return emptyList()
         val threadId = getThreadId(config.search)
@@ -129,13 +151,25 @@ class MessageListLoader(
             }
 
             config.showingThreadedList -> {
-                val (selection, selectionArgs) = buildSelection(account, config, conditions)
+                val (selection, selectionArgs) = buildSelection(account, config, conditions, isMatchingWordParts)
                 messageListRepository.getThreadedMessages(accountId, selection, selectionArgs, sortOrder, mapper)
             }
 
             else -> {
-                val (selection, selectionArgs) = buildSelection(account, config, conditions)
-                messageListRepository.getMessages(accountId, selection, selectionArgs, sortOrder, mapper)
+                val (selection, selectionArgs) = buildSelection(account, config, conditions, isMatchingWordParts)
+                val limit = config.limit
+                if (limit == null) {
+                    messageListRepository.getMessages(accountId, selection, selectionArgs, sortOrder, mapper)
+                } else {
+                    messageListRepository.getFirstMessages(
+                        accountId,
+                        selection,
+                        selectionArgs,
+                        sortOrder,
+                        limit,
+                        mapper,
+                    )
+                }
             }
         }
     }
@@ -144,6 +178,7 @@ class MessageListLoader(
         account: LegacyAccount,
         config: MessageListConfig,
         conditions: SearchConditionTreeNode,
+        isMatchingWordParts: Boolean,
     ): Pair<String, Array<String>> {
         val query = StringBuilder()
         val queryArgs = mutableListOf<String>()
@@ -170,6 +205,7 @@ class MessageListLoader(
 
         val whereClause = SqlWhereClause.Builder()
             .withConditions(conditions)
+            .apply { if (isMatchingWordParts) matchWordParts() }
             .build()
 
         query.append(whereClause.selection)
@@ -292,10 +328,12 @@ private fun Comparator<MessageListItem>.thenByDate(config: MessageListConfig): C
  *   been synchronized with the server.
  * @property hasRemoteFolders `false` if all folders the message list shows are local-only, like the outbox, so there's
  *   nothing to synchronize.
+ * @property hasMoreSearchResults `true` if a search has more results than [MessageListConfig.limit].
  */
 data class MessageListInfo(
     val messageListItems: List<MessageListItem>,
     val hasMoreMessages: Boolean,
     val hasUnsyncedFolders: Boolean,
     val hasRemoteFolders: Boolean,
+    val hasMoreSearchResults: Boolean = false,
 )

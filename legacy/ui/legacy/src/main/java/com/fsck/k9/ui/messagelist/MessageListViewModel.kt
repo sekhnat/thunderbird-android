@@ -10,12 +10,20 @@ import net.thunderbird.components.core.logging.Logger
 
 private const val TAG = "LegacyMessageListViewModel"
 
+private const val SEARCH_RESULTS_PAGE_SIZE = 200
+
 class MessageListViewModel(
     private val messageListLiveDataFactory: MessageListLiveDataFactory,
     private val logger: Logger,
 ) : ViewModel() {
     private var currentMessageListLiveData: MessageListLiveData? = null
     private val messageListLiveData = MediatorLiveData<MessageListInfo>()
+
+    /**
+     * The number of search results to load, or `null` to load all of them.
+     */
+    var searchResultLimit: Int? = SEARCH_RESULTS_PAGE_SIZE
+        private set
 
     val messageSortOverrides = LinkedList<Pair<MessageReference, MessageSortOverride>>()
 
@@ -35,6 +43,25 @@ class MessageListViewModel(
         messageListLiveData.addSource(liveData) { items ->
             messageListLiveData.value = items
         }
+    }
+
+    /**
+     * Loads the next page of search results. Does nothing if there are no more, or if they are being loaded already.
+     */
+    fun loadMoreSearchResults() {
+        val limit = searchResultLimit ?: return
+        val liveData = currentMessageListLiveData
+        if (liveData?.value?.hasMoreSearchResults == true) {
+            searchResultLimit = limit + SEARCH_RESULTS_PAGE_SIZE
+            loadMessageList(liveData.config.copy(limit = searchResultLimit))
+        }
+    }
+
+    fun loadAllSearchResults() {
+        val liveData = currentMessageListLiveData ?: return
+
+        searchResultLimit = null
+        loadMessageList(liveData.config.copy(limit = null))
     }
 
     private fun removeCurrentMessageListLiveData() {

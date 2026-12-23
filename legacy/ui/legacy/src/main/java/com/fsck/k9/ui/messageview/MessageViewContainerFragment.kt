@@ -129,6 +129,12 @@ class MessageViewContainerFragment : Fragment() {
     fun setViewModel(viewModel: MessageListViewModel) {
         viewModel.getMessageListLiveData().observe(this) { messageListInfo ->
             updateMessageList(messageListInfo.messageListItems)
+
+            // The list is reloaded each time another message is displayed. So this is checked often enough.
+            val position = messageListInfo.messageListItems.indexOfFirst { it.messageReference == messageReference }
+            if (position >= messageListInfo.messageListItems.size - SEARCH_RESULTS_PREFETCH_DISTANCE) {
+                viewModel.loadMoreSearchResults()
+            }
         }
     }
 
@@ -276,6 +282,8 @@ class MessageViewContainerFragment : Fragment() {
     companion object {
         private const val VIEW_PAGER_SWIPE_THRESHOLD = 0.4f
         private const val VIEW_PAGER_SWIPE_VELOCITY_THRESHOLD = 3.0f
+
+        private const val SEARCH_RESULTS_PREFETCH_DISTANCE = 10
 
         private const val ARG_REFERENCE = "reference"
         private const val ARG_SHOW_ACCOUNT_INDICATOR = "showAccountIndicator"
