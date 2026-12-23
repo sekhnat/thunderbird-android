@@ -302,6 +302,7 @@ include(
 
 include(
     ":library:html-cleaner",
+    ":library:outlook-pst",
     ":library:token-auto-complete",
     ":library:pii-safe:annotations",
     ":library:pii-safe:compiler-plugin",
