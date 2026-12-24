@@ -33,6 +33,7 @@ class NotificationChannelManager(
 ) {
     val pushChannelId = "push"
     val miscellaneousChannelId = "misc"
+    val unsentMessagesChannelId = "unsent_messages"
 
     enum class ChannelType {
         MESSAGES,
@@ -68,6 +69,7 @@ class NotificationChannelManager(
     private fun addGeneralChannels() {
         notificationManager.createNotificationChannel(getChannelPush())
         notificationManager.createNotificationChannel(getChannelMiscellaneous())
+        notificationManager.createNotificationChannel(getChannelUnsentMessages())
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
@@ -126,6 +128,24 @@ class NotificationChannelManager(
 
         return NotificationChannel(miscellaneousChannelId, channelName, importance).apply {
             description = channelDescription
+            setShowBadge(false)
+            enableLights(false)
+            enableVibration(false)
+            setSound(null, null)
+        }
+    }
+
+    /**
+     * These notifications make no sound. But they need a higher importance, because the system combines the unimportant
+     * ones. Then it could take too long to get to the button that undoes sending.
+     */
+    @RequiresApi(api = Build.VERSION_CODES.O)
+    private fun getChannelUnsentMessages(): NotificationChannel {
+        val channelName = resourceProvider.unsentMessagesChannelName
+        val importance = NotificationManager.IMPORTANCE_DEFAULT
+
+        return NotificationChannel(unsentMessagesChannelId, channelName, importance).apply {
+            description = resourceProvider.unsentMessagesChannelDescription
             setShowBadge(false)
             enableLights(false)
             enableVibration(false)

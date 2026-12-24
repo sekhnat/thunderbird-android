@@ -13,6 +13,7 @@ import com.fsck.k9.MessagingListenerProvider
 import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.job.WorkManagerConfigurationProvider
 import com.fsck.k9.notification.NotificationChannelManager
+import com.fsck.k9.sending.MessageSender
 import com.fsck.k9.ui.base.AppLanguageManager
 import com.fsck.k9.ui.base.extensions.currentLocale
 import java.util.Locale
@@ -47,6 +48,7 @@ abstract class BaseApplication : Application(), WorkManagerConfiguration.Provide
     private val addressListUpdater: AddressListUpdater by inject()
     private val messageCompletionStarter: MessageCompletionStarter by inject()
     private val searchIndexStarter: SearchIndexStarter by inject()
+    private val messageSender: MessageSender by inject()
     private val workManagerConfigurationProvider: WorkManagerConfigurationProvider by inject()
     protected val logger: Logger by inject()
     private val syncDebugFileLogSink: FileLogSink by inject(named("syncDebug"))
@@ -75,6 +77,7 @@ abstract class BaseApplication : Application(), WorkManagerConfiguration.Provide
         addressListUpdater.init()
         messageCompletionStarter.init()
         searchIndexStarter.init()
+        messageSender.init()
 
         messagingListenerProvider.listeners.forEach { listener ->
             messagingController.addListener(listener)

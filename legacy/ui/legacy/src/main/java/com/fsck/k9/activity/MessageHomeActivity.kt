@@ -41,6 +41,7 @@ import com.fsck.k9.controller.UndoableMessageRemover
 import com.fsck.k9.search.isUnified
 import com.fsck.k9.search.unifiedFolderRole
 import com.fsck.k9.ui.BuildConfig
+import com.fsck.k9.sending.MessageSender
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
 import com.fsck.k9.ui.messagelist.DefaultFolderProvider
@@ -126,6 +127,7 @@ open class MessageHomeActivity :
     private val generalSettingsManager: GeneralSettingsManager by inject()
     private val messagingController: MessagingController by inject()
     private val undoableMessageRemover: UndoableMessageRemover by inject()
+    private val messageSender: MessageSender by inject()
     private val contactRepository: ContactRepository by inject()
     private val coreResourceProvider: CoreResourceProvider by inject()
     private val fundingManager: FundingManager by inject()
@@ -214,7 +216,7 @@ open class MessageHomeActivity :
         initializeFragments()
         displayViews()
         initializeFoldableObserver()
-        undoBar = UndoBar(this, undoableMessageRemover, ::findUndoBarHost).also { it.init() }
+        undoBar = UndoBar(this, undoableMessageRemover, messageSender, ::findUndoBarHost).apply { init() }
 
         val backPressedCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

@@ -204,6 +204,9 @@
     <string name="notification_bg_send_title">Sending mail</string>
     <string name="notification_bg_title_separator">:</string>
 
+    <!-- Notifications with a button to undo sending an email -->
+    <string name="notification_channel_unsent_messages_title">Undo sending</string>
+    <string name="notification_channel_unsent_messages_description">Displayed while an email waits to be sent</string>
     <string name="notification_channel_push_title">Synchronize (Push)</string>
     <string name="notification_channel_push_description">Displayed while waiting for new messages</string>
     <string name="notification_channel_messages_title">Messages</string>
@@ -338,6 +341,19 @@
     <string name="global_settings_messageview_body_content_type_text_plain">Plain text (text/plain)</string>
 
     <!-- Name of the setting to configure the navigation action to perform after the user has deleted or moved a message from the message view screen -->
+    <string name="general_settings_send_delay_title">Wait before sending</string>
+    <string name="general_settings_send_delay_off">Off</string>
+    <plurals name="general_settings_send_delay_seconds">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> second</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> seconds</item>
+    </plurals>
+    <plurals name="general_settings_send_delay_minutes">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> minute</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> minutes</item>
+    </plurals>
+    <!-- The parameter is a duration, e.g. "10 seconds" -->
+    <string name="general_settings_send_delay_summary"><xliff:g id="duration">%1$s</xliff:g>. You can undo sending during this time.</string>
+
     <string name="general_settings_post_remove_action_title">After deleting or moving a message</string>
     <string name="general_settings_post_remove_action_return_to_list">Return to message list</string>
     <string name="general_settings_post_remove_action_show_previous_message">Show previous message</string>
@@ -865,6 +881,15 @@
     <string name="undo_bar_moved">Moved</string>
     <!-- The user has just moved one or more messages to the Spam folder, and can undo that -->
     <string name="undo_bar_moved_to_spam">Moved to Spam</string>
+    <!-- The user has just written an email, and can undo sending it -->
+    <plurals name="undo_bar_sending_in_seconds">
+        <item quantity="one">Sending in <xliff:g id="seconds">%1$d</xliff:g> second</item>
+        <item quantity="other">Sending in <xliff:g id="seconds">%1$d</xliff:g> seconds</item>
+    </plurals>
+    <!-- The user has just written an email, and can undo sending it. The parameter is a time, e.g. 14:30 -->
+    <string name="undo_bar_sending_at">Sending at <xliff:g id="time">%1$s</xliff:g></string>
+    <string name="undo_send_too_late">Too late, the email is already being sent</string>
+    <string name="undo_send_still_in_outbox">The email could not be opened. It stays in the Outbox and won\'t be sent until you choose \"Send messages\" there.</string>
 
     <plurals name="dialog_confirm_delete_messages">
         <item quantity="one">Do you really want to delete this message?</item>

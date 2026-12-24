@@ -425,7 +425,7 @@ public class MessagingControllerTest extends K9RobolectricTest {
         when(localMessageToSend1.getId()).thenReturn(MESSAGE_TO_SEND_ID);
         when(localMessageToSend1.getHeader(K9.IDENTITY_HEADER)).thenReturn(new String[]{});
 
-        OutboxState outboxState = new OutboxState(SendState.READY, 0, null, 0);
+        OutboxState outboxState = new OutboxState(SendState.READY, 0, null, 0, false);
         OutboxStateRepository outboxStateRepository = mock(OutboxStateRepository.class);
         when(outboxStateRepository.getOutboxState(MESSAGE_TO_SEND_ID)).thenReturn(outboxState);
 

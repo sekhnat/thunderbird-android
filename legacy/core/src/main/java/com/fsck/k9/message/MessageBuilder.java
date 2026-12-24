@@ -10,6 +10,7 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.AsyncTask;
 
+import androidx.annotation.Nullable;
 import com.fsck.k9.CoreResourceProvider;
 import com.fsck.k9.mail.internet.AddressHeaderBuilder;
 import com.fsck.k9.mail.internet.Headers;
@@ -77,6 +78,7 @@ public abstract class MessageBuilder {
     private MessageReference messageReference;
     private boolean isDraft;
     private boolean isPgpInlineEnabled;
+    private BuiltMessage messageToSend;
 
     private final GeneralSettingsManager settingsManager;
     private final HtmlSignatureSanitizer htmlSignatureSanitizer;
@@ -554,6 +556,31 @@ public abstract class MessageBuilder {
 
     public boolean isDraft() {
         return isDraft;
+    }
+
+    /**
+     * Sets the message that is sent as soon as this builder has finished.
+     *
+     * <p>In this case, the draft is only used to be able to undo sending the message.</p>
+     */
+    public MessageBuilder setMessageToSend(BuiltMessage messageToSend) {
+        this.messageToSend = messageToSend;
+        return this;
+    }
+
+    @Nullable
+    public BuiltMessage getMessageToSend() {
+        return messageToSend;
+    }
+
+    public static class BuiltMessage {
+        public final MimeMessage message;
+        public final String plaintextSubject;
+
+        public BuiltMessage(MimeMessage message, String plaintextSubject) {
+            this.message = message;
+            this.plaintextSubject = plaintextSubject;
+        }
     }
 
     private Callback asyncCallback;

@@ -95,6 +95,10 @@ class DefaultInteractionSettingsPreferenceManager(
             InteractionSettingKey.ConfirmMarkAllRead.value,
             INTERACTION_SETTINGS_DEFAULT_CONFIRM_MARK_ALL_READ,
         ),
+        sendDelaySeconds = storage.getInt(
+            InteractionSettingKey.SendDelaySeconds.value,
+            INTERACTION_SETTINGS_DEFAULT_SEND_DELAY_SECONDS,
+        ).coerceIn(0, INTERACTION_SETTINGS_MAX_SEND_DELAY_SECONDS),
     )
 
     private fun writeConfig(config: InteractionSettings) {
@@ -131,6 +135,7 @@ class DefaultInteractionSettingsPreferenceManager(
                     config.isConfirmDeleteFromNotification,
                 )
                 storageEditor.putBoolean(InteractionSettingKey.ConfirmMarkAllRead.value, config.isConfirmMarkAllRead)
+                storageEditor.putInt(InteractionSettingKey.SendDelaySeconds.value, config.sendDelaySeconds)
                 storageEditor.commit().also { commited ->
                     logger.verbose(TAG) { "writeConfig: storageEditor.commit() resulted in: $commited" }
                 }

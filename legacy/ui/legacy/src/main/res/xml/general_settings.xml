@@ -422,6 +422,12 @@
             />
 
         <ListPreference
+            android:dialogTitle="@string/general_settings_send_delay_title"
+            android:key="send_delay"
+            android:title="@string/general_settings_send_delay_title"
+            />
+
+        <ListPreference
             android:dialogTitle="@string/general_settings_download_location_title"
             android:key="download_location"
             android:persistent="false"

@@ -13,7 +13,7 @@ import net.thunderbird.components.core.logging.Logger;
 class StoreSchemaDefinition implements SchemaDefinition {
     private static final String TAG = "StoreSchemaDefinition";
 
-    static final int DB_VERSION = 93;
+    static final int DB_VERSION = 94;
 
     private final MigrationsHelper migrationsHelper;
     private final Logger logger;
@@ -239,7 +239,8 @@ class StoreSchemaDefinition implements SchemaDefinition {
                 "send_state TEXT," +
                 "number_of_send_attempts INTEGER DEFAULT 0," +
                 "error_timestamp INTEGER DEFAULT 0," +
-                "error TEXT)");
+                "error TEXT," +
+                "send_at INTEGER NOT NULL DEFAULT 0)");
 
         db.execSQL("DROP TABLE IF EXISTS pending_commands");
         db.execSQL("CREATE TABLE pending_commands " +

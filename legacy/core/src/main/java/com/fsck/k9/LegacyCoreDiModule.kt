@@ -21,6 +21,7 @@ import com.fsck.k9.message.quote.quoteDiModule
 import com.fsck.k9.notification.coreNotificationDiModule
 import com.fsck.k9.power.powerDiModule
 import com.fsck.k9.preferences.preferencesDiModule
+import com.fsck.k9.sending.sendingDiModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.GlobalScope
 import net.thunderbird.core.android.network.coreAndroidNetworkDiModule
@@ -47,6 +48,7 @@ val legacyCoreDiModule = module {
         helperDiModule,
         preferencesDiModule,
         powerDiModule,
+        sendingDiModule,
         featureAccountStorageLegacyDiModule,
     )
 

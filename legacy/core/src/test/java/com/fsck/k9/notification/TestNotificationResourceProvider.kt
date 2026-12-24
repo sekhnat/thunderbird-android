@@ -23,6 +23,8 @@ class TestNotificationResourceProvider : NotificationResourceProvider {
 
     override val pushChannelName = "Synchronize (Push)"
     override val pushChannelDescription = "Displayed while waiting for new messages"
+    override val unsentMessagesChannelName = "Undo sending"
+    override val unsentMessagesChannelDescription = "Displayed while an email waits to be sent"
     override val messagesChannelName = "Messages"
     override val messagesChannelDescription = "Notifications related to messages"
     override val miscellaneousChannelName = "Miscellaneous"

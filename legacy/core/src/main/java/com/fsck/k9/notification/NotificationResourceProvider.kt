@@ -24,6 +24,8 @@ interface NotificationResourceProvider {
 
     val pushChannelName: String
     val pushChannelDescription: String
+    val unsentMessagesChannelName: String
+    val unsentMessagesChannelDescription: String
     val messagesChannelName: String
     val messagesChannelDescription: String
     val miscellaneousChannelName: String

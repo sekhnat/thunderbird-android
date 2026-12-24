@@ -92,6 +92,7 @@ import com.fsck.k9.search.isNewMessages
 import com.fsck.k9.search.isUnified
 import com.fsck.k9.search.unifiedFolderRole
 import com.fsck.k9.ui.BuildConfig
+import com.fsck.k9.sending.MessageSender
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.choosefolder.ChooseFolderActivity
 import com.fsck.k9.ui.choosefolder.ChooseFolderResultContract
@@ -186,6 +187,8 @@ import org.koin.core.parameter.parametersOf
 import app.k9mail.core.ui.legacy.designsystem.R as DesignSystemR
 import com.google.android.material.R as MaterialR
 import net.thunderbird.core.android.account.SortType as LegacySortType
+import kotlinx.coroutines.CoroutineScope
+import org.koin.core.qualifier.named
 
 private const val TAG = "MessageListFragment"
 
@@ -224,6 +227,8 @@ class MessageListFragment :
     private val folderNameFormatter: FolderNameFormatter by inject { parametersOf(requireContext()) }
     private val messagingController: MessagingControllerWrapper by inject()
     private val undoableMessageRemover: UndoableMessageRemover by inject()
+    private val messageSender: MessageSender by inject()
+    private val appCoroutineScope: CoroutineScope by inject(named("AppCoroutineScope"))
     private val unifiedFolderSynchronizer: UnifiedFolderSynchronizer by inject()
     private val messagingControllerRegistry: MessagingControllerRegistry by inject()
     private val accountManager: LegacyAccountManager by inject()
@@ -1172,7 +1177,9 @@ class MessageListFragment :
     }
 
     private fun onSendPendingMessages() {
-        account?.id?.let { messagingController.sendPendingMessages(it, null) }
+        val accountId = account?.id ?: return
+        val messageSender = messageSender
+        appCoroutineScope.launch(Dispatchers.IO) { messageSender.sendAllNow(accountId) }
     }
 
     private fun onDebugInvalidateAccessTokenServer() {

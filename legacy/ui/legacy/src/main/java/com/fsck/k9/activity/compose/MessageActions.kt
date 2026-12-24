@@ -8,6 +8,7 @@ import app.k9mail.feature.launcher.FeatureLauncherTarget.AccountSetup
 import app.k9mail.legacy.di.DI
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.activity.MessageCompose
+import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.usecase.GetDefaultAccountId
 
@@ -113,6 +114,21 @@ object MessageActions {
     fun actionEditDraft(context: Context, messageReference: MessageReference) {
         val intent = Intent(context, MessageCompose::class.java).apply {
             putExtra(MessageCompose.EXTRA_MESSAGE_REFERENCE, messageReference.toIdentityString())
+            action = MessageCompose.ACTION_EDIT_DRAFT
+        }
+        context.startActivity(intent)
+    }
+
+    /**
+     * Continue to write a message that was about to be sent.
+     *
+     * @param relatedFlag What the message this one is related to is marked with as soon as this one is sent.
+     */
+    fun actionEditUnsentMessage(context: Context, messageReference: MessageReference, relatedFlag: Flag?) {
+        val intent = Intent(context, MessageCompose::class.java).apply {
+            putExtra(MessageCompose.EXTRA_MESSAGE_REFERENCE, messageReference.toIdentityString())
+            putExtra(MessageCompose.EXTRA_RELATED_FLAG, relatedFlag?.name)
+            putExtra(MessageCompose.EXTRA_IS_UNSENT_MESSAGE, true)
             action = MessageCompose.ACTION_EDIT_DRAFT
         }
         context.startActivity(intent)

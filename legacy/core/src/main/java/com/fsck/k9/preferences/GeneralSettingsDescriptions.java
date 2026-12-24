@@ -64,6 +64,8 @@ import static net.thunderbird.core.preference.display.visualSettings.message.lis
 import static net.thunderbird.core.preference.display.visualSettings.message.list.DisplayMessageListSettingsKt.MESSAGE_LIST_SETTINGS_DEFAULT_IS_SHOW_CONTACT_PICTURE;
 import static net.thunderbird.core.preference.display.visualSettings.message.list.DisplayMessageListSettingsKt.MESSAGE_LIST_SETTINGS_DEFAULT_IS_SHOW_CORRESPONDENT_NAMES;
 import static net.thunderbird.core.preference.display.visualSettings.DisplayVisualSettingsKt.DISPLAY_SETTINGS_DEFAULT_IS_USE_MESSAGE_VIEW_FIXED_WIDTH_FONT;
+import static net.thunderbird.core.preference.interaction.InteractionSettingsKt.INTERACTION_SETTINGS_DEFAULT_SEND_DELAY_SECONDS;
+import static net.thunderbird.core.preference.interaction.InteractionSettingsKt.INTERACTION_SETTINGS_MAX_SEND_DELAY_SECONDS;
 import static net.thunderbird.core.preference.notification.NotificationPreferenceKt.NOTIFICATION_PREFERENCE_DEFAULT_IS_QUIET_TIME_ENABLED;
 import static net.thunderbird.core.preference.notification.NotificationPreferenceKt.NOTIFICATION_PREFERENCE_DEFAULT_QUIET_TIME_END;
 import static net.thunderbird.core.preference.notification.NotificationPreferenceKt.NOTIFICATION_PREFERENCE_DEFAULT_QUIET_TIME_STARTS;
@@ -318,6 +320,10 @@ class GeneralSettingsDescriptions {
         ));
         s.put("swipeLeftAction", Settings.versions(
             new V(83, new EnumSetting<>(SwipeAction.class, SwipeAction.ToggleRead))
+        ));
+        s.put("sendDelaySeconds", Settings.versions(
+            new V(117, new IntegerRangeSetting(
+                0, INTERACTION_SETTINGS_MAX_SEND_DELAY_SECONDS, INTERACTION_SETTINGS_DEFAULT_SEND_DELAY_SECONDS))
         ));
         s.put("showComposeButtonOnMessageList", Settings.versions(
             new V(85, new BooleanSetting(DISPLAY_SETTINGS_DEFAULT_IS_SHOW_COMPOSE_BUTTON_ON_MESSAGE_LIST))

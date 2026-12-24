@@ -58,6 +58,11 @@ internal class DraftOperations(
         }
     }
 
+    fun saveDraftOnDevice(accountId: AccountId, message: Message, plaintextSubject: String?): MessageId? {
+        val draftsFolderId = accountManager.findById(accountId)?.draftsFolderId ?: return null
+        return saveDraftLocally(accountId, message, draftsFolderId, existingDraftId = null, plaintextSubject)
+    }
+
     private fun saveAndUploadDraft(
         accountId: AccountId,
         message: Message,

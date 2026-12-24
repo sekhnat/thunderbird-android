@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
+    <!-- An email the user has just written is sent in a few seconds or minutes -->
+    <string name="mail_sending_notification_title">Email will be sent soon</string>
+    <!-- Button to not send an email, but to continue to write it -->
+    <string name="mail_sending_notification_undo_action">Undo</string>
+    <string name="mail_sending_notification_send_action">Send now</string>
     <string name="mail_download_notification_title">Downloading emails</string>
     <string name="mail_download_notification_progress">%1$d of %2$d messages</string>
     <string name="mail_download_notification_finished">All emails downloaded</string>

@@ -26,6 +26,10 @@ class K9NotificationResourceProvider(private val context: Context) : Notificatio
     override val wearIconReplyAll: Int = Icons.Outlined.Reply
     override val wearIconMarkAsSpam: Int = Icons.Outlined.Report
 
+    override val unsentMessagesChannelName: String
+        get() = context.getString(R.string.notification_channel_unsent_messages_title)
+    override val unsentMessagesChannelDescription: String
+        get() = context.getString(R.string.notification_channel_unsent_messages_description)
     override val pushChannelName: String
         get() = context.getString(R.string.notification_channel_push_title)
     override val pushChannelDescription: String

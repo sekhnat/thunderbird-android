@@ -14,6 +14,7 @@ enum class InteractionSettingKey(val value: String) {
     ConfirmSpam("confirmSpam"),
     ConfirmDeleteFromNotification("confirmDeleteFromNotification"),
     ConfirmMarkAllRead("confirmMarkAllRead"),
+    SendDelaySeconds("sendDelaySeconds"),
     MessageViewPostMarkAsRead("messageViewPostMarkAsReadAction"),
 }
 

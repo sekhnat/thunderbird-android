@@ -112,11 +112,14 @@ import com.fsck.k9.message.ComposePgpInlineDecider;
 import com.fsck.k9.message.IdentityField;
 import com.fsck.k9.message.IdentityHeaderParser;
 import com.fsck.k9.message.MessageBuilder;
+import com.fsck.k9.message.MessageBuilder.BuiltMessage;
 import com.fsck.k9.message.PgpMessageBuilder;
 import com.fsck.k9.message.QuotedTextMode;
 import com.fsck.k9.message.SimpleMessageBuilder;
 import com.fsck.k9.message.SimpleMessageFormat;
 import com.fsck.k9.message.html.DisplayHtml;
+import com.fsck.k9.sending.MessageSender;
+import com.fsck.k9.sending.OutgoingMessage;
 import com.fsck.k9.ui.R;
 import com.fsck.k9.ui.base.BaseActivity;
 import com.fsck.k9.ui.compose.ComposeMessageFormatDecider;
@@ -218,6 +221,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
     public static final String EXTRA_ACCOUNT = "account";
     public static final String EXTRA_MESSAGE_REFERENCE = "message_reference";
+    public static final String EXTRA_RELATED_FLAG = "related_flag";
+    public static final String EXTRA_IS_UNSENT_MESSAGE = "is_unsent_message";
     public static final String EXTRA_MESSAGE_DECRYPTION_RESULT = "message_decryption_result";
 
     private static final String STATE_KEY_SOURCE_MESSAGE_PROCED =
@@ -264,6 +269,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private final MessagingController messagingController = DI.get(MessagingController.class);
     private final LegacyAccountManager accountManager = DI.get(LegacyAccountManager.class);
     private final GetDefaultAccountId getDefaultAccountId = DI.get(GetDefaultAccountId.class);
+    private final MessageSender messageSender = DI.get(MessageSender.class);
     private final GeneralSettingsManager generalSettingsManager = DI.get(GeneralSettingsManager.class);
     private final WebViewConfigProvider webViewConfigProvider = DI.get(WebViewConfigProvider.class);
     private final DisplayHtml displayHtml = DI.get(DisplayHtmlUiFactory.class).createForMessageCompose();
@@ -631,6 +637,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             relatedFlag = Flag.ANSWERED;
         } else if (action == Action.FORWARD || action == Action.FORWARD_AS_ATTACHMENT) {
             relatedFlag = Flag.FORWARDED;
+        } else if (action == Action.EDIT_DRAFT) {
+            relatedFlag = getRelatedFlag(intent);
         }
 
         updateMessageFormat();
@@ -668,6 +676,21 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 }
             }
         });
+    }
+
+    /**
+     * Other apps can start this activity, so the value can't be trusted.
+     */
+    @Nullable
+    private static Flag getRelatedFlag(Intent intent) {
+        String flagName = intent.getStringExtra(EXTRA_RELATED_FLAG);
+        if (Flag.ANSWERED.name().equals(flagName)) {
+            return Flag.ANSWERED;
+        } else if (Flag.FORWARDED.name().equals(flagName)) {
+            return Flag.FORWARDED;
+        } else {
+            return null;
+        }
     }
 
     private void setupSentFolderNotFoundDialogResults() {
@@ -1737,6 +1760,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         replyToPresenter.initFromDraftMessage(message);
         recipientPresenter.initFromDraftMessage(message);
 
+        if (getIntent().getBooleanExtra(EXTRA_IS_UNSENT_MESSAGE, false)) {
+            requestReadReceipt = message.getHeader("Disposition-Notification-To").length > 0;
+        }
+
         // Read In-Reply-To header from draft
         final String[] inReplyTo = message.getHeader("In-Reply-To");
         if (inReplyTo.length >= 1) {
@@ -1831,19 +1858,23 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     static class SendMessageTask extends AsyncTask<Void, Void, Void> {
 
         final MessagingController messagingController;
+        final MessageSender messageSender;
         final AccountId account;
         final Contacts contacts;
         final Message message;
+        final Message undoDraft;
         final MessageId draftId;
         final String plaintextSubject;
         final MessageReference messageReference;
         final Flag flag;
         final Logger logger;
 
-        SendMessageTask(MessagingController messagingController, AccountId accountId,
-                Contacts contacts, Message message, MessageId draftId, String plaintextSubject,
+        SendMessageTask(MessagingController messagingController, MessageSender messageSender, AccountId accountId,
+                Contacts contacts, Message message, Message undoDraft, MessageId draftId, String plaintextSubject,
                 MessageReference messageReference, Flag flag, Logger logger) {
             this.messagingController = messagingController;
+            this.messageSender = messageSender;
+            this.undoDraft = undoDraft;
             this.logger = logger;
             this.account = accountId;
             this.contacts = contacts;
@@ -1860,35 +1891,18 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 contacts.markAsContacted(message.getRecipients(RecipientType.TO));
                 contacts.markAsContacted(message.getRecipients(RecipientType.CC));
                 contacts.markAsContacted(message.getRecipients(RecipientType.BCC));
-                addFlagToReferencedMessage();
             } catch (Exception e) {
                 logger.error(TAG, e, () -> "Failed to mark contact as contacted.");
             }
 
-            messagingController.sendMessage(account, message, plaintextSubject, null);
-            if (draftId != null) {
+            boolean isInOutbox = messageSender.send(new OutgoingMessage(
+                    account, message, plaintextSubject, undoDraft, messageReference, flag));
+            if (isInOutbox && draftId != null) {
                 // TODO set draft id to invalid in MessageCompose!
                 messagingController.deleteObsoleteDraft(account, draftId);
             }
 
             return null;
-        }
-
-        /**
-         * Set the flag on the referenced message(indicated we replied / forwarded the message)
-         **/
-        private void addFlagToReferencedMessage() {
-            if (messageReference != null && flag != null) {
-                AccountId accountId = messageReference.getAccountId();
-                FolderId folderId = messageReference.getFolderId();
-                String sourceMessageUid = messageReference.getUid();
-
-                logger.debug(TAG, null, () ->
-                        "Setting referenced message (" + folderId + ", " + sourceMessageUid + ") flag to " + flag);
-
-                messagingController.setFlag(
-                    accountId, folderId, sourceMessageUid, flag, true);
-            }
         }
     }
 
@@ -1974,7 +1988,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         String plaintextSubject =
                 (currentMessageBuilder instanceof PgpMessageBuilder) ? currentMessageBuilder.getSubject() : null;
 
-        if (isDraft) {
+        BuiltMessage messageToSend = getMessageToSend();
+        if (messageToSend != null) {
+            sendAndFinish(messageToSend, message);
+        } else if (isDraft) {
             changesMadeSinceLastSave = false;
             currentMessageBuilder = null;
 
@@ -1986,17 +2003,60 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 setProgressBarIndeterminateVisibility(false);
             }
         } else {
-            currentMessageBuilder = null;
-            new SendMessageTask(messagingController, account.getId(), contacts, message,
-                    draftMessageId, plaintextSubject, relatedMessageReference, relatedFlag,
-                    logger).execute();
-            finish();
+            prepareToSend(new BuiltMessage(message, plaintextSubject));
         }
+    }
+
+    /**
+     * If sending can be undone, the message is also built as a draft. A draft can be edited without any loss.
+     */
+    private void prepareToSend(BuiltMessage builtMessage) {
+        boolean canUndo = generalSettingsManager.getConfig().getInteraction().getSendDelaySeconds() > 0;
+        MessageBuilder draftBuilder = canUndo ? createMessageBuilder(true) : null;
+        if (draftBuilder == null) {
+            sendAndFinish(builtMessage, null);
+            return;
+        }
+
+        draftBuilder.setMessageToSend(builtMessage);
+        currentMessageBuilder = draftBuilder;
+        draftBuilder.buildAsync(this);
+    }
+
+    private void sendAndFinish(BuiltMessage builtMessage, @Nullable MimeMessage undoDraft) {
+        currentMessageBuilder = null;
+        new SendMessageTask(messagingController, messageSender, account.getId(), contacts, builtMessage.message,
+                undoDraft, draftMessageId, builtMessage.plaintextSubject, relatedMessageReference, relatedFlag,
+                logger).execute();
+        finish();
+    }
+
+    /**
+     * Returns the message to send if {@link #currentMessageBuilder} only builds the draft for undoing that.
+     */
+    @Nullable
+    private BuiltMessage getMessageToSend() {
+        return currentMessageBuilder != null ? currentMessageBuilder.getMessageToSend() : null;
+    }
+
+    /**
+     * The message itself was already built successfully. So a problem with the draft must not prevent sending it.
+     *
+     * @return {@code false} if there is no message to send.
+     */
+    private boolean sendWithoutDraft() {
+        BuiltMessage messageToSend = getMessageToSend();
+        if (messageToSend == null) return false;
+
+        sendAndFinish(messageToSend, null);
+        return true;
     }
 
     @Override
     public void onMessageBuildCancel() {
         dismissEncryptedMessageProgressIndicator();
+        if (sendWithoutDraft()) return;
+
         sendMessageHasBeenTriggered = false;
         currentMessageBuilder = null;
         setProgressBarIndeterminateVisibility(false);
@@ -2005,6 +2065,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     @Override
     public void onMessageBuildException(MessagingException me) {
         dismissEncryptedMessageProgressIndicator();
+        if (sendWithoutDraft()) return;
+
         logger.error(TAG, me, () -> "Error sending message");
         Toast.makeText(MessageCompose.this,
                 getString(R.string.send_failed_reason, me.getLocalizedMessage()), Toast.LENGTH_LONG).show();
@@ -2016,6 +2078,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     @Override
     public void onMessageBuildReturnPendingIntent(PendingIntent pendingIntent, int requestCode) {
         dismissEncryptedMessageProgressIndicator();
+        if (sendWithoutDraft()) return;
+
         requestCode |= REQUEST_MASK_MESSAGE_BUILDER;
         try {
             OpenPgpIntentStarter.startIntentSenderForResult(this, pendingIntent.getIntentSender(), requestCode);
@@ -2085,6 +2149,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 attachmentPresenter.processDraftMessage(messageViewInfo);
             } else {
                 loadLocalMessageForDisplay(messageViewInfo, action);
+                if (getIntent().getBooleanExtra(EXTRA_IS_UNSENT_MESSAGE, false)) {
+                    // The draft only exists on this device until it is saved again
+                    changesMadeSinceLastSave = true;
+                }
             }
 
             if(!recipientPresenter.isToAddressAdded()) {

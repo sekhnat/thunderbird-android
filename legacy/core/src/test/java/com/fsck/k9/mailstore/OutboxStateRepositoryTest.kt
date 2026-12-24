@@ -5,8 +5,11 @@ import assertk.assertThat
 import assertk.assertions.hasMessage
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
+import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import com.fsck.k9.K9RobolectricTest
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import net.thunderbird.core.testing.TestClock
 import net.thunderbird.feature.account.AccountIdFactory
@@ -23,6 +26,7 @@ class OutboxStateRepositoryTest : K9RobolectricTest() {
     private val messageId = LegacyMessageIdFactory.of(ACCOUNT_ID.value, 42)
     private val nonLegacyMessageId = MessageIdFactory.create()
     private val now = Instant.parse("2026-01-01T00:00:00Z")
+    private val clock = TestClock(now)
     private lateinit var database: LockableDatabase
     private lateinit var testSubject: OutboxStateRepository
 
@@ -32,7 +36,7 @@ class OutboxStateRepositoryTest : K9RobolectricTest() {
         database.execute(false) { db ->
             db.execSQL("INSERT INTO messages (id) VALUES (42)")
         }
-        testSubject = OutboxStateRepository(database, TestClock(now), ACCOUNT_ID)
+        testSubject = OutboxStateRepository(database, clock, ACCOUNT_ID)
     }
 
     @Test
@@ -203,6 +207,73 @@ class OutboxStateRepositoryTest : K9RobolectricTest() {
             testSubject.setSendAttemptsExceeded(nonLegacyMessageId)
         }.isInstanceOf<IllegalArgumentException>()
             .hasMessage("Message ID is not backed by legacy storage")
+    }
+
+    @Test
+    fun `message should wait until its time has come`() {
+        // Arrange
+        val sendAt = now + 10.seconds
+        testSubject.initializeOutboxState(messageId, sendAt)
+
+        // Assert
+        assertThat(testSubject.getOutboxState(messageId).isWaiting).isTrue()
+        assertThat(testSubject.getWaitingMessages()).isEqualTo(mapOf(messageId to sendAt))
+        assertThat(testSubject.getWaitingMessageCount()).isEqualTo(1)
+
+        clock.advanceTimeBy(10.seconds)
+        assertThat(testSubject.getOutboxState(messageId).isWaiting).isFalse()
+        assertThat(testSubject.getWaitingMessages()).isEqualTo(emptyMap())
+        assertThat(testSubject.getWaitingMessageCount()).isEqualTo(0)
+    }
+
+    @Test
+    fun `message should not wait for hours when the clock was changed`() {
+        testSubject.initializeOutboxState(messageId, now + 10.seconds)
+
+        clock.changeTimeTo(now - 5.hours)
+
+        assertThat(testSubject.getOutboxState(messageId).isWaiting).isFalse()
+        assertThat(testSubject.getWaitingMessageCount()).isEqualTo(0)
+    }
+
+    @Test
+    fun `held message should wait until all messages are sent`() {
+        // Arrange
+        testSubject.initializeOutboxState(messageId, now + 10.seconds)
+
+        // Act
+        val result = testSubject.hold(messageId)
+        clock.advanceTimeBy(10.hours)
+        testSubject.stopWaiting(messageId)
+
+        // Assert
+        assertThat(result).isTrue()
+        assertThat(testSubject.getOutboxState(messageId).isWaiting).isTrue()
+        assertThat(testSubject.getWaitingMessages()).isEqualTo(emptyMap())
+        assertThat(testSubject.getWaitingMessageCount()).isEqualTo(1)
+
+        testSubject.stopWaiting()
+        assertThat(testSubject.getOutboxState(messageId).isWaiting).isFalse()
+    }
+
+    @Test
+    fun `hold should fail when the message can already be sent`() {
+        testSubject.initializeOutboxState(messageId, now + 10.seconds)
+        clock.advanceTimeBy(10.seconds)
+
+        val result = testSubject.hold(messageId)
+
+        assertThat(result).isFalse()
+        assertThat(testSubject.getOutboxState(messageId).isWaiting).isFalse()
+    }
+
+    @Test
+    fun `stopWaiting should allow to send the message now`() {
+        testSubject.initializeOutboxState(messageId, now + 10.seconds)
+
+        testSubject.stopWaiting(messageId)
+
+        assertThat(testSubject.getOutboxState(messageId).isWaiting).isFalse()
     }
 
     private fun insertOutboxState(numberOfSendAttempts: Int = 0) {

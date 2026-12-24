@@ -181,6 +181,7 @@ class GeneralSettingsDataStore(
             "message_list_density" -> messageListSettings.uiDensity.toString()
             "post_remove_navigation" -> interactionSettings.messageViewPostRemoveNavigation
             "post_mark_as_unread_navigation" -> interactionSettings.messageViewPostMarkAsUnreadNavigation.name
+            "send_delay" -> interactionSettings.sendDelaySeconds.toString()
             else -> defValue
         }
     }
@@ -224,6 +225,7 @@ class GeneralSettingsDataStore(
             "message_list_density" -> updateMessageListDensity(value)
             "post_remove_navigation" -> setMessageViewPostRemoveNavigation(value)
             "post_mark_as_unread_navigation" -> setMessageViewPostMarkAsUnreadNavigation(value)
+            "send_delay" -> setSendDelay(value)
             else -> return
         }
 
@@ -771,6 +773,13 @@ class GeneralSettingsDataStore(
                     messageViewPostRemoveNavigation = value,
                 ),
             )
+        }
+    }
+
+    private fun setSendDelay(value: String) {
+        skipSaveSettings = true
+        generalSettingsManager.update { settings ->
+            settings.copy(interaction = settings.interaction.copy(sendDelaySeconds = value.toInt()))
         }
     }
 

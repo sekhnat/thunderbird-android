@@ -65,6 +65,7 @@ import java.util.concurrent.Future
 import java.util.concurrent.PriorityBlockingQueue
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.Volatile
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -1498,31 +1499,26 @@ class MessagingController internal constructor(
     }
 
     /**
-     * Stores the given message in the Outbox and starts a sendPendingMessages command to attempt to send the message.
+     * Stores the given message in the Outbox. Call [sendPendingMessages] to send it.
+     *
+     * @param sendAt The earliest time to send the message, or `null` to send it as soon as possible.
      */
-    fun sendMessage(
-        accountId: AccountId, message: Message, plaintextSubject: String?,
-        listener: MessagingListener?,
-    ) {
-        try {
-            val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
+    fun saveToOutbox(
+        accountId: AccountId, message: Message, plaintextSubject: String?, sendAt: Instant?,
+    ): MessageId {
+        val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
 
-            message.setFlag(Flag.SEEN, true)
+        message.setFlag(Flag.SEEN, true)
 
-            val messageStore = messageStoreManager.getMessageStore(accountId)
-            val messageData = saveMessageDataCreator.createSaveMessageData(
-                message, MessageDownloadState.FULL, plaintextSubject,
-            )
-            val messageId = messageStore.saveLocalMessage(outboxFolderId, messageData, null)
+        val messageStore = messageStoreManager.getMessageStore(accountId)
+        val messageData = saveMessageDataCreator.createSaveMessageData(
+            message, MessageDownloadState.FULL, plaintextSubject,
+        )
+        val messageId = messageStore.saveLocalMessage(outboxFolderId, messageData, null)
 
-            val localStore = localStoreProvider.getInstance(accountId)
-            val outboxStateRepository = localStore.outboxStateRepository
-            outboxStateRepository.initializeOutboxState(messageId)
+        localStoreProvider.getInstance(accountId).outboxStateRepository.initializeOutboxState(messageId, sendAt)
 
-            sendPendingMessages(accountId, listener)
-        } catch (e: Exception) {
-            logger.error(TAG, e) { "Error sending message" }
-        }
+        return messageId
     }
 
     @Throws(MessagingException::class)
@@ -1542,7 +1538,7 @@ class MessagingController internal constructor(
             val hasPendingMessages = runBlocking {
                 outboxFolderManager.hasPendingMessages(accountId)
             }
-            if (hasPendingMessages) {
+            if (hasPendingMessages && !areAllMessagesWaiting(accountId)) {
                 showSendingNotificationIfNecessary(accountId)
 
                 try {
@@ -1552,6 +1548,13 @@ class MessagingController internal constructor(
                 }
             }
         }
+    }
+
+    private fun areAllMessagesWaiting(accountId: AccountId): Boolean {
+        val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
+        val messageCount = messageStoreManager.getMessageStore(accountId).getMessageCount(outboxFolderId)
+        val outboxStateRepository = localStoreProvider.getInstance(accountId).outboxStateRepository
+        return outboxStateRepository.getWaitingMessageCount() >= messageCount
     }
 
     private fun showSendingNotificationIfNecessary(accountId: AccountId) {
@@ -1649,8 +1652,9 @@ class MessagingController internal constructor(
     }
 
     /**
-     * Returns the failure, or `null` when the message was sent or skipped because it is a draft.
+     * Returns the failure, or `null` when the message was sent or skipped because it is a draft or has to wait.
      */
+    @Suppress("ReturnCount")
     private fun sendPendingMessage(
         accountId: AccountId, localStore: LocalStore, localFolder: LocalFolder, message: LocalMessage,
         fetchProfile: FetchProfile, backend: Backend, onSent: () -> Unit,
@@ -1660,6 +1664,11 @@ class MessagingController internal constructor(
         try {
             val messageId = message.id
             val outboxState = outboxStateRepository.getOutboxState(messageId)
+
+            if (outboxState.isWaiting) {
+                logger.verbose(TAG) { "Not sending message ${message.uid} yet" }
+                return null
+            }
 
             val sendState = outboxState.sendState
             if (sendState != SendState.READY) {
@@ -2755,6 +2764,13 @@ class MessagingController internal constructor(
         plaintextSubject: String?,
     ): MessageId? {
         return draftOperations.saveDraft(accountId, message, existingDraftId, plaintextSubject)
+    }
+
+    /**
+     * Saves a draft without uploading it, e.g. because it is about to be edited.
+     */
+    fun saveDraftOnDevice(accountId: AccountId, message: Message, plaintextSubject: String?): MessageId? {
+        return draftOperations.saveDraftOnDevice(accountId, message, plaintextSubject)
     }
 
     init {

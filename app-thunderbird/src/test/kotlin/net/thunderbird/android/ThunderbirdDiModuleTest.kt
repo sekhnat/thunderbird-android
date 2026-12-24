@@ -27,6 +27,7 @@ import net.thunderbird.app.common.feature.account.AccountRemoverWorker
 import net.thunderbird.app.common.feature.mail.download.MailDownloadWorker
 import net.thunderbird.app.common.feature.mail.download.MessageCompletionWorker
 import net.thunderbird.app.common.feature.mail.outlookimport.OutlookImportWorker
+import net.thunderbird.app.common.feature.mail.sending.SendWorker
 import net.thunderbird.app.common.feature.search.index.SearchIndexWorker
 import net.thunderbird.core.common.mail.html.HtmlSettings
 import net.thunderbird.core.configstore.ConfigId
@@ -78,6 +79,7 @@ class ThunderbirdDiModuleTest {
                 definition<MessageCompletionWorker>(WorkerParameters::class),
                 definition<OutlookImportWorker>(WorkerParameters::class),
                 definition<SearchIndexWorker>(WorkerParameters::class),
+                definition<SendWorker>(WorkerParameters::class),
                 definition<MailSyncWorker>(WorkerParameters::class),
                 definition<SyncDebugWorker>(WorkerParameters::class),
                 definition<OpenPgpApiManager>(LifecycleOwner::class),

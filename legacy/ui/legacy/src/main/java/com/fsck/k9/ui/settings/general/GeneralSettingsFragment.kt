@@ -104,6 +104,7 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
         launchOnClick("privacy_address_suggestions", FeatureLauncherTarget.AddressList)
         launchOnClick("search_index", FeatureLauncherTarget.SearchIndex)
         findPreference<ListPreference>("download_location")?.let(downloadLocationPreferenceBinder::bind)
+        findPreference<ListPreference>("send_delay")?.let(SendDelayPreferenceBinder(resources)::bind)
 
         val listener = Preference.OnPreferenceChangeListener { _, newValue ->
             if (!(newValue as Boolean)) {
