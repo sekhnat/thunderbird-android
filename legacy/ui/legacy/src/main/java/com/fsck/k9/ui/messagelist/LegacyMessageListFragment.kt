@@ -19,6 +19,7 @@ import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.SearchView
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -85,6 +86,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textview.MaterialTextView
+import java.util.Calendar
 import java.util.UUID
 import java.util.concurrent.Future
 import kotlinx.collections.immutable.persistentSetOf
@@ -98,6 +100,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.Expunge
@@ -293,6 +298,7 @@ class LegacyMessageListFragment :
         get() = isThreadedListEnabled && !messageFilter.isActive
 
     private var messageFilter by mutableStateOf(MessageFilter())
+    private var collapsedDateGroups = emptySet<MessageDateGroup>()
     private var isSaveSearchDialogOpen by mutableStateOf(false)
     private var isFilterBarOpen by mutableStateOf(false)
     private var isFilterBarAlwaysOpen by mutableStateOf(false)
@@ -375,6 +381,8 @@ class LegacyMessageListFragment :
             return
         }
         restoreFilter(savedInstanceState)
+        collapsedDateGroups = savedInstanceState?.getStringArray(STATE_COLLAPSED_DATE_GROUPS).orEmpty()
+            .mapTo(mutableSetOf()) { MessageDateGroup.valueOf(it) }
 
         legacyViewModel.getMessageListLiveData().observe(this) { messageListInfo: MessageListInfo ->
             setMessageList(messageListInfo)
@@ -392,6 +400,7 @@ class LegacyMessageListFragment :
             .onEach { generalSettings ->
                 val isThreadedViewEnabled = generalSettings.display.inboxSettings.isThreadedViewEnabled
                 isFilterBarAlwaysOpen = generalSettings.display.inboxSettings.isShowFilterButtons
+                updateMessageViewItems()
                 if (isThreadedListEnabled != isThreadedViewEnabled) {
                     isThreadedListEnabled = isThreadedViewEnabled
                     loadMessageList(forceUpdate = true)
@@ -711,9 +720,10 @@ class LegacyMessageListFragment :
                         )
                     }
                     if (isSaveSearchDialogOpen) {
+                        val savedSearches by savedSearchRepository.savedSearches.collectAsState()
                         SaveSearchDialog(
                             initialName = searchQuery,
-                            existingNames = savedSearchRepository.savedSearches.value.map { it.name }.toImmutableList(),
+                            existingNames = savedSearches.map { it.name }.toImmutableList(),
                             onSave = ::saveSearch,
                             onDismiss = { isSaveSearchDialogOpen = false },
                         )
@@ -770,7 +780,12 @@ class LegacyMessageListFragment :
 
     private fun loadMoreSearchResultsIfNecessary() {
         val layoutManager = recyclerView?.layoutManager as? LinearLayoutManager ?: return
-        if (layoutManager.findLastVisibleItemPosition() >= adapter.itemCount - SEARCH_RESULTS_PREFETCH_DISTANCE) {
+        val lastItem = adapter.viewItems.lastOrNull()
+        val prefetchPosition = adapter.itemCount - SEARCH_RESULTS_PREFETCH_DISTANCE
+        if (lastItem is MessageListViewItem.DateGroupHeading && lastItem.isIncomplete) {
+            // The next pages would be hidden, too, until the group is complete
+            legacyViewModel.loadAllSearchResults()
+        } else if (layoutManager.findLastVisibleItemPosition() >= prefetchPosition) {
             legacyViewModel.loadMoreSearchResults()
         }
     }
@@ -1031,6 +1046,7 @@ class LegacyMessageListFragment :
         outState.putString(STATE_FILTER, MessageFilterSerializer.serialize(messageFilter))
         outState.putBoolean(STATE_FILTER_BAR_OPEN, isFilterBarOpen)
         outState.putBoolean(STATE_SAVE_SEARCH_DIALOG_OPEN, isSaveSearchDialogOpen)
+        outState.putStringArray(STATE_COLLAPSED_DATE_GROUPS, collapsedDateGroups.map { it.name }.toTypedArray())
         searchView?.let { searchView ->
             outState.putString(STATE_SEARCH_VIEW_QUERY, searchView.query.toString())
             outState.putBoolean(STATE_SEARCH_VIEW_ICONIFIED, searchView.isIconified)
@@ -2290,7 +2306,7 @@ class LegacyMessageListFragment :
             if (featureFlagProvider.provide(GeneratedFeatureFlagKey.DISPLAY_IN_APP_NOTIFICATIONS).isEnabled()) {
                 add(MessageListViewItem.InAppNotificationBannerList)
             }
-            addAll(messageListItems.map { MessageListViewItem.Message(it) })
+            addAll(createMessageViewItems(messageListInfo))
         }
         updateEmptyState(messageListInfo)
 
@@ -2329,6 +2345,48 @@ class LegacyMessageListFragment :
             currentFolder.moreMessages = messageListInfo.hasMoreMessages
             updateFooterText()
         }
+    }
+
+    private fun createMessageViewItems(messageListInfo: MessageListInfo): List<MessageListViewItem> {
+        val messageListItems = messageListInfo.messageListItems
+        val isSortedByArrival = sortType == SortType.SORT_ARRIVAL
+        val isGrouped = generalSettingsManager.getConfig().display.inboxSettings.isGroupMessagesByDate &&
+            !isThreadDisplay &&
+            (isSortedByArrival || sortType == SortType.SORT_DATE)
+        if (!isGrouped) return messageListItems.map { MessageListViewItem.Message(it) }
+
+        val timeZone = TimeZone.currentSystemDefault()
+        return MessageDateGrouper(
+            today = Clock.System.todayIn(timeZone),
+            timeZone = timeZone,
+            firstDayOfWeek = Calendar.getInstance().firstDayOfWeek.toDayOfWeek(),
+        ).createViewItems(
+            messages = messageListItems,
+            collapsedGroups = collapsedDateGroups,
+            hasMore = messageListInfo.hasMoreSearchResults,
+            timestampOf = { if (isSortedByArrival) it.internalDate else it.messageDate },
+        )
+    }
+
+    override fun onDateGroupClicked(group: MessageDateGroup) {
+        collapsedDateGroups = if (group in collapsedDateGroups) {
+            collapsedDateGroups - group
+        } else {
+            collapsedDateGroups + group
+        }
+        updateMessageViewItems()
+        // Messages of a collapsed group are no longer selected, because the user can't see them
+        updateAfterSelectionChange()
+        loadMoreSearchResultsIfNecessary()
+    }
+
+    private fun updateMessageViewItems() {
+        val messageListInfo = legacyViewModel.getMessageListLiveData().value ?: return
+        val isOtherItem = { item: MessageListViewItem ->
+            item is MessageListViewItem.InAppNotificationBannerList || item is MessageListViewItem.Footer
+        }
+        val (footer, banners) = adapter.viewItems.filter(isOtherItem).partition { it is MessageListViewItem.Footer }
+        adapter.viewItems = banners + createMessageViewItems(messageListInfo) + footer
     }
 
     private fun updateEmptyState(messageListInfo: MessageListInfo) {
@@ -3018,6 +3076,7 @@ class LegacyMessageListFragment :
         protected const val STATE_REMOTE_SEARCH_PERFORMED = "remoteSearchPerformed"
         protected const val STATE_FILTER = "messageFilter"
         protected const val STATE_FILTER_BAR_OPEN = "filterBarOpen"
+        protected const val STATE_COLLAPSED_DATE_GROUPS = "collapsedDateGroups"
         protected const val STATE_SAVE_SEARCH_DIALOG_OPEN = "saveSearchDialogOpen"
         protected const val STATE_SEARCH_VIEW_QUERY = "searchViewQuery"
         protected const val STATE_SEARCH_VIEW_ICONIFIED = "searchViewIconified"

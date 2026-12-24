@@ -19,6 +19,7 @@ import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import assertk.assertions.support.expected
 import com.fsck.k9.FontSizes
 import com.fsck.k9.FontSizes.Companion.FONT_DEFAULT
@@ -30,6 +31,12 @@ import com.fsck.k9.mail.ConnectionSecurity
 import com.fsck.k9.mail.ServerSettings
 import com.fsck.k9.ui.R
 import com.google.android.material.textview.MaterialTextView
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.testing.RobolectricTest
@@ -128,6 +135,64 @@ class MessageListAdapterTest : RobolectricTest() {
 
         // Assert
         assertThat(changes).containsExactly(0 to 2, 3 to 2, 4 to 1, 0 to 4)
+    }
+
+    @Test
+    fun `should only list the messages of expanded groups`() {
+        val today = LocalDate(2026, 12, 24)
+        val grouper = MessageDateGrouper(today, TimeZone.UTC, DayOfWeek.MONDAY)
+        val messages = listOf(createMessageListItem(uniqueId = 1), createMessageListItem(uniqueId = 2))
+        val timestamps = messages.zip(
+            listOf(today, today.minus(1, DateTimeUnit.YEAR))
+                .map { it.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds() },
+        ).toMap()
+
+        val result = grouper.createViewItems(
+            messages = messages,
+            collapsedGroups = setOf(MessageDateGroup.OLDER),
+            hasMore = true,
+            timestampOf = timestamps::getValue,
+        )
+
+        assertThat(result).containsExactly(
+            MessageListViewItem.DateGroupHeading(
+                MessageDateGroup.TODAY,
+                messageCount = 1,
+                isIncomplete = false,
+                isCollapsed = false,
+            ),
+            MessageListViewItem.Message(messages[0]),
+            MessageListViewItem.DateGroupHeading(
+                MessageDateGroup.OLDER,
+                messageCount = 1,
+                isIncomplete = true,
+                isCollapsed = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `collapsing a group should deselect its messages`() {
+        // Arrange
+        val testSubject = createAdapter()
+        val messages = List(2) { createMessageListItem(uniqueId = it.toLong()) }
+        testSubject.viewItems = messages.map { MessageListViewItem.Message(it) }
+        testSubject.selectAll()
+
+        // Act
+        testSubject.viewItems = listOf(
+            MessageListViewItem.Message(messages[0]),
+            MessageListViewItem.DateGroupHeading(
+                MessageDateGroup.OLDER,
+                messageCount = 1,
+                isIncomplete = false,
+                isCollapsed = true,
+            ),
+        )
+
+        // Assert
+        assertThat(testSubject.selectedMessages).containsExactly(messages[0])
+        assertThat(testSubject.isAllSelected).isTrue()
     }
 
     @Test

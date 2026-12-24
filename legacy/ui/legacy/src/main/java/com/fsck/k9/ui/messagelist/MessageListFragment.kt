@@ -714,6 +714,9 @@ class MessageListFragment :
         fragmentListener.setMessageListProgressEnabled(progress)
     }
 
+    /** Headings are only part of the list of the [LegacyMessageListFragment]. */
+    override fun onDateGroupClicked(group: MessageDateGroup) = Unit
+
     override fun onFooterClicked() {
         val account = this.account ?: return
         val currentFolder = this.currentFolder ?: return

@@ -15,6 +15,7 @@ import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.contacts.ContactPictureLoader
 import com.fsck.k9.ui.messagelist.item.BannerInlineListInAppNotificationViewHolder
 import com.fsck.k9.ui.messagelist.item.ComposableMessageViewHolder
+import com.fsck.k9.ui.messagelist.item.DateGroupHeadingViewHolder
 import com.fsck.k9.ui.messagelist.item.FooterViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageListViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
@@ -30,10 +31,12 @@ import net.thunderbird.feature.notification.api.ui.action.NotificationAction
 
 private const val FOOTER_ID = 1L
 private const val IN_APP_NOTIFICATION_BANNER_INLINE_LIST_ID = -1L
+private const val FIRST_DATE_GROUP_HEADING_ID = -100L
 
 private const val TYPE_MESSAGE = 0
 private const val TYPE_FOOTER = 1
 private const val TYPE_IN_APP_NOTIFICATION_BANNER_INLINE_LIST = 2
+private const val TYPE_DATE_GROUP_HEADING = 3
 
 @Suppress("LongParameterList")
 class MessageListAdapter internal constructor(
@@ -221,6 +224,9 @@ class MessageListAdapter internal constructor(
 
             TYPE_FOOTER -> FooterViewHolder.create(layoutInflater, parent, footerClickListener)
 
+            TYPE_DATE_GROUP_HEADING ->
+                DateGroupHeadingViewHolder.create(layoutInflater, parent, listItemListener::onDateGroupClicked)
+
             TYPE_IN_APP_NOTIFICATION_BANNER_INLINE_LIST if isInAppNotificationEnabled ->
                 BannerInlineListInAppNotificationViewHolder(
                     view = ComposeView(context = parent.context),
@@ -290,6 +296,11 @@ class MessageListAdapter internal constructor(
                 val footerViewHolder = holder as FooterViewHolder
                 val footer = viewItems[position] as MessageListViewItem.Footer
                 footerViewHolder.bind(footer.text)
+            }
+
+            TYPE_DATE_GROUP_HEADING -> {
+                val headingViewHolder = holder as DateGroupHeadingViewHolder
+                headingViewHolder.bind(viewItems[position] as MessageListViewItem.DateGroupHeading)
             }
 
             else -> {
@@ -401,6 +412,10 @@ private class MessageListDiffCallback(
                 if newItem is MessageListViewItem.Message -> oldItem.item.key == newItem.item.key
 
             is MessageListViewItem.Footer if newItem is MessageListViewItem.Footer -> true
+
+            is MessageListViewItem.DateGroupHeading
+                if newItem is MessageListViewItem.DateGroupHeading -> oldItem.group == newItem.group
+
             else -> false
         }
     }
@@ -415,6 +430,7 @@ interface MessageListItemActionListener {
     fun onToggleMessageSelection(item: MessageListItem)
     fun onToggleMessageFlag(item: MessageListItem)
     fun onFooterClicked()
+    fun onDateGroupClicked(group: MessageDateGroup)
     fun filterInAppNotificationEvents(notification: InAppNotification): Boolean
     fun onNotificationActionClicked(action: NotificationAction)
 }
@@ -431,6 +447,19 @@ sealed interface MessageListViewItem {
     data class Message(val item: MessageListItem) : MessageListViewItem {
         override val viewId: Long get() = item.uniqueId
         override val viewType: Int = TYPE_MESSAGE
+    }
+
+    /**
+     * @property isIncomplete Whether the group might have more messages that aren't loaded yet.
+     */
+    data class DateGroupHeading(
+        val group: MessageDateGroup,
+        val messageCount: Int,
+        val isIncomplete: Boolean,
+        val isCollapsed: Boolean,
+    ) : MessageListViewItem {
+        override val viewId: Long = FIRST_DATE_GROUP_HEADING_ID - group.ordinal
+        override val viewType: Int = TYPE_DATE_GROUP_HEADING
     }
 
     data class Footer(val text: String) : MessageListViewItem {

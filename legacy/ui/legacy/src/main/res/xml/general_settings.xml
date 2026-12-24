@@ -329,6 +329,12 @@
                 />
 
             <CheckBoxPreference
+                android:key="messagelist_group_by_date"
+                android:summary="@string/general_settings_group_by_date_summary"
+                android:title="@string/general_settings_group_by_date_title"
+                />
+
+            <CheckBoxPreference
                 android:key="messagelist_show_filter_buttons"
                 android:summary="@string/general_settings_show_filter_buttons_summary"
                 android:title="@string/general_settings_show_filter_buttons_title"

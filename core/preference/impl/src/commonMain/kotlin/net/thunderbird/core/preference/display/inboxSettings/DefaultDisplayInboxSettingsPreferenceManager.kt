@@ -74,6 +74,10 @@ class DefaultDisplayInboxSettingsPreferenceManager(
             DisplayInboxSettingKey.ShowFilterButtons.value,
             DISPLAY_SETTINGS_DEFAULT_IS_SHOW_FILTER_BUTTONS,
         ),
+        isGroupMessagesByDate = storage.getBoolean(
+            DisplayInboxSettingKey.GroupMessagesByDate.value,
+            DISPLAY_SETTINGS_DEFAULT_IS_GROUP_MESSAGES_BY_DATE,
+        ),
     )
 
     private fun writeConfig(config: DisplayInboxSettings) {
@@ -100,6 +104,7 @@ class DefaultDisplayInboxSettingsPreferenceManager(
                 storageEditor.putBoolean(DisplayInboxSettingKey.ShowUnifiedInbox.value, config.isShowUnifiedInbox)
                 storageEditor.putBoolean(DisplayInboxSettingKey.ShowStarCount.value, config.isShowStarredCount)
                 storageEditor.putBoolean(DisplayInboxSettingKey.ShowFilterButtons.value, config.isShowFilterButtons)
+                storageEditor.putBoolean(DisplayInboxSettingKey.GroupMessagesByDate.value, config.isGroupMessagesByDate)
                 storageEditor.commit().also { commited ->
                     logger.verbose(TAG) { "writeConfig: storageEditor.commit() resulted in: $commited" }
                 }

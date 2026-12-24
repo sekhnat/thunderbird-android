@@ -56,6 +56,7 @@ class GeneralSettingsDataStore(
             "messagelist_background_as_unread_indicator" -> messageListSettings.isUseBackgroundAsUnreadIndicator
             "show_compose_button" -> inboxSettings.isShowComposeButtonOnMessageList
             "threaded_view" -> inboxSettings.isThreadedViewEnabled
+            "messagelist_group_by_date" -> inboxSettings.isGroupMessagesByDate
             "messagelist_show_filter_buttons" -> inboxSettings.isShowFilterButtons
             "messageview_fixedwidth_font" -> visualSettings.isUseMessageViewFixedWidthFont
             "messageview_autofit_width" -> visualSettings.isAutoFitWidth
@@ -101,6 +102,7 @@ class GeneralSettingsDataStore(
 
             "show_compose_button" -> setIsShowComposeButtonOnMessageList(isShowComposeButtonOnMessageList = value)
             "threaded_view" -> setIsThreadedViewEnabled(isThreadedViewEnabled = value)
+            "messagelist_group_by_date" -> updateInboxSettings { it.copy(isGroupMessagesByDate = value) }
             "messagelist_show_filter_buttons" -> updateInboxSettings { it.copy(isShowFilterButtons = value) }
             "messageview_fixedwidth_font" -> setIsUseMessageViewFixedWidthFont(isUseMessageViewFixedWidthFont = value)
             "messageview_autofit_width" -> setIsAutoFitWidth(isAutoFitWidth = value)

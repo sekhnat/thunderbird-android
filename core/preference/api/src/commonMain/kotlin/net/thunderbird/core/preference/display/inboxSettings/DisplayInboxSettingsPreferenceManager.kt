@@ -4,6 +4,7 @@ import net.thunderbird.core.preference.PreferenceManager
 
 enum class DisplayInboxSettingKey(val value: String) {
 
+    GroupMessagesByDate("groupMessagesByDate"),
     MessageListSenderAboveSubject("messageListSenderAboveSubject"),
     ShowComposeButtonOnMessageList("showComposeButtonOnMessageList"),
     ShowFilterButtons("showFilterButtons"),
