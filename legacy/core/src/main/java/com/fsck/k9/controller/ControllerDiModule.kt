@@ -67,6 +67,14 @@ internal val controllerDiModule = module {
         )
     }
 
+    single<MessageSweeper> {
+        DefaultMessageSweeper(
+            messageListRepository = get(),
+            messagingController = get(),
+            localDeleteOperationDecider = get(),
+        )
+    }
+
     single {
         UnifiedFolderSynchronizer(
             accountManager = get(),

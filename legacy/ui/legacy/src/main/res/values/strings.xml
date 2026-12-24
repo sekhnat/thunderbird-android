@@ -1256,6 +1256,27 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="save_search_replace">Replace</string>
     <string name="save_search_done">Search saved in the side menu</string>
     <string name="saved_search_folder_missing">The folder of this search doesn\'t exist anymore. Searching in all folders.</string>
+    <!-- Removes many emails of the same sender -->
+    <string name="sweep_action">Sweep sender…</string>
+    <string name="sweep_title">Sweep emails</string>
+    <string name="sweep_description">From %s in this folder. Only includes emails on this device.</string>
+    <!-- The parameter is the number of emails -->
+    <string name="sweep_range_all">All (%d)</string>
+    <string name="sweep_range_all_but_newest">All but the newest (%d)</string>
+    <string name="sweep_range_older_than_10_days">Older than 10 days (%d)</string>
+    <string name="sweep_destination">What to do with them</string>
+    <string name="sweep_destination_trash">Move to Trash</string>
+    <string name="sweep_destination_delete">Delete permanently</string>
+    <string name="sweep_destination_choose_folder">Move to another folder…</string>
+    <string name="sweep_destination_folder">Move to %s</string>
+    <plurals name="sweep_confirm_delete">
+        <item quantity="one">Delete %d email</item>
+        <item quantity="other">Delete %d emails</item>
+    </plurals>
+    <plurals name="sweep_confirm_move">
+        <item quantity="one">Move %d email</item>
+        <item quantity="other">Move %d emails</item>
+    </plurals>
     <!-- Headings of the groups in a message list that is sorted by date -->
     <string name="message_date_group_today">Today</string>
     <string name="message_date_group_yesterday">Yesterday</string>

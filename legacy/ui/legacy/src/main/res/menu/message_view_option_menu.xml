@@ -80,6 +80,12 @@
     </item>
 
     <item
+        android:id="@+id/sweep"
+        android:title="@string/sweep_action"
+        app:showAsAction="never"
+        />
+
+    <item
         android:id="@+id/unsubscribe"
         android:title="@string/unsubscribe_action"
         app:showAsAction="never"

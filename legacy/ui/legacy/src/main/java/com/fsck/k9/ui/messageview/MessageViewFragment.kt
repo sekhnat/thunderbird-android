@@ -68,6 +68,9 @@ import com.fsck.k9.ui.helper.SizeFormatter
 import com.fsck.k9.ui.messagedetails.MessageDetailsFragment
 import com.fsck.k9.ui.messagesource.MessageSourceActivity
 import com.fsck.k9.ui.messageview.MessageCryptoPresenter.MessageCryptoMvpView
+import com.fsck.k9.ui.messageview.sweep.ui.SweepContract
+import com.fsck.k9.ui.messageview.sweep.ui.SweepSheet
+import com.fsck.k9.ui.messageview.sweep.ui.SweepViewModel
 import com.fsck.k9.ui.settings.account.AccountSettingsActivity
 import com.fsck.k9.ui.share.ShareIntentBuilder
 import java.util.Locale
@@ -104,7 +107,6 @@ import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.export.MessageExporter
 import net.thunderbird.feature.mail.message.export.MessageFileNameSuggester
-import net.thunderbird.feature.mail.message.reader.api.R as MessageReaderR
 import net.thunderbird.feature.mail.message.reader.api.domain.ReplyAction
 import net.thunderbird.feature.mail.message.reader.api.strategy.ReplyActionStrategy
 import net.thunderbird.feature.mail.message.reader.api.ui.MessageReaderViewContract
@@ -115,6 +117,7 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.compose.koinInject
 import org.openintents.openpgp.util.OpenPgpIntentStarter
+import net.thunderbird.feature.mail.message.reader.api.R as MessageReaderR
 
 private const val TAG = "MessageViewFragment"
 
@@ -139,6 +142,7 @@ class MessageViewFragment :
     private val featureFlagProvider: FeatureFlagProvider by inject()
     private val appNameProvider: AppNameProvider by inject()
     private val messageReaderViewModel: MessageReaderViewContract.ViewModel<Part> by viewModel()
+    private val sweepViewModel: SweepViewModel by viewModel()
     private val logger: Logger by inject()
     private val replyAllStrategy: ReplyActionStrategy<LegacyAccount, Message> by inject()
 
@@ -157,6 +161,14 @@ class MessageViewFragment :
     private val chooseFolderForMoveLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
         registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.MOVE)) { result ->
             onChooseFolderMoveResult(result)
+        }
+
+    private val chooseFolderForSweepLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
+        registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.MOVE)) { result ->
+            if (result != null) {
+                val destination = SweepContract.Destination(result.folderId, result.folderDisplayName)
+                sweepViewModel.event(SweepContract.Event.OnFolderChosen(destination))
+            }
         }
 
     private lateinit var messageTopView: MessageTopView
@@ -274,6 +286,8 @@ class MessageViewFragment :
                         }
                     }
                     val state by stateHolder
+                    val (sweepState, dispatchSweepEvent) = sweepViewModel.observe(::handleSweepEffect)
+                    sweepState.value.sweep?.let { SweepSheet(it, dispatchSweepEvent) }
                     val messageReaderBottomSheetContent = koinInject<MessageReaderBottomSheet>()
 
                     when {
@@ -474,6 +488,7 @@ class MessageViewFragment :
 
         menu.findItem(R.id.move_to_drafts).isVisible = isOutbox
         menu.findItem(R.id.unsubscribe).isVisible = canMessageBeUnsubscribed()
+        menu.findItem(R.id.sweep).isVisible = isSweepSupported
         menu.findItem(R.id.show_headers).isVisible = true
         menu.findItem(R.id.export_eml).isVisible =
             featureFlagProvider.provide(GeneratedFeatureFlagKey.MESSAGE_VIEW_ACTION_EXPORT_EML).isEnabled()
@@ -514,6 +529,7 @@ class MessageViewFragment :
             R.id.copy, R.id.refile_copy -> onCopy()
             R.id.move_to_drafts -> onMoveToDrafts()
             R.id.unsubscribe -> onUnsubscribe()
+            R.id.sweep -> onSweep()
             R.id.show_headers -> onShowHeaders()
             R.id.print -> {
                 printMessage()
@@ -712,6 +728,36 @@ class MessageViewFragment :
     private fun disableDeleteMenuItem() {
         isDeleteMenuItemDisabled = true
         invalidateMenu()
+    }
+
+    /**
+     * In the folders with the user's own messages, the messages of the sender are all messages.
+     */
+    private val isSweepSupported: Boolean
+        get() = !isOutbox && senderAddress != null &&
+            messageReference.folderId !in setOf(account.sentFolderId, account.draftsFolderId)
+
+    private val senderAddress: String?
+        get() = message?.from?.firstOrNull()?.address?.takeIf { it.isNotEmpty() }
+
+    private fun onSweep() {
+        senderAddress?.let { sweepViewModel.event(SweepContract.Event.OnSweepClick(messageReference, it)) }
+    }
+
+    private fun handleSweepEffect(effect: SweepContract.Effect) {
+        when (effect) {
+            is SweepContract.Effect.ChooseFolder -> chooseFolderForSweepLauncher.launch(
+                input = ChooseFolderResultContract.Input(
+                    accountId = effect.message.accountId,
+                    currentFolderId = effect.message.folderId,
+                ),
+            )
+
+            is SweepContract.Effect.Remove -> {
+                if (effect.isDisplayedMessageRemoved) fragmentListener.performNavigationAfterMessageRemoval()
+                undoableMessageRemover.remove(effect.removal)
+            }
+        }
     }
 
     private fun onRefile(destinationFolderId: FolderId?) {
