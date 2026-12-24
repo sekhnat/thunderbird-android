@@ -19,6 +19,7 @@ import net.thunderbird.components.ui.bolt.atom.Checkbox
 import net.thunderbird.components.ui.bolt.atom.DropdownMenuBox
 import net.thunderbird.components.ui.bolt.atom.RadioGroup
 import net.thunderbird.components.ui.bolt.atom.Switch
+import net.thunderbird.components.ui.bolt.atom.chip.ChipFilter
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import kotlinx.collections.immutable.persistentListOf
@@ -56,6 +57,8 @@ fun LazyGridScope.selectionControlItems() {
     captionItem(caption = "Disabled") {
         Switch(checked = false, onCheckedChange = {}, enabled = false)
     }
+
+    chipFilterItems()
 
     sectionHeaderItem(text = "Radio Group")
     defaultItem {
@@ -133,6 +136,22 @@ fun LazyGridScope.selectionControlItems() {
                 }
             }
         }
+    }
+}
+
+private fun LazyGridScope.chipFilterItems() {
+    sectionHeaderItem(text = "Filter Chip")
+    captionItem(caption = "Selected") {
+        ChipFilter(text = "Filter", selected = true, onClick = {})
+    }
+    captionItem(caption = "Unselected") {
+        ChipFilter(text = "Filter", selected = false, onClick = {})
+    }
+    captionItem(caption = "Disabled Selected") {
+        ChipFilter(text = "Filter", selected = true, onClick = {}, enabled = false)
+    }
+    captionItem(caption = "Disabled") {
+        ChipFilter(text = "Filter", selected = false, onClick = {}, enabled = false)
     }
 }
 
