@@ -52,6 +52,21 @@ internal val controllerDiModule = module {
         )
     } bind FolderSynchronizer::class
 
+    single<MessageRemover> {
+        ControllerMessageRemover(
+            messagingController = get(),
+            accountManager = get(),
+            outboxFolderManager = get(),
+        )
+    }
+
+    single {
+        UndoableMessageRemover(
+            messageRemover = get(),
+            coroutineScope = get(named("AppCoroutineScope")),
+        )
+    }
+
     single {
         UnifiedFolderSynchronizer(
             accountManager = get(),

@@ -77,7 +77,9 @@ import app.k9mail.legacy.ui.folder.FolderNameFormatter
 import com.fsck.k9.K9
 import com.fsck.k9.activity.FolderInfoHolder
 import com.fsck.k9.activity.MessageSearchActivity
+import com.fsck.k9.controller.MessageRemoval
 import com.fsck.k9.controller.MessagingControllerWrapper
+import com.fsck.k9.controller.UndoableMessageRemover
 import com.fsck.k9.controller.UnifiedFolderSynchronizer
 import com.fsck.k9.fragment.ConfirmationDialogFragment
 import com.fsck.k9.fragment.ConfirmationDialogFragment.ConfirmationDialogFragmentListener
@@ -221,6 +223,7 @@ class MessageListFragment :
     private val sortTypeToastProvider: SortTypeToastProvider by inject()
     private val folderNameFormatter: FolderNameFormatter by inject { parametersOf(requireContext()) }
     private val messagingController: MessagingControllerWrapper by inject()
+    private val undoableMessageRemover: UndoableMessageRemover by inject()
     private val unifiedFolderSynchronizer: UnifiedFolderSynchronizer by inject()
     private val messagingControllerRegistry: MessagingControllerRegistry by inject()
     private val accountManager: LegacyAccountManager by inject()
@@ -929,11 +932,7 @@ class MessageListFragment :
     }
 
     private fun onDeleteConfirmed(messages: List<MessageReference>) {
-        if (showingThreadedList) {
-            messagingController.deleteThreads(messages)
-        } else {
-            messagingController.deleteMessages(messages)
-        }
+        undoableMessageRemover.remove(MessageRemoval.Delete(messages, isThreads = showingThreadedList))
     }
 
     private fun onExpunge() {
@@ -1501,22 +1500,7 @@ class MessageListFragment :
     private fun onArchive(messages: List<MessageReference>) {
         if (!checkCopyOrMovePossible(messages, FolderOperation.MOVE)) return
 
-        if (showingThreadedList) {
-            messagingController.archiveThreads(messages)
-        } else {
-            messagingController.archiveMessages(messages)
-        }
-    }
-
-    private fun groupMessagesByAccount(
-        messages: List<MessageReference>,
-    ): Map<LegacyAccount, List<MessageReference>> {
-        return messages
-            .groupBy { it.accountId }
-            .mapNotNull { (accountId, messagesInAccount) ->
-                accountManager.findById(accountId)?.let { account -> account to messagesInAccount }
-            }
-            .toMap()
+        undoableMessageRemover.remove(MessageRemoval.Archive(messages, isThreads = showingThreadedList))
     }
 
     private fun onSpam(messages: List<MessageReference>) {
@@ -1530,11 +1514,15 @@ class MessageListFragment :
     }
 
     private fun onSpamConfirmed(messages: List<MessageReference>) {
-        for ((account, messagesInAccount) in groupMessagesByAccount(messages)) {
-            account.spamFolderId?.let { spamFolderId ->
-                move(messagesInAccount, spamFolderId)
-            }
-        }
+        val spamFolderIds = messages.map { it.accountId }.distinct()
+            .mapNotNull { accountId -> accountManager.findById(accountId)?.spamFolderId?.let { accountId to it } }
+            .toMap()
+        val spamMessages = messages.filter { it.accountId in spamFolderIds }
+        if (!checkCopyOrMovePossible(spamMessages, FolderOperation.MOVE)) return
+
+        undoableMessageRemover.remove(
+            MessageRemoval.Move(spamMessages, isThreads = showingThreadedList, spamFolderIds, isSpam = true),
+        )
     }
 
     private fun checkCopyOrMovePossible(messages: List<MessageReference>, operation: FolderOperation): Boolean {
@@ -1568,20 +1556,17 @@ class MessageListFragment :
         return true
     }
 
-    private fun copy(messages: List<MessageReference>, folderId: FolderId) {
-        copyOrMove(messages, folderId, FolderOperation.COPY)
-    }
-
     private fun move(messages: List<MessageReference>, folderId: FolderId) {
-        copyOrMove(messages, folderId, FolderOperation.MOVE)
+        if (!checkCopyOrMovePossible(messages, FolderOperation.MOVE)) return
+
+        val destinationFolderIds = messages.associate { it.accountId to folderId }
+        undoableMessageRemover.remove(
+            MessageRemoval.Move(messages, isThreads = showingThreadedList, destinationFolderIds),
+        )
     }
 
-    private fun copyOrMove(
-        messages: List<MessageReference>,
-        destinationFolderId: FolderId,
-        operation: FolderOperation,
-    ) {
-        if (!checkCopyOrMovePossible(messages, operation)) return
+    private fun copy(messages: List<MessageReference>, destinationFolderId: FolderId) {
+        if (!checkCopyOrMovePossible(messages, FolderOperation.COPY)) return
 
         val folderMap = messages.asSequence()
             .filterNot { it.folderId == destinationFolderId }
@@ -1591,47 +1576,25 @@ class MessageListFragment :
             val account = accountManager.findById(messagesInFolder.first().accountId)
             if (account == null) {
                 logger.debug(logTag) {
-                    "Account for message ${messagesInFolder.first()} not found, skipping copy/move operation"
+                    "Account for message ${messagesInFolder.first()} not found, skipping copy operation"
                 }
                 continue
             }
 
-            when (operation) {
-                FolderOperation.MOVE if showingThreadedList -> {
-                    messagingController.moveMessagesInThread(
-                        account.id,
-                        folderId,
-                        messagesInFolder,
-                        destinationFolderId,
-                    )
-                }
-
-                FolderOperation.MOVE -> {
-                    messagingController.moveMessages(
-                        account.id,
-                        folderId,
-                        messagesInFolder,
-                        destinationFolderId,
-                    )
-                }
-
-                FolderOperation.COPY if showingThreadedList -> {
-                    messagingController.copyMessagesInThread(
-                        account.id,
-                        folderId,
-                        messagesInFolder,
-                        destinationFolderId,
-                    )
-                }
-
-                FolderOperation.COPY -> {
-                    messagingController.copyMessages(
-                        account.id,
-                        folderId,
-                        messagesInFolder,
-                        destinationFolderId,
-                    )
-                }
+            if (showingThreadedList) {
+                messagingController.copyMessagesInThread(
+                    account.id,
+                    folderId,
+                    messagesInFolder,
+                    destinationFolderId,
+                )
+            } else {
+                messagingController.copyMessages(
+                    account.id,
+                    folderId,
+                    messagesInFolder,
+                    destinationFolderId,
+                )
             }
         }
     }
@@ -1661,10 +1624,12 @@ class MessageListFragment :
             }
 
             R.id.dialog_confirm_empty_spam -> {
+                undoableMessageRemover.finishPending()
                 account?.id?.let { messagingController.emptySpam(it) }
             }
 
             R.id.dialog_confirm_empty_trash -> {
+                undoableMessageRemover.finishPending()
                 account?.id?.let { messagingController.emptyTrash(it) }
             }
         }

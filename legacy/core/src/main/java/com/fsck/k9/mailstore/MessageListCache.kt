@@ -99,7 +99,7 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         }
     }
 
-    fun unhideMessages(messages: List<LocalMessage>) {
+    fun unhideMessages(messages: List<LocalMessage>, notify: Boolean = false) {
         synchronized(hiddenMessageCache) {
             for (message in messages) {
                 val messageId = message.id
@@ -110,6 +110,8 @@ class MessageListCache private constructor(private val accountId: AccountId) {
                 }
             }
         }
+
+        if (notify) notifyChange()
     }
 
     fun isEmpty(): Boolean {

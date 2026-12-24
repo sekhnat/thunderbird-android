@@ -30,6 +30,7 @@ import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.MessageIdFactory
 import net.thunderbird.feature.notification.testing.fake.FakeNotificationManager
 import net.thunderbird.legacy.core.StubLocalDeleteOperationDecider
@@ -67,12 +68,14 @@ class MessagingControllerServerChangesTest : K9RobolectricTest() {
     }
     private val backend = mock<Backend> {
         on { supportsTrashFolder } doReturn true
+        on { supportsMove } doReturn true
         on { supportsFlags } doReturn true
     }
     private val messageStore = mock<ListenableMessageStore> {
         on { getMessageServerId(DRAFT_ID) } doReturn DRAFT_UID
     }
     private var testSubject: MessagingController? = null
+    private lateinit var accountManager: FakeLegacyAccountManager
 
     @After
     fun tearDown() {
@@ -208,6 +211,111 @@ class MessagingControllerServerChangesTest : K9RobolectricTest() {
         verify(listener).loadAttachmentFailed(ACCOUNT_ID, draftMessage, part, "part not found")
     }
 
+    @Test
+    fun `hiding messages should not change anything until they are removed`() {
+        // Arrange
+        val controller = createTestSubject()
+        val remover = createMessageRemover(controller)
+        val message = createMessage("1")
+        val removal = createMove(message.makeMessageReference())
+        whenever(localFolder.getMessagesByReference(any())).thenReturn(listOf(message))
+
+        // Act
+        remover.hide(removal)
+        controller.waitForBackgroundTasks()
+
+        // Assert
+        assertThat(controller.isMessageSuppressed(message)).isEqualTo(true)
+        verify(messageStore, never()).moveMessages(any(), any())
+        assertThat(pendingCommands).isEmpty()
+    }
+
+    @Test
+    fun `showing hidden messages should make them visible again`() {
+        // Arrange
+        val controller = createTestSubject()
+        val remover = createMessageRemover(controller)
+        val message = createMessage("1")
+        val removal = createMove(message.makeMessageReference())
+        whenever(localFolder.getMessagesByReference(any())).thenReturn(listOf(message))
+        remover.hide(removal)
+
+        // Act
+        remover.show(removal)
+
+        // Assert
+        assertThat(controller.isMessageSuppressed(message)).isEqualTo(false)
+    }
+
+    @Test
+    fun `removing messages should move them`() {
+        // Arrange
+        val controller = createTestSubject()
+        val remover = createMessageRemover(controller)
+        val message = createMessage("1")
+        val removal = createMove(message.makeMessageReference())
+        whenever(localFolder.getMessagesByReference(any())).thenReturn(listOf(message))
+        whenever(localFolder.getMessagesByUids(listOf("1"))).thenReturn(listOf(message))
+        val movedMessageIds = mapOf(message.id to DRAFT_ID)
+        whenever(messageStore.moveMessages(any(), any())).thenReturn(movedMessageIds)
+        whenever(messageStore.getMessageServerIds(any<Collection<MessageId>>()))
+            .thenReturn(mapOf(DRAFT_ID to DRAFT_UID))
+        remover.hide(removal)
+
+        // Act
+        remover.remove(removal)
+        controller.waitForBackgroundTasks()
+
+        // Assert
+        verify(messageStore).moveMessages(listOf(message.id), DESTINATION_FOLDER_ID)
+        assertThat(controller.isMessageSuppressed(message)).isEqualTo(false)
+        assertThat(pendingCommands).containsExactly("move_or_copy")
+    }
+
+    @Test
+    fun `only messages that can be moved to another folder should be removable`() {
+        // Arrange
+        val remover = createMessageRemover(createTestSubject())
+        val movable = MessageReference(ACCOUNT_ID, DRAFTS_FOLDER_ID, "1")
+        val localUid = "${FakeLocalMessageUidPrefixProvider().get()}1"
+        val notOnServer = MessageReference(ACCOUNT_ID, DRAFTS_FOLDER_ID, localUid)
+        val alreadyThere = MessageReference(ACCOUNT_ID, DESTINATION_FOLDER_ID, "2")
+        val removedAccount = MessageReference(AccountIdFactory.create(), DRAFTS_FOLDER_ID, "3")
+
+        // Act
+        val result = remover.findRemovable(createMove(movable, notOnServer, alreadyThere, removedAccount))
+        val emptyResult = remover.findRemovable(createMove(notOnServer, alreadyThere, removedAccount))
+
+        // Assert
+        assertThat(result?.messages).isEqualTo(listOf(movable))
+        assertThat(emptyResult).isEqualTo(null)
+    }
+
+    @Test
+    fun `removing messages from the Outbox should not wait because they could be sent`() {
+        // Arrange
+        val remover = createMessageRemover(createTestSubject())
+        val message = MessageReference(ACCOUNT_ID, DRAFTS_FOLDER_ID, "1")
+        val outboxMessage = MessageReference(ACCOUNT_ID, OUTBOX_FOLDER_ID, "2")
+
+        // Act
+        val result = remover.canWait(MessageRemoval.Delete(listOf(message), isThreads = false))
+        val outboxResult = remover.canWait(MessageRemoval.Delete(listOf(message, outboxMessage), isThreads = false))
+
+        // Assert
+        assertThat(result).isEqualTo(true)
+        assertThat(outboxResult).isEqualTo(false)
+    }
+
+    private fun createMove(vararg messages: MessageReference) = MessageRemoval.Move(
+        messages = messages.toList(),
+        isThreads = false,
+        destinationFolderIds = messages.associate { it.accountId to DESTINATION_FOLDER_ID },
+    )
+
+    private fun createMessageRemover(messagingController: MessagingController) =
+        ControllerMessageRemover(messagingController, accountManager, FakeOutboxFolderManager(OUTBOX_FOLDER_ID))
+
     private fun createMessage(uid: String): LocalMessage {
         val messageId = MessageIdFactory.create()
         whenever(localFolder.accountId).thenReturn(ACCOUNT_ID)
@@ -229,7 +337,7 @@ class MessagingControllerServerChangesTest : K9RobolectricTest() {
     }
 
     private fun createTestSubject(deletePolicy: DeletePolicy = DeletePolicy.NEVER): MessagingController {
-        val accountManager = FakeLegacyAccountManager(listOf(createAccount(deletePolicy)))
+        accountManager = FakeLegacyAccountManager(listOf(createAccount(deletePolicy)))
         val backendManager = mock<BackendManager> {
             on { getBackend(ACCOUNT_ID) } doReturn backend
         }
@@ -258,7 +366,7 @@ class MessagingControllerServerChangesTest : K9RobolectricTest() {
                 emitOnDismissNotification = { error("Unexpected notification dismissal") },
                 emitOnDismissId = { error("Unexpected notification dismissal") },
             ),
-            FakeOutboxFolderManager(FolderIdFactory.create()),
+            FakeOutboxFolderManager(OUTBOX_FOLDER_ID),
             accountManager,
         ).also { testSubject = it }
     }
@@ -276,6 +384,8 @@ class MessagingControllerServerChangesTest : K9RobolectricTest() {
     private companion object {
         val ACCOUNT_ID = AccountIdFactory.create()
         val DRAFTS_FOLDER_ID = FolderIdFactory.create()
+        val OUTBOX_FOLDER_ID = FolderIdFactory.create()
+        val DESTINATION_FOLDER_ID = FolderIdFactory.create()
         val DRAFT_ID = MessageIdFactory.create()
         const val DRAFT_UID = "1"
     }

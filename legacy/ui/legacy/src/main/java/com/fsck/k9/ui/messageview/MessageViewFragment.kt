@@ -45,7 +45,9 @@ import com.fsck.k9.activity.MessageLoaderHelper
 import com.fsck.k9.activity.MessageLoaderHelper.MessageLoaderCallbacks
 import com.fsck.k9.activity.MessageLoaderHelperFactory
 import com.fsck.k9.activity.compose.MessageActions
+import com.fsck.k9.controller.MessageRemoval
 import com.fsck.k9.controller.MessagingController
+import com.fsck.k9.controller.UndoableMessageRemover
 import com.fsck.k9.fragment.AttachmentDownloadDialogFragment
 import com.fsck.k9.fragment.ConfirmationDialogFragment
 import com.fsck.k9.fragment.ConfirmationDialogFragment.ConfirmationDialogFragmentListener
@@ -129,6 +131,7 @@ class MessageViewFragment :
     private val accountManager: LegacyAccountManager by inject()
     private val lastSelectedFolderStore: LastSelectedFolderStore by inject()
     private val messagingController: MessagingController by inject()
+    private val undoableMessageRemover: UndoableMessageRemover by inject()
     private val attachmentLoadingController: AttachmentLoadingController by inject()
     private val shareIntentBuilder: ShareIntentBuilder by inject()
     private val generalSettingsManager: GeneralSettingsManager by inject()
@@ -703,7 +706,7 @@ class MessageViewFragment :
 
         fragmentListener.performNavigationAfterMessageRemoval()
 
-        messagingController.deleteMessage(messageReference)
+        undoableMessageRemover.remove(MessageRemoval.Delete(listOf(messageReference), isThreads = false))
     }
 
     private fun disableDeleteMenuItem() {
@@ -733,13 +736,7 @@ class MessageViewFragment :
     private fun refileMessage(destinationFolderId: FolderId) {
         fragmentListener.performNavigationAfterMessageRemoval()
 
-        val sourceFolderId = messageReference.folderId
-        messagingController.moveMessage(
-            account.id,
-            sourceFolderId,
-            messageReference,
-            destinationFolderId,
-        )
+        moveMessage(messageReference, destinationFolderId)
     }
 
     fun onReply(forceReplyAction: Boolean = false) {
@@ -843,7 +840,7 @@ class MessageViewFragment :
         }
 
         fragmentListener.performNavigationAfterMessageRemoval()
-        messagingController.archiveMessage(messageReference)
+        undoableMessageRemover.remove(MessageRemoval.Archive(listOf(messageReference), isThreads = false))
     }
 
     private fun onSpam() {
@@ -1107,11 +1104,13 @@ class MessageViewFragment :
     }
 
     private fun moveMessage(reference: MessageReference, folderId: FolderId) {
-        messagingController.moveMessage(
-            account.id,
-            messageReference.folderId,
-            reference,
-            folderId,
+        undoableMessageRemover.remove(
+            MessageRemoval.Move(
+                messages = listOf(reference),
+                isThreads = false,
+                destinationFolderIds = mapOf(account.id to folderId),
+                isSpam = folderId == account.spamFolderId,
+            ),
         )
     }
 

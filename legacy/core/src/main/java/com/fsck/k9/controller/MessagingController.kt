@@ -299,6 +299,24 @@ class MessagingController internal constructor(
         cache.unhideMessages(messages)
     }
 
+    /**
+     * Hides messages from message lists without changing them.
+     */
+    internal fun hideMessages(messages: List<MessageReference>) {
+        actOnMessagesGroupedByAccountAndFolder(messages) { accountId, _, localMessages ->
+            suppressMessages(accountId, localMessages)
+        }
+    }
+
+    /**
+     * Makes messages visible again that were hidden using [hideMessages].
+     */
+    internal fun showHiddenMessages(messages: List<MessageReference>, notify: Boolean = true) {
+        actOnMessagesGroupedByAccountAndFolder(messages) { accountId, _, localMessages ->
+            MessageListCache.getCache(accountId).unhideMessages(localMessages, notify)
+        }
+    }
+
     fun isMessageSuppressed(message: LocalMessage): Boolean {
         val messageId = message.id
         val folderId = message.folder.folderId

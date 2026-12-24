@@ -78,34 +78,6 @@ class MessagingControllerWrapper(
         return messagingController.isCopyCapable(accountId)
     }
 
-    fun moveMessagesInThread(
-        id: AccountId,
-        folderId: FolderId,
-        messages: List<MessageReference>,
-        destinationFolderId: FolderId,
-    ) {
-        messagingController.moveMessagesInThread(
-            id,
-            folderId,
-            messages,
-            destinationFolderId,
-        )
-    }
-
-    fun moveMessages(
-        id: AccountId,
-        folderId: FolderId,
-        messages: List<MessageReference>,
-        destinationFolderId: FolderId,
-    ) {
-        messagingController.moveMessages(
-            id,
-            folderId,
-            messages,
-            destinationFolderId,
-        )
-    }
-
     fun copyMessagesInThread(
         id: AccountId,
         folderId: FolderId,
@@ -188,12 +160,6 @@ class MessagingControllerWrapper(
 
     fun isMoveCapable(message: MessageReference) = messagingController.isMoveCapable(message)
     fun isCopyCapable(message: MessageReference) = messagingController.isCopyCapable(message)
-
-    fun deleteThreads(messages: List<MessageReference>) = messagingController.deleteThreads(messages)
-
-    fun deleteMessages(messages: List<MessageReference>) = messagingController.deleteMessages(messages)
-    fun archiveThreads(messages: List<MessageReference>) = messagingController.archiveThreads(messages)
-    fun archiveMessages(messages: List<MessageReference>) = messagingController.archiveMessages(messages)
 }
 
 @Throws(MessagingException::class)

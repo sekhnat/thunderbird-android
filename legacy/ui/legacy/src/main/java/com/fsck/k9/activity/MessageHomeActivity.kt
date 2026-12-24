@@ -37,6 +37,7 @@ import com.fsck.k9.CoreResourceProvider
 import com.fsck.k9.K9.fontSizes
 import com.fsck.k9.activity.compose.MessageActions
 import com.fsck.k9.controller.MessagingController
+import com.fsck.k9.controller.UndoableMessageRemover
 import com.fsck.k9.search.isUnified
 import com.fsck.k9.search.unifiedFolderRole
 import com.fsck.k9.ui.BuildConfig
@@ -124,6 +125,7 @@ open class MessageHomeActivity :
     private val defaultFolderProvider: DefaultFolderProvider by inject()
     private val generalSettingsManager: GeneralSettingsManager by inject()
     private val messagingController: MessagingController by inject()
+    private val undoableMessageRemover: UndoableMessageRemover by inject()
     private val contactRepository: ContactRepository by inject()
     private val coreResourceProvider: CoreResourceProvider by inject()
     private val fundingManager: FundingManager by inject()
@@ -165,6 +167,7 @@ open class MessageHomeActivity :
     private var messageViewOnly = false
     private var messageListWasDisplayed = false
     private var viewSwitcher: ViewSwitcher? = null
+    private var undoBar: UndoBar? = null
 
     private val isShowAccountIndicator: Boolean
         get() = messageListFragment?.isShowAccountIndicator ?: true
@@ -211,6 +214,7 @@ open class MessageHomeActivity :
         initializeFragments()
         displayViews()
         initializeFoldableObserver()
+        undoBar = UndoBar(this, undoableMessageRemover, ::findUndoBarHost).also { it.init() }
 
         val backPressedCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -218,6 +222,17 @@ open class MessageHomeActivity :
             }
         }
         onBackPressedDispatcher.addCallback(this, backPressedCallback)
+    }
+
+    /**
+     * The message list moves its floating action button out of the way.
+     */
+    private fun findUndoBarHost(): View? {
+        return if (displayMode == DisplayMode.MESSAGE_VIEW) {
+            findViewById(R.id.message_view_container)
+        } else {
+            findViewById(R.id.message_list_coordinator)
+        }
     }
 
     private fun initializeFoldableObserver() {
@@ -1344,6 +1359,7 @@ open class MessageHomeActivity :
         showDefaultTitleView()
 
         onMessageListDisplayed()
+        undoBar?.onHostViewChanged()
     }
 
     private fun setDrawerLockState() {
@@ -1373,6 +1389,7 @@ open class MessageHomeActivity :
         }
 
         showMessageTitleView()
+        undoBar?.onHostViewChanged()
     }
 
     private fun showDefaultTitleView() {
