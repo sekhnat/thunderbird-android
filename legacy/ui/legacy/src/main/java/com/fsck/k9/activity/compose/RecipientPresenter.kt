@@ -59,7 +59,7 @@ private const val REQUEST_CODE_AUTOCRYPT = 5
 
 private const val PGP_DIALOG_DISPLAY_THRESHOLD = 2
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "LargeClass")
 class RecipientPresenter(
     private val context: Context,
     loaderManager: LoaderManager,
@@ -594,11 +594,24 @@ class RecipientPresenter(
             override fun deliverResult(result: List<Recipient>?) {
                 val recipientArray = result!!.toTypedArray()
                 recipientMvpView.silentlyAddRecipients(recipientType, *recipientArray)
+                showField(recipientType)
 
                 stopLoading()
                 abandon()
             }
         }.startLoading()
+    }
+
+    /**
+     * The field could have been hidden while it was still empty.
+     */
+    private fun showField(recipientType: RecipientType) {
+        when (recipientType) {
+            RecipientType.CC -> recipientMvpView.setCcVisibility(true)
+            RecipientType.BCC -> recipientMvpView.setBccVisibility(true)
+            else -> return
+        }
+        updateRecipientExpanderVisibility()
     }
 
     private fun addRecipientFromContactUri(recipientType: RecipientType, uri: Uri?) {

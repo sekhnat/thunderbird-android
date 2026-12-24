@@ -1,5 +1,6 @@
 package com.fsck.k9.activity.compose
 
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -32,19 +33,24 @@ import org.junit.Rule
 import org.junit.Test
 import org.koin.test.inject
 import org.mockito.ArgumentMatchers.eq
+import org.mockito.Mockito.mockingDetails
 import org.mockito.Mockito.verify
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.refEq
 import org.mockito.kotlin.stubbing
+import org.robolectric.Shadows.shadowOf
 import org.openintents.openpgp.OpenPgpApiManager
 import org.openintents.openpgp.OpenPgpApiManager.OpenPgpApiManagerCallback
 import org.openintents.openpgp.OpenPgpApiManager.OpenPgpProviderState
 import org.openintents.openpgp.util.OpenPgpApi
 
+private const val MAX_LOADER_CHECKS = 100
+private const val LOADER_CHECK_INTERVAL = 20L
 private val TO_ADDRESS = Address("to@domain.example")
 private val CC_ADDRESS = Address("cc@domain.example")
 private const val CRYPTO_PROVIDER = "crypto_provider"
@@ -147,6 +153,33 @@ class RecipientPresenterTest : K9RobolectricTest() {
         // Assert
         verify(recipientMvpView, never()).setCcVisibility(true)
         verify(recipientMvpView).setBccVisibility(true)
+    }
+
+    @Test
+    fun `field should be shown after its recipients are loaded because it could have been hidden while it was empty`() {
+        // Arrange
+        stubbing(recipientMvpView) {
+            on { ccAddresses } doReturn emptyList()
+        }
+
+        // Act
+        recipientPresenter.addRecipients(RecipientType.CC, listOf(CC_ADDRESS))
+        waitForRecipientLoader()
+
+        // Assert
+        inOrder(recipientMvpView) {
+            verify(recipientMvpView).silentlyAddRecipients(RecipientType.CC, Recipient(CC_ADDRESS))
+            verify(recipientMvpView).setCcVisibility(true)
+        }
+    }
+
+    private fun waitForRecipientLoader() {
+        val invocations = { mockingDetails(recipientMvpView).invocations.map { it.method.name } }
+        repeat(MAX_LOADER_CHECKS) {
+            if ("silentlyAddRecipients" in invocations()) return
+            Thread.sleep(LOADER_CHECK_INTERVAL)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
     }
 
     @Test
