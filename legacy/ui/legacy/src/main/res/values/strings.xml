@@ -1052,6 +1052,8 @@
     <!-- Note: This references message_view_download_remainder -->
     <string name="preview_encrypted">*Encrypted*</string>
     <string name="add_from_contacts">Add from Contacts</string>
+    <!-- Read by screen readers. Opens the list of addresses found in emails. -->
+    <string name="add_from_address_list_action">Add people from your emails</string>
     <string name="recipient_cc">Cc</string>
     <string name="recipient_bcc">Bcc</string>
     <string name="recipient_to">To</string>

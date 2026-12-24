@@ -2,6 +2,8 @@ package net.thunderbird.feature.mail.addresslist.internal
 
 import net.thunderbird.feature.mail.addresslist.AddressList
 import net.thunderbird.feature.mail.addresslist.AddressListNavigation
+import net.thunderbird.feature.mail.addresslist.AddressPicker
+import net.thunderbird.feature.mail.addresslist.internal.ui.AddressBrowserViewModel
 import net.thunderbird.feature.mail.addresslist.internal.ui.AddressListViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
@@ -17,6 +19,8 @@ val featureMailAddressListDiModule = module {
     }
 
     single<AddressListNavigation> { DefaultAddressListNavigation() }
+    single<AddressPicker> { DefaultAddressPicker() }
 
     viewModel { AddressListViewModel(addressList = get()) }
+    viewModel { AddressBrowserViewModel(addressList = get()) }
 }

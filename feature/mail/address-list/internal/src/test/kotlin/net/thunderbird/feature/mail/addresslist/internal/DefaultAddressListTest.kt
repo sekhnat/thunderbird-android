@@ -191,6 +191,53 @@ class DefaultAddressListTest {
     }
 
     @Test
+    fun `should list all addresses with or without automated senders`() = runTest {
+        // Arrange
+        source.messages[ACCOUNT_1] = listOf(
+            received(1, KnownAddress("no-reply@shop.example")),
+            received(2, KnownAddress("alice@domain.example")),
+            received(3, KnownAddress("bob@domain.example")),
+            received(4, KnownAddress("bob@domain.example")),
+        )
+
+        // Act
+        testSubject.updateAll()
+
+        // Assert
+        assertThat(testSubject.getAddresses("", includeAutomated = false).map { it.address })
+            .containsExactly("bob@domain.example", "alice@domain.example")
+        assertThat(testSubject.getAddresses("", includeAutomated = true).map { it.address })
+            .containsExactly("bob@domain.example", "alice@domain.example", "no-reply@shop.example")
+        assertThat(testSubject.getAddresses("ali", includeAutomated = true).map { it.address })
+            .containsExactly("alice@domain.example")
+    }
+
+    @Test
+    fun `should not suggest a removed address until the list is cleared`() = runTest {
+        // Arrange
+        source.messages[ACCOUNT_1] = listOf(
+            received(1, KnownAddress("alice@domain.example")),
+            received(2, KnownAddress("bob@domain.example")),
+        )
+        testSubject.updateAll()
+
+        // Act
+        testSubject.remove("ALICE@domain.example")
+        val resultAfterRemoving = search("domain")
+        val countAfterRemoving = testSubject.state.first().addressCount
+        testSubject.rebuild()
+        val resultAfterRebuilding = search("domain")
+        testSubject.clear()
+        testSubject.rebuild()
+
+        // Assert
+        assertThat(resultAfterRemoving).containsExactly("bob@domain.example")
+        assertThat(countAfterRemoving).isEqualTo(1)
+        assertThat(resultAfterRebuilding).containsExactly("bob@domain.example")
+        assertThat(search("alice")).containsExactly("alice@domain.example")
+    }
+
+    @Test
     fun `should neither collect nor suggest addresses while disabled`() = runTest {
         // Arrange
         source.messages[ACCOUNT_1] = listOf(received(1, KnownAddress("a@x.example")))

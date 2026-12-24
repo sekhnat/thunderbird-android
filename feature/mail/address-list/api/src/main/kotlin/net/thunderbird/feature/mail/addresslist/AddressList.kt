@@ -18,12 +18,26 @@ interface AddressList {
     fun search(query: String, maxResults: Int): List<KnownAddress>
 
     /**
+     * Finds all addresses, in the same order as [search].
+     *
+     * @param query A part of the address or name, or an empty string for all addresses.
+     * @param includeAutomated Whether to include addresses that usually don't accept messages, like `no-reply@`.
+     */
+    suspend fun getAddresses(query: String, includeAutomated: Boolean): List<KnownAddress>
+
+    /**
+     * Forgets an address. It isn't collected again until the whole list is cleared.
+     */
+    suspend fun remove(address: String)
+
+    /**
      * Sets whether addresses are collected and suggested.
      */
     suspend fun setEnabled(isEnabled: Boolean)
 
     /**
-     * Forgets all addresses. From now on, only addresses of newer messages are added.
+     * Forgets all addresses, including the ones that were removed. From now on, only addresses of newer messages are
+     * added.
      */
     suspend fun clear()
 

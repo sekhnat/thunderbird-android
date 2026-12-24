@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import net.thunderbird.components.ui.bolt.atom.button.ButtonFilled
 import net.thunderbird.components.ui.bolt.atom.button.ButtonOutlined
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
@@ -26,6 +27,7 @@ import net.thunderbird.feature.mail.addresslist.internal.ui.AddressListContract.
 @Composable
 internal fun AddressListContent(
     state: State,
+    onShowAddressesClick: () -> Unit,
     onEvent: (Event) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -34,13 +36,14 @@ internal fun AddressListContent(
     if (state.addressList == null) {
         LoadingView(modifier = contentModifier)
     } else {
-        AddressListSettings(state.addressList, onEvent, contentModifier)
+        AddressListSettings(state.addressList, onShowAddressesClick, onEvent, contentModifier)
     }
 }
 
 @Composable
 private fun AddressListSettings(
     addressList: AddressListState,
+    onShowAddressesClick: () -> Unit,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -65,6 +68,11 @@ private fun AddressListSettings(
                     addressList.addressCount,
                 )
             },
+        )
+        ButtonFilled(
+            text = stringResource(R.string.address_list_show_action),
+            onClick = onShowAddressesClick,
+            enabled = addressList.addressCount > 0 && addressList.isEnabled,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(BoltTheme.spacings.double)) {
             ButtonOutlined(

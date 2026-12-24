@@ -8,7 +8,31 @@
         <item quantity="one">%d address collected</item>
         <item quantity="other">%d addresses collected</item>
     </plurals>
+    <string name="address_list_show_action">Show addresses</string>
     <string name="address_list_rebuild_action">Rebuild list</string>
     <string name="address_list_clear_action">Clear list</string>
-    <string name="address_list_actions_description">“Rebuild list” collects the addresses of all messages again. After “Clear list”, only addresses of newer messages are added.</string>
+    <string name="address_list_actions_description">“Rebuild list” collects the addresses of all messages again. After “Clear list”, only addresses of newer messages are added. This also brings back addresses you removed when they are used again.</string>
+
+    <string name="address_list_browser_title">Addresses from your emails</string>
+    <string name="address_list_picker_title">Choose people</string>
+    <string name="address_list_search_label">Search by name or address</string>
+    <string name="address_list_show_automated_label">Show automated senders</string>
+    <string name="address_list_empty">No addresses found</string>
+    <string name="address_list_disabled">Addresses from your emails are not collected, because the suggestions are turned off.</string>
+    <string name="address_list_enable_action">Turn on</string>
+    <!-- Read by screen readers. The placeholder is an email address. -->
+    <string name="address_list_remove_description">Remove %1$s</string>
+    <string name="address_list_remove_title">Remove address?</string>
+    <!-- The placeholder is an email address. -->
+    <string name="address_list_remove_message">%1$s will no longer be listed or suggested. Your emails stay.</string>
+    <string name="address_list_remove_action">Remove</string>
+    <string name="address_list_cancel_action">Cancel</string>
+    <!-- The field of a new message the addresses are added to. -->
+    <string name="address_list_field_to">To</string>
+    <string name="address_list_field_cc">Cc</string>
+    <string name="address_list_field_bcc">Bcc</string>
+    <plurals name="address_list_add_action">
+        <item quantity="one">Add %d person</item>
+        <item quantity="other">Add %d people</item>
+    </plurals>
 </resources>

@@ -295,7 +295,7 @@
             android:layout_width="match_parent"
             android:layout_centerVertical="true"
             android:layout_toEndOf="@id/to_label"
-            android:layout_marginEnd="30dp"
+            android:layout_marginEnd="66dp"
             android:inputType="textEmailAddress|textMultiLine"
             android:imeOptions="actionNext"
             android:background="@android:color/transparent"
@@ -305,6 +305,20 @@
             android:dropDownAnchor="@id/to_wrapper"
             tools:text="Recipient"
             style="@style/RecipientEditText"
+            />
+
+        <ImageView
+            android:id="@+id/add_from_address_list"
+            android:layout_width="36dp"
+            android:layout_height="48dp"
+            android:layout_centerVertical="true"
+            android:layout_alignParentEnd="true"
+            android:layout_marginEnd="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/add_from_address_list_action"
+            android:padding="6dp"
+            app:srcCompat="@drawable/ic_person_add"
+            app:tint="?attr/colorOnSurfaceVariant"
             />
 
         <ViewAnimator

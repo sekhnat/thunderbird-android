@@ -40,8 +40,26 @@ internal class DefaultAddressList(
         .filterNotNull()
         .flowOn(ioDispatcher)
 
+    override suspend fun getAddresses(query: String, includeAutomated: Boolean): List<KnownAddress> {
+        return withContext(ioDispatcher) {
+            if (database.isEnabled) {
+                database.search(
+                    query.toTerms(),
+                    maxResults = null,
+                    includeAutomated,
+                )
+            } else {
+                emptyList()
+            }
+        }
+    }
+
+    private fun String.toTerms() = toSearchText().split(WHITESPACE_REGEX).filter { it.isNotEmpty() }
+
+    override suspend fun remove(address: String) = changeDatabase { database.remove(address) }
+
     override fun search(query: String, maxResults: Int): List<KnownAddress> {
-        val terms = query.toSearchText().split(WHITESPACE_REGEX).filter { it.isNotEmpty() }
+        val terms = query.toTerms()
         return if (terms.isEmpty() || !database.isEnabled) emptyList() else database.search(terms, maxResults)
     }
 
@@ -52,6 +70,7 @@ internal class DefaultAddressList(
 
     override suspend fun clear() = changeDatabase {
         database.clear()
+        database.restoreRemovedAddresses()
         database.clearedAt = clock.now().toEpochMilliseconds()
     }
 

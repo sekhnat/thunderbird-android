@@ -81,6 +81,9 @@ class RecipientPresenter(
     private var isReplyToEncryptedMessage = false
 
     private var lastFocusedType = RecipientType.TO
+
+    /** The field the user was in last. */
+    val focusedRecipientType: RecipientType get() = lastFocusedType
     private var currentCryptoMode = CryptoMode.NO_CHOICE
     private var forceShowCcBcc: Boolean = false
 
@@ -280,6 +283,25 @@ class RecipientPresenter(
 
     private fun initPgpInlineFromDraftMessage(message: Message) {
         isForceTextMessageFormat = message.isSet(Flag.X_DRAFT_OPENPGP_INLINE)
+    }
+
+    /**
+     * Adds [addresses], except for the ones the field already contains.
+     */
+    fun addRecipients(recipientType: RecipientType, addresses: List<Address>) {
+        val currentAddresses = when (recipientType) {
+            RecipientType.TO -> recipientMvpView.toAddresses
+            RecipientType.CC -> recipientMvpView.ccAddresses
+            RecipientType.BCC -> recipientMvpView.bccAddresses
+            else -> throw AssertionError("Unhandled case: $recipientType")
+        }.map { it.address.lowercase() }
+        val newAddresses = addresses.filter { it.address.lowercase() !in currentAddresses }.toTypedArray()
+        when {
+            newAddresses.isEmpty() -> Unit
+            recipientType == RecipientType.CC -> addCcAddresses(*newAddresses)
+            recipientType == RecipientType.BCC -> addBccAddresses(*newAddresses)
+            else -> addToAddresses(*newAddresses)
+        }
     }
 
     private fun addToAddresses(vararg toAddresses: Address) {

@@ -9,7 +9,10 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.addresslist.KnownAddress
 
 private const val DATABASE_NAME = "address_list.db"
-private const val DATABASE_VERSION = 1
+private const val DATABASE_VERSION = 2
+
+/** Addresses of all accounts, without the ones the user has removed. */
+private const val IS_NOT_REMOVED = "address NOT IN (SELECT address FROM removed_addresses)"
 
 private const val SETTING_IS_DISABLED = "is_disabled"
 private const val SETTING_CLEARED_AT = "cleared_at"
@@ -57,15 +60,26 @@ internal class AddressDatabase(
             """,
         )
         db.execSQL("CREATE TABLE settings (name TEXT NOT NULL PRIMARY KEY, value INTEGER NOT NULL)")
+        createRemovedAddressesTable(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) createRemovedAddressesTable(db)
+    }
+
+    private fun createRemovedAddressesTable(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE removed_addresses (address TEXT NOT NULL PRIMARY KEY COLLATE NOCASE)")
+    }
 
     /**
      * Finds the addresses that contain all [terms]. People the user has written to come first, automated senders last.
+     *
+     * @param maxResults `null` to find all.
      */
-    fun search(terms: List<String>, maxResults: Int): List<KnownAddress> {
-        val selection = terms.joinToString(" AND ") { "search_text LIKE ? ESCAPE '\\'" }.ifEmpty { "1" }
+    fun search(terms: List<String>, maxResults: Int?, includeAutomated: Boolean = true): List<KnownAddress> {
+        val conditions = terms.map { "search_text LIKE ? ESCAPE '\\'" } +
+            listOfNotNull(IS_NOT_REMOVED, "NOT is_automated".takeUnless { includeAutomated })
+        val selection = conditions.joinToString(" AND ")
         val arguments = terms.map { "%" + it.replace(Regex("[\\\\%_]")) { match -> "\\" + match.value } + "%" }
         return readableDatabase.rawQuery(
             """
@@ -74,7 +88,7 @@ internal class AddressDatabase(
             WHERE $selection
             GROUP BY address
             ORDER BY is_automated, SUM(sent_count) DESC, SUM(received_count) DESC, last_used DESC
-            LIMIT $maxResults
+            ${maxResults?.let { "LIMIT $it" }.orEmpty()}
             """,
             arguments.toTypedArray(),
         ).use { cursor ->
@@ -85,7 +99,21 @@ internal class AddressDatabase(
         }
     }
 
-    fun countAddresses(): Int = readNumber("SELECT COUNT(DISTINCT address) FROM addresses")?.toInt() ?: 0
+    fun countAddresses(): Int {
+        return readNumber("SELECT COUNT(DISTINCT address) FROM addresses WHERE $IS_NOT_REMOVED")?.toInt() ?: 0
+    }
+
+    /**
+     * Hides an address. It stays in the list, because it would be collected again otherwise.
+     */
+    fun remove(address: String) {
+        val values = ContentValues().apply { put("address", address) }
+        writableDatabase.insertWithOnConflict("removed_addresses", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+    }
+
+    fun restoreRemovedAddresses() {
+        writableDatabase.delete("removed_addresses", null, null)
+    }
 
     /**
      * The ID of the last message that was looked at, or `0` if there is none.

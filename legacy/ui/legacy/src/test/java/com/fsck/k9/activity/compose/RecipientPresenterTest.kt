@@ -37,6 +37,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.refEq
 import org.mockito.kotlin.stubbing
 import org.openintents.openpgp.OpenPgpApiManager
@@ -129,6 +130,23 @@ class RecipientPresenterTest : K9RobolectricTest() {
         recipientPresenter.initFromReplyToMessage(message, false)
 
         verify(composePgpInlineDecider).shouldReplyInline(message)
+    }
+
+    @Test
+    fun `addRecipients should show the field unless it already contains the addresses`() {
+        // Arrange
+        stubbing(recipientMvpView) {
+            on { ccAddresses } doReturn listOf(Address("CC@example.org"))
+            on { bccAddresses } doReturn emptyList()
+        }
+
+        // Act
+        recipientPresenter.addRecipients(RecipientType.CC, listOf(Address("cc@example.org")))
+        recipientPresenter.addRecipients(RecipientType.BCC, listOf(Address("cc@example.org")))
+
+        // Assert
+        verify(recipientMvpView, never()).setCcVisibility(true)
+        verify(recipientMvpView).setBccVisibility(true)
     }
 
     @Test

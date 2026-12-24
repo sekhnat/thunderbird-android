@@ -69,6 +69,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.fsck.k9.K9;
 import com.fsck.k9.activity.MessageLoaderHelper.MessageLoaderCallbacks;
+import com.fsck.k9.activity.compose.AddressPickerPresenter;
 import com.fsck.k9.activity.compose.AttachmentPresenter;
 import com.fsck.k9.activity.compose.AttachmentPresenter.AttachmentMvpView;
 import com.fsck.k9.activity.compose.AttachmentPresenter.WaitingAction;
@@ -355,6 +356,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     @Nullable
     private RichTextEditor richTextEditor;
     private PicturePresenter picturePresenter;
+    private AddressPickerPresenter addressPickerPresenter;
     private boolean isFormattingLossConfirmed = false;
     private boolean isMissingAttachmentConfirmed = false;
     private boolean isLargeMessageConfirmed = false;
@@ -443,7 +445,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 new AutocryptStatusInteractor(logger), new ReplyToParser(logger),
                 DI.get(AutocryptDraftStateHeaderParser.class), logger);
         recipientPresenter.asyncUpdateCryptoStatus();
-
+        addressPickerPresenter = new AddressPickerPresenter(this, findViewById(R.id.add_from_address_list),
+                findViewById(R.id.message_compose_address_picker), recipientPresenter,
+                themeManager.getMessageComposeTheme() == Theme.DARK, () -> changesMadeSinceLastSave = true);
 
         subjectView = findViewById(R.id.subject);
         subjectView.getInputExtras(true).putBoolean("allowEmoji", true);
@@ -869,6 +873,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         recipientPresenter.onSaveInstanceState(outState);
         quotedMessagePresenter.onSaveInstanceState(outState);
         attachmentPresenter.onSaveInstanceState(outState);
+        addressPickerPresenter.onSaveInstanceState(outState);
         cameraCaptureHandler.saveInstanceState(outState);
         if (picturePresenter != null) {
             picturePresenter.onSaveInstanceState(outState);
@@ -925,6 +930,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         recipientPresenter.onRestoreInstanceState(savedInstanceState);
         quotedMessagePresenter.onRestoreInstanceState(savedInstanceState);
         attachmentPresenter.onRestoreInstanceState(savedInstanceState);
+        addressPickerPresenter.onRestoreInstanceState(savedInstanceState);
         if (picturePresenter != null) {
             picturePresenter.onRestoreInstanceState(savedInstanceState);
         }
