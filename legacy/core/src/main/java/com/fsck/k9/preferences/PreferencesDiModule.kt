@@ -18,6 +18,8 @@ import net.thunderbird.core.preference.display.visualSettings.DefaultDisplayVisu
 import net.thunderbird.core.preference.display.visualSettings.DisplayVisualSettingsPreferenceManager
 import net.thunderbird.core.preference.display.visualSettings.message.list.DefaultMessageListPreferencesManager
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
+import net.thunderbird.core.preference.download.DefaultDownloadSettingsPreferenceManager
+import net.thunderbird.core.preference.download.DownloadSettingsPreferenceManager
 import net.thunderbird.core.preference.interaction.DefaultInteractionSettingsPreferenceManager
 import net.thunderbird.core.preference.interaction.InteractionSettingsPreferenceManager
 import net.thunderbird.core.preference.network.DefaultNetworkSettingsPreferenceManager
@@ -87,6 +89,9 @@ internal val preferencesDiModule = module {
             storageProvider = get(),
             preferenceChangeBroker = get(),
         )
+    }
+    single<DownloadSettingsPreferenceManager> {
+        DefaultDownloadSettingsPreferenceManager(storageProvider = get())
     }
     single<InteractionSettingsPreferenceManager> {
         DefaultInteractionSettingsPreferenceManager(

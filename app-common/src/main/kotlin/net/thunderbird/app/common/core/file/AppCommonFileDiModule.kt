@@ -2,10 +2,12 @@ package net.thunderbird.app.common.core.file
 
 import com.eygraber.uri.toAndroidUri
 import net.thunderbird.core.file.AndroidDirectoryProvider
+import net.thunderbird.core.file.AndroidFileSaver
 import net.thunderbird.core.file.AndroidFileSystemManager
 import net.thunderbird.core.file.AndroidMimeTypeProvider
 import net.thunderbird.core.file.AndroidMimeTypeResolver
 import net.thunderbird.core.file.DirectoryProvider
+import net.thunderbird.core.file.FileSaver
 import net.thunderbird.core.file.FileSystemManager
 import net.thunderbird.core.file.MimeTypeResolver
 import org.koin.android.ext.koin.androidContext
@@ -15,6 +17,13 @@ internal val appCommonFileDiModule = module {
     single<FileSystemManager> {
         AndroidFileSystemManager(
             contentResolver = androidContext().contentResolver,
+        )
+    }
+
+    single<FileSaver> {
+        AndroidFileSaver(
+            contentResolver = androidContext().contentResolver,
+            logger = get(),
         )
     }
 
