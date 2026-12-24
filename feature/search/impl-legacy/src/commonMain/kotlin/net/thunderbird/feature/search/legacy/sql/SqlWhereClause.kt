@@ -44,9 +44,10 @@ class SqlWhereClause private constructor(
         }
 
         /**
-         * Looks for [MessageSearchField.ANY_TEXT] in the middle of words, too.
+         * Looks for text from the user in the middle of words, too, see [MessageSearchField.isUserText].
          *
-         * This can't use the search index. So it is slow, and only looks at the subject and the addresses.
+         * This can't use the search index. So it is slow, and [MessageSearchField.ANY_TEXT] only looks at the subject
+         * and the addresses.
          */
         fun matchWordParts(): Builder {
             isMatchingWordParts = true
@@ -82,8 +83,9 @@ class SqlWhereClause private constructor(
             if (node.left == null && node.right == null) {
                 val condition = node.condition ?: error("Leaf node missing condition")
 
-                if (condition.field == MessageSearchField.ANY_TEXT) {
-                    val clause = AnyTextClause(condition.value)
+                val field = condition.field
+                if (field is MessageSearchField && field.isUserText) {
+                    val clause = UserTextClause(field, condition.value)
                     if (isMatchingWordParts) {
                         clause.appendWordPartsCondition(query, selectionArgs)
                     } else {

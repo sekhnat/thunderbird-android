@@ -1,6 +1,5 @@
 package com.fsck.k9.ui.messagelist
 
-import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -51,7 +50,7 @@ import app.k9mail.ui.utils.itemtouchhelper.ItemTouchHelper
 import app.k9mail.ui.utils.linearlayoutmanager.LinearLayoutManager
 import com.fsck.k9.K9
 import com.fsck.k9.activity.FolderInfoHolder
-import com.fsck.k9.activity.MessageSearchActivity
+import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.misc.ContactPicture
 import com.fsck.k9.controller.MessagingControllerWrapper
 import com.fsck.k9.controller.UnifiedFolderSynchronizer
@@ -131,6 +130,7 @@ import net.thunderbird.feature.notification.api.ui.host.visual.SnackbarVisual
 import net.thunderbird.feature.notification.api.ui.style.SnackbarDuration
 import net.thunderbird.feature.search.index.SearchIndexProgressBanner
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
+import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -646,6 +646,7 @@ class LegacyMessageListFragment :
                         .onSizeChanged { size -> recyclerView.updatePadding(top = size.height) },
                 ) {
                     if (isManualSearch) {
+                        SearchFieldBar(selected = searchField, onSelect = ::onSearchFieldSelected)
                         searchIndexProgressBanner.Content(Modifier)
                     }
                     if (isDisplayInAppNotificationEnabled) {
@@ -1331,18 +1332,30 @@ class LegacyMessageListFragment :
     }
 
     private fun onSearchEverywhere() {
-        val searchQuery = requireActivity().intent.getStringExtra(SearchManager.QUERY)
+        replaceSearch(searchField, accountId = null, folderId = null)
+    }
 
-        val searchIntent = Intent(requireContext(), MessageSearchActivity::class.java).apply {
-            action = Intent.ACTION_SEARCH
-            putExtra(SearchManager.QUERY, searchQuery)
+    private fun onSearchFieldSelected(searchField: SearchFieldOption) {
+        replaceSearch(searchField, localSearch.accountIds.singleOrNull(), localSearch.folderIds.singleOrNull())
+    }
 
+    private fun replaceSearch(searchField: SearchFieldOption, accountId: AccountId?, folderId: FolderId?) {
+        val searchIntent = MessageHomeActivity.createSearchIntent(
+            context = requireContext(),
+            query = localSearch.remoteSearchArguments.orEmpty(),
+            field = searchField.field,
+            accountId = accountId,
+            folderId = folderId,
+        ).apply {
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
 
         startActivity(searchIntent)
     }
+
+    private val searchField: SearchFieldOption
+        get() = SearchFieldOption.of(localSearch.userTextField ?: MessageSearchField.ANY_TEXT)
 
     private fun onSendPendingMessages() {
         account?.id?.let { messagingController.sendPendingMessages(it, null) }
@@ -2193,6 +2206,7 @@ class LegacyMessageListFragment :
             isSearch = isManualSearch,
             hasUnsyncedFolders = messageListInfo.hasUnsyncedFolders,
             isPullToSyncAllowed = isCheckMailAllowed,
+            searchField = searchField,
         )
         emptyView.findViewById<MaterialTextView>(R.id.message_list_empty_message).setText(emptyState.messageResId)
         emptyView.findViewById<MaterialTextView>(R.id.message_list_empty_hint).apply {

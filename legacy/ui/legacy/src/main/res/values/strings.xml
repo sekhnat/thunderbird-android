@@ -77,6 +77,16 @@
     <string name="search_action">Search</string>
     <string name="search_everywhere_action">Search everywhere</string>
     <string name="search_results">Search results</string>
+    <!-- Buttons above the search results to choose in which part of the messages to search -->
+    <string name="search_field_everything">Everything</string>
+    <string name="search_field_subject">Subject</string>
+    <string name="search_field_sender">From</string>
+    <!-- Includes Cc and Bcc -->
+    <string name="search_field_recipients">To</string>
+    <!-- The content of the messages -->
+    <string name="search_field_body">Text</string>
+    <!-- Searches the file names of attachments -->
+    <string name="search_field_attachments">Attachments</string>
     <string name="new_messages_title">New messages</string>
     <string name="folders_action">Manage folders</string>
     <string name="account_settings_action">Account settings</string>
@@ -1138,6 +1148,13 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="message_list_empty">No messages</string>
     <!-- Displayed instead of the message list when a search found no messages. -->
     <string name="message_list_empty_search">No results</string>
+    <!-- Displayed instead of the message list when a search in a part of the messages, e.g. the subject, found nothing. "Everything" is the name of a button, see search_field_everything. -->
+    <string name="message_list_empty_search_subject">No results in the subject</string>
+    <string name="message_list_empty_search_sender">No results in the sender</string>
+    <string name="message_list_empty_search_recipients">No results in the recipients</string>
+    <string name="message_list_empty_search_body">No results in the text</string>
+    <string name="message_list_empty_search_attachments">No results in the names of attachments</string>
+    <string name="message_list_empty_search_field_hint">Tap \"Everything\" to search all parts of the messages</string>
     <!-- Displayed instead of the message list when a folder is empty because it hasn't been synchronized with the server yet. -->
     <string name="message_list_not_synced">Not synced yet</string>
     <!-- Displayed below "Not synced yet" to explain how to synchronize the folder. -->

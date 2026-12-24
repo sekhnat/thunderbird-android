@@ -3,6 +3,7 @@ package com.fsck.k9.storage.messages
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
 import com.fsck.k9.mail.Address
 import com.fsck.k9.storage.RobolectricTest
 import net.thunderbird.feature.account.AccountIdFactory
@@ -89,6 +90,68 @@ class SearchMessagesTest : RobolectricTest() {
     }
 
     @Test
+    fun `should only search in the selected field`() {
+        // Arrange
+        createMessageInEachPlace("invoice")
+
+        // Act
+        val results = FIELDS.associateWith { field -> search("invo", field = field) }
+
+        // Assert
+        assertThat(results).isEqualTo(RESULTS_PER_FIELD)
+    }
+
+    @Test
+    fun `should only search in the selected field of messages that are not in the index yet`() {
+        // Arrange
+        createMessageInEachPlace("invoice", isQueued = true)
+
+        // Act
+        val results = FIELDS.associateWith { field -> search("invo", field = field) }
+
+        // Assert
+        assertThat(results).isEqualTo(RESULTS_PER_FIELD)
+    }
+
+    @Test
+    fun `should only find parts of words in the selected field with the slower search`() {
+        // Arrange
+        createMessageInEachPlace("invoice")
+
+        // Act
+        val results = FIELDS.associateWith { field -> searchWordParts("voic", field) }
+
+        // Assert
+        assertThat(results).isEqualTo(RESULTS_PER_FIELD + (MessageSearchField.TEXT_IN_BODY to emptyList()))
+    }
+
+    @Test
+    fun `should find all words and phrases in the selected field`() {
+        createMessage("1", subject = "annual report", text = "Hello")
+        createMessage("2", subject = "report", text = "annual")
+        createMessage("3", subject = "report, annual", text = "annual report")
+        createMessage("4", subject = "annual report", isQueued = true)
+
+        assertThat(search("REPORT ann\u00FAal", field = MessageSearchField.TEXT_IN_SUBJECT))
+            .containsExactly("1", "3")
+        assertThat(search("report annual", field = MessageSearchField.TEXT_IN_SUBJECT))
+            .containsExactly("1", "3", "4")
+        assertThat(search("\"annual report\"", field = MessageSearchField.TEXT_IN_SUBJECT))
+            .containsExactly("1", "4")
+        assertThat(search("\"annual report\"", field = MessageSearchField.TEXT_IN_BODY)).containsExactly("3")
+    }
+
+    @Test
+    fun `should find words in the names of different attachments but not generated names`() {
+        createMessage("1", attachment = "annual_report.pdf")
+        createMessage("2", attachment = "noname.txt")
+
+        assertThat(search("report annual", field = MessageSearchField.TEXT_IN_ATTACHMENT_NAMES)).containsExactly("1")
+        assertThat(searchWordParts("eport nnual", MessageSearchField.TEXT_IN_ATTACHMENT_NAMES)).containsExactly("1")
+        assertThat(searchWordParts("name", MessageSearchField.TEXT_IN_ATTACHMENT_NAMES)).isEmpty()
+    }
+
+    @Test
     fun `should not fail for any input`() {
         createMessage("1", subject = "a OR b")
         val queries = listOf("\"", "\"\"", "(", ")", "a OR", "OR", "AND b", "NOT", "a NEAR/3", "*", "^", "'") +
@@ -96,8 +159,10 @@ class SearchMessagesTest : RobolectricTest() {
             listOf("\u0301", "\uD83D\uDE00", "\uD83D")
 
         queries.forEach { query ->
-            search(query)
-            searchWordParts(query)
+            (FIELDS + MessageSearchField.ANY_TEXT).forEach { field ->
+                search(query, field = field)
+                searchWordParts(query, field)
+            }
         }
 
         assertThat(search("a OR")).containsExactly("1")
@@ -151,6 +216,16 @@ class SearchMessagesTest : RobolectricTest() {
         assertThat(searchWordParts("invoice")).isEmpty()
     }
 
+    private fun createMessageInEachPlace(word: String, isQueued: Boolean = false) {
+        createMessage("subject", subject = "Your $word", isQueued = isQueued)
+        createMessage("sender", from = "$word <office@domain.example>", isQueued = isQueued)
+        createMessage("to", to = "$word@domain.example", isQueued = isQueued)
+        createMessage("cc", cc = "$word <cc@domain.example>", isQueued = isQueued)
+        createMessage("bcc", bcc = "$word <bcc@domain.example>", isQueued = isQueued)
+        createMessage("text", text = "the $word is attached", isQueued = isQueued)
+        createMessage("attachment", attachment = "$word.pdf", isQueued = isQueued)
+    }
+
     @Suppress("LongParameterList")
     private fun createMessage(
         uid: String,
@@ -186,17 +261,23 @@ class SearchMessagesTest : RobolectricTest() {
         }
     }
 
-    private fun search(query: String, folderSelection: String = "1") = runQuery(query, folderSelection) { this }
+    private fun search(
+        query: String,
+        folderSelection: String = "1",
+        field: MessageSearchField = MessageSearchField.ANY_TEXT,
+    ) = runQuery(query, field, folderSelection) { this }
 
-    private fun searchWordParts(query: String) = runQuery(query) { matchWordParts() }
+    private fun searchWordParts(query: String, field: MessageSearchField = MessageSearchField.ANY_TEXT) =
+        runQuery(query, field) { matchWordParts() }
 
     private fun runQuery(
         query: String,
+        field: MessageSearchField,
         folderSelection: String = "1",
         configure: SqlWhereClause.Builder.() -> SqlWhereClause.Builder,
     ): List<String> {
         val search = LocalMessageSearch().apply {
-            and(MessageSearchField.ANY_TEXT, query, SearchAttribute.CONTAINS)
+            and(field, query, SearchAttribute.CONTAINS)
         }
         val whereClause = SqlWhereClause.Builder().withConditions(search.conditions).configure().build()
         return testSubject.getMessages<String>(
@@ -205,5 +286,16 @@ class SearchMessagesTest : RobolectricTest() {
             sortOrder = "uid",
             mapper = { it.messageServerId },
         )
+    }
+
+    private companion object {
+        val RESULTS_PER_FIELD = mapOf(
+            MessageSearchField.TEXT_IN_SUBJECT to listOf("subject"),
+            MessageSearchField.TEXT_IN_SENDER to listOf("sender"),
+            MessageSearchField.TEXT_IN_RECIPIENTS to listOf("bcc", "cc", "to"),
+            MessageSearchField.TEXT_IN_BODY to listOf("text"),
+            MessageSearchField.TEXT_IN_ATTACHMENT_NAMES to listOf("attachment"),
+        )
+        val FIELDS = RESULTS_PER_FIELD.keys
     }
 }

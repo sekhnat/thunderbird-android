@@ -35,6 +35,15 @@ enum class MessageSearchField(
 
     /** What a user typed. It can be anywhere in a message, see [SqlWhereClause.Builder]. */
     ANY_TEXT("any_text", SearchFieldType.CUSTOM),
+
+    /** Like [ANY_TEXT], but only in one part of a message. */
+    TEXT_IN_SUBJECT("text_in_subject", SearchFieldType.CUSTOM),
+    TEXT_IN_SENDER("text_in_sender", SearchFieldType.CUSTOM),
+
+    /** This includes Cc and Bcc. */
+    TEXT_IN_RECIPIENTS("text_in_recipients", SearchFieldType.CUSTOM),
+    TEXT_IN_BODY("text_in_body", SearchFieldType.CUSTOM),
+    TEXT_IN_ATTACHMENT_NAMES("text_in_attachment_names", SearchFieldType.CUSTOM),
     ATTACHMENT_COUNT("attachment_count", SearchFieldType.NUMBER),
     DELETED("deleted", SearchFieldType.NUMBER),
     THREAD_ID("threads.root", SearchFieldType.NUMBER),
@@ -43,4 +52,19 @@ enum class MessageSearchField(
     READ("read", SearchFieldType.NUMBER),
     FLAGGED("flagged", SearchFieldType.NUMBER),
     VISIBLE("visible", SearchFieldType.NUMBER),
+    ;
+
+    /** Whether the value is what a user typed, so it can contain several words and phrases. */
+    val isUserText: Boolean
+        get() = when (this) {
+            ANY_TEXT,
+            TEXT_IN_SUBJECT,
+            TEXT_IN_SENDER,
+            TEXT_IN_RECIPIENTS,
+            TEXT_IN_BODY,
+            TEXT_IN_ATTACHMENT_NAMES,
+            -> true
+
+            else -> false
+        }
 }

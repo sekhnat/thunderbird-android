@@ -1,6 +1,7 @@
 package com.fsck.k9.ui.messagelist
 
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import org.junit.Test
 
@@ -11,6 +12,27 @@ class MessageListEmptyStateTest {
         val result = MessageListEmptyState.of(isSearch = true, hasUnsyncedFolders = true, isPullToSyncAllowed = true)
 
         assertThat(result).isEqualTo(MessageListEmptyState.NO_RESULTS)
+    }
+
+    @Test
+    fun `of should name the field that was searched`() {
+        val results = SearchFieldOption.entries.map { searchField ->
+            MessageListEmptyState.of(
+                isSearch = true,
+                hasUnsyncedFolders = false,
+                isPullToSyncAllowed = false,
+                searchField = searchField,
+            )
+        }
+
+        assertThat(results).containsExactly(
+            MessageListEmptyState.NO_RESULTS,
+            MessageListEmptyState.NO_RESULTS_IN_SUBJECT,
+            MessageListEmptyState.NO_RESULTS_IN_SENDER,
+            MessageListEmptyState.NO_RESULTS_IN_RECIPIENTS,
+            MessageListEmptyState.NO_RESULTS_IN_BODY,
+            MessageListEmptyState.NO_RESULTS_IN_ATTACHMENTS,
+        )
     }
 
     @Test

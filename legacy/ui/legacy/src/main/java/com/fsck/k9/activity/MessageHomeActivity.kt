@@ -526,7 +526,7 @@ open class MessageHomeActivity :
 
             val search = LocalMessageSearch().apply {
                 isManualSearch = true
-                and(SearchCondition(MessageSearchField.ANY_TEXT, SearchAttribute.CONTAINS, query))
+                and(SearchCondition(intent.getSearchField(), SearchAttribute.CONTAINS, query))
             }
 
             val appData = intent.getBundleExtra(SearchManager.APP_DATA)
@@ -594,6 +594,12 @@ open class MessageHomeActivity :
         }
 
         return LaunchData(search)
+    }
+
+    private fun Intent.getSearchField(): MessageSearchField {
+        val fieldName = getStringExtra(EXTRA_SEARCH_FIELD)
+        return MessageSearchField.entries.firstOrNull { it.name == fieldName && it.isUserText }
+            ?: MessageSearchField.ANY_TEXT
     }
 
     private fun createDefaultLocalSearch(accountId: AccountId? = null): LocalMessageSearch {
@@ -1186,23 +1192,7 @@ open class MessageHomeActivity :
     }
 
     override fun startSearch(query: String, accountId: AccountId?, folderId: FolderId?): Boolean {
-        // If this search was started from a MessageList of a single folder, pass along that folder info
-        // so that we can enable remote search.
-        val appData = if (accountId != null && folderId != null) {
-            Bundle().apply {
-                putString(EXTRA_SEARCH_ACCOUNT, accountId.toString())
-                putString(EXTRA_SEARCH_FOLDER, folderId.toString())
-            }
-        } else {
-            // TODO Handle the case where we're searching from within a search result.
-            null
-        }
-        val searchIntent = Intent(this, MessageSearchActivity::class.java).apply {
-            action = Intent.ACTION_SEARCH
-            putExtra(SearchManager.QUERY, query)
-            putExtra(SearchManager.APP_DATA, appData)
-        }
-        startActivity(searchIntent)
+        startActivity(createSearchIntent(this, query, MessageSearchField.ANY_TEXT, accountId, folderId))
 
         return true
     }
@@ -1531,6 +1521,7 @@ open class MessageHomeActivity :
         // used for remote search
         const val EXTRA_SEARCH_ACCOUNT = "com.fsck.k9.search_account"
         private const val EXTRA_SEARCH_FOLDER = "com.fsck.k9.search_folder"
+        private const val EXTRA_SEARCH_FIELD = "com.fsck.k9.search_field"
 
         private const val STATE_DISPLAY_MODE = "displayMode"
         private const val STATE_MESSAGE_VIEW_ONLY = "messageViewOnly"
@@ -1575,6 +1566,36 @@ open class MessageHomeActivity :
                 if (clearTop) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 if (newTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 if (clearTask) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            }
+        }
+
+        /**
+         * @param accountId The account of [folderId].
+         * @param folderId The folder to search in, or `null` to search everywhere.
+         */
+        internal fun createSearchIntent(
+            context: Context,
+            query: String,
+            field: MessageSearchField,
+            accountId: AccountId?,
+            folderId: FolderId?,
+        ): Intent {
+            // If this search was started from a MessageList of a single folder, pass along that folder info
+            // so that we can enable remote search.
+            val appData = if (accountId != null && folderId != null) {
+                Bundle().apply {
+                    putString(EXTRA_SEARCH_ACCOUNT, accountId.toString())
+                    putString(EXTRA_SEARCH_FOLDER, folderId.toString())
+                }
+            } else {
+                // TODO Handle the case where we're searching from within a search result.
+                null
+            }
+            return Intent(context, MessageSearchActivity::class.java).apply {
+                action = Intent.ACTION_SEARCH
+                putExtra(SearchManager.QUERY, query)
+                putExtra(SearchManager.APP_DATA, appData)
+                putExtra(EXTRA_SEARCH_FIELD, field.name)
             }
         }
 

@@ -180,10 +180,18 @@ class LocalMessageSearch : MessageSearchSpecification {
     val remoteSearchArguments: String?
         get() = leafSet.firstNotNullOfOrNull { node ->
             node.condition?.takeIf {
-                it.field == MessageSearchField.ANY_TEXT ||
+                (it.field as? MessageSearchField)?.isUserText == true ||
                     it.field == MessageSearchField.SUBJECT ||
                     it.field == MessageSearchField.SENDER
             }?.value
+        }
+
+    /**
+     * The field that is searched for text from the user, or `null` if this isn't such a search.
+     */
+    val userTextField: MessageSearchField?
+        get() = leafSet.firstNotNullOfOrNull { node ->
+            (node.condition?.field as? MessageSearchField)?.takeIf { it.isUserText }
         }
 
     /**

@@ -237,6 +237,31 @@ class LocalMessageSearchTest {
     }
 
     @Test
+    fun `should return remote search arguments and field when searching for text in the subject`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        testSubject.and(MessageSearchField.TEXT_IN_SUBJECT, "invoice", SearchAttribute.CONTAINS)
+        testSubject.addAllowedFolder(FolderIdFactory.create())
+
+        // Act & Assert
+        assertThat(testSubject.remoteSearchArguments).isEqualTo("invoice")
+        assertThat(testSubject.userTextField).isEqualTo(MessageSearchField.TEXT_IN_SUBJECT)
+    }
+
+    @Test
+    fun `should not return a field for text from the user when there is none`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        testSubject.and(MessageSearchField.SUBJECT, "invoice", SearchAttribute.CONTAINS)
+
+        // Act
+        val result = testSubject.userTextField
+
+        // Assert
+        assertThat(result).isNull()
+    }
+
+    @Test
     fun `should return remote search arguments when sender condition exists`() {
         // Arrange
         val testSubject = LocalMessageSearch()

@@ -12,18 +12,43 @@ internal enum class MessageListEmptyState(
 ) {
     NO_MESSAGES(R.string.message_list_empty),
     NO_RESULTS(R.string.message_list_empty_search),
+    NO_RESULTS_IN_SUBJECT(R.string.message_list_empty_search_subject, R.string.message_list_empty_search_field_hint),
+    NO_RESULTS_IN_SENDER(R.string.message_list_empty_search_sender, R.string.message_list_empty_search_field_hint),
+    NO_RESULTS_IN_RECIPIENTS(
+        R.string.message_list_empty_search_recipients,
+        R.string.message_list_empty_search_field_hint,
+    ),
+    NO_RESULTS_IN_BODY(R.string.message_list_empty_search_body, R.string.message_list_empty_search_field_hint),
+    NO_RESULTS_IN_ATTACHMENTS(
+        R.string.message_list_empty_search_attachments,
+        R.string.message_list_empty_search_field_hint,
+    ),
     NOT_SYNCED(R.string.message_list_not_synced),
     NOT_SYNCED_PULL_TO_SYNC(R.string.message_list_not_synced, R.string.message_list_not_synced_hint),
     ;
 
     companion object {
-        fun of(isSearch: Boolean, hasUnsyncedFolders: Boolean, isPullToSyncAllowed: Boolean): MessageListEmptyState {
+        fun of(
+            isSearch: Boolean,
+            hasUnsyncedFolders: Boolean,
+            isPullToSyncAllowed: Boolean,
+            searchField: SearchFieldOption = SearchFieldOption.EVERYTHING,
+        ): MessageListEmptyState {
             return when {
-                isSearch -> NO_RESULTS
+                isSearch -> noResultsIn(searchField)
                 hasUnsyncedFolders && isPullToSyncAllowed -> NOT_SYNCED_PULL_TO_SYNC
                 hasUnsyncedFolders -> NOT_SYNCED
                 else -> NO_MESSAGES
             }
+        }
+
+        private fun noResultsIn(searchField: SearchFieldOption) = when (searchField) {
+            SearchFieldOption.EVERYTHING -> NO_RESULTS
+            SearchFieldOption.SUBJECT -> NO_RESULTS_IN_SUBJECT
+            SearchFieldOption.SENDER -> NO_RESULTS_IN_SENDER
+            SearchFieldOption.RECIPIENTS -> NO_RESULTS_IN_RECIPIENTS
+            SearchFieldOption.BODY -> NO_RESULTS_IN_BODY
+            SearchFieldOption.ATTACHMENTS -> NO_RESULTS_IN_ATTACHMENTS
         }
     }
 }

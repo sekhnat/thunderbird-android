@@ -1,5 +1,6 @@
 package com.fsck.k9.activity
 
+import android.app.SearchManager
 import android.content.Intent
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -10,6 +11,7 @@ import com.fsck.k9.activity.MessageHomeActivity.DisplayMode
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
+import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -158,5 +160,30 @@ class MessageHomeActivityTest {
                 assertThat(restored).prop(LocalMessageSearch::folderIds).isEqualTo(listOf(folderId))
                 assertThat(restored).prop(LocalMessageSearch::accountIds).isEqualTo(setOf(accountId))
             }
+    }
+
+    @Test
+    fun `search intent keeps the field, account and folder`() {
+        // Arrange
+        val accountId = AccountIdFactory.create()
+        val folderId = FolderIdFactory.create()
+
+        // Act
+        val testSubject = MessageHomeActivity.createSearchIntent(
+            context = RuntimeEnvironment.getApplication(),
+            query = "invoice",
+            field = MessageSearchField.TEXT_IN_SUBJECT,
+            accountId = accountId,
+            folderId = folderId,
+        )
+
+        // Assert
+        assertThat(testSubject.action).isEqualTo(Intent.ACTION_SEARCH)
+        assertThat(testSubject.getStringExtra(SearchManager.QUERY)).isEqualTo("invoice")
+        assertThat(testSubject.getStringExtra("com.fsck.k9.search_field")).isEqualTo("TEXT_IN_SUBJECT")
+        assertThat(testSubject.getBundleExtra(SearchManager.APP_DATA)).isNotNull().given { appData ->
+            assertThat(appData.getString("com.fsck.k9.search_account")).isEqualTo(accountId.toString())
+            assertThat(appData.getString("com.fsck.k9.search_folder")).isEqualTo(folderId.toString())
+        }
     }
 }
