@@ -205,6 +205,7 @@ ORDER BY message_parts.seq
         }
     }
 
+    @Suppress("LongMethod", "MagicNumber")
     private fun readMessageToContentValues(database: SQLiteDatabase, messageId: Long): ContentValues {
         return database.query(
             "messages",
@@ -231,6 +232,7 @@ ORDER BY message_parts.seq
                 "answered",
                 "forwarded",
                 "encryption_type",
+                "importance",
             ),
             "id = ?",
             arrayOf(messageId.toString()),
@@ -263,6 +265,7 @@ ORDER BY message_parts.seq
                 put("answered", cursor.getInt(19))
                 put("forwarded", cursor.getInt(20))
                 put("encryption_type", cursor.getStringOrNull(21))
+                put("importance", cursor.getInt(22))
             }
         }
     }

@@ -2,6 +2,7 @@ package com.fsck.k9.storage.messages
 
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
+import com.fsck.k9.mail.Importance
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.mailstore.MigrationsHelper
@@ -65,6 +66,7 @@ fun SQLiteDatabase.createMessage(
     messagePartId: Long = 0L,
     encryptionType: String? = null,
     newMessage: Boolean = false,
+    importance: Importance = Importance.NORMAL,
 ): Long {
     val values = ContentValues().apply {
         put("deleted", if (deleted) 1 else 0)
@@ -93,6 +95,8 @@ fun SQLiteDatabase.createMessage(
         put("message_part_id", messagePartId)
         put("encryption_type", encryptionType)
         put("new_message", if (newMessage) 1 else 0)
+        // Tests of migrations use older versions of the table
+        if (importance != Importance.NORMAL) put("importance", importance.databaseValue)
     }
 
     return insert("messages", null, values)
@@ -131,6 +135,7 @@ fun SQLiteDatabase.readMessages(): List<MessageEntry> {
                 encryptionType = cursor.getStringOrNull("encryption_type"),
                 newMessage = cursor.getIntOrNull("new_message"),
                 accountId = cursor.getStringOrNull("account_id"),
+                importance = cursor.getIntOrNull("importance"),
             )
         }
     }
@@ -165,6 +170,7 @@ data class MessageEntry(
     val encryptionType: String?,
     val newMessage: Int?,
     val accountId: String? = null,
+    val importance: Int? = null,
 )
 
 fun SQLiteDatabase.createMessagePart(

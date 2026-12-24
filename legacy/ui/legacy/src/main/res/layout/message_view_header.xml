@@ -68,6 +68,19 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/importance"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:drawablePadding="4dp"
+        android:gravity="center_vertical"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:visibility="gone"
+        tools:text="High importance"
+        tools:visibility="visible"
+        />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/participants_container"
         android:layout_width="match_parent"

@@ -2,6 +2,7 @@ package app.k9mail.legacy.mailstore
 
 import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.Importance
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.MessageId
 
@@ -27,4 +28,5 @@ interface MessageDetailsAccessor {
     val hasAttachments: Boolean
     val threadRoot: Long
     val threadCount: Int
+    val importance: Importance
 }

@@ -871,6 +871,16 @@
     <string name="dialog_confirm_delete_title">Confirm deletion</string>
     <string name="dialog_confirm_delete_message">Do you want to delete this message?</string>
 
+    <!-- Menu to choose how important an email is: high, normal or low -->
+    <string name="importance_action">Importance</string>
+    <string name="importance_high">High</string>
+    <string name="importance_normal">Normal</string>
+    <string name="importance_low">Low</string>
+    <!-- The sender has marked the email as important -->
+    <string name="importance_high_description">High importance</string>
+    <!-- The sender has marked the email as unimportant -->
+    <string name="importance_low_description">Low importance</string>
+
     <!-- Button of a bar that is displayed for a few seconds after e.g. deleting messages -->
     <string name="undo_action">Undo</string>
     <!-- The user has just deleted one or more messages, and can undo that -->

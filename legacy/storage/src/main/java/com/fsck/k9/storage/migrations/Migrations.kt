@@ -43,5 +43,6 @@ object Migrations {
         if (oldVersion < 92) MigrationTo92(db).removeIntegrateColumn()
         if (oldVersion < 93) MigrationTo93(db).replaceFulltextIndex()
         if (oldVersion < 94) MigrationTo94(db).addSendAtColumn()
+        if (oldVersion < 95) MigrationTo95(db).addImportanceColumn()
     }
 }

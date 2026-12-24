@@ -10,6 +10,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.Importance
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.storage.RobolectricTest
 import net.thunderbird.components.core.logging.testing.TestLogger
@@ -77,6 +78,27 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
             limit = limit,
             mapper = mapper,
         )
+    }
+
+    @Test
+    fun `importance should be available in all lists`() {
+        val folderId = sqliteDatabase.createFolder()
+        val rootId = sqliteDatabase.createMessage(folderId, uid = "1", date = 1, importance = Importance.LOW)
+        val replyId = sqliteDatabase.createMessage(folderId, uid = "2", date = 2, importance = Importance.HIGH)
+        val threadId = sqliteDatabase.createThread(rootId)
+        sqliteDatabase.createThread(replyId, root = threadId, parent = threadId)
+
+        val firstMessages = retrieveMessageListOperations.getFirstMessages("1", emptyArray(), "uid", 10) {
+            it.importance to it.threadCount
+        }
+        val threads = retrieveMessageListOperations.getThreadedMessages("1", emptyArray(), "date") {
+            it.importance to it.threadCount
+        }
+        val thread = retrieveMessageListOperations.getThread(threadId, "uid") { it.importance }
+
+        assertThat(firstMessages).containsExactly(Importance.LOW to 0, Importance.HIGH to 0)
+        assertThat(threads).containsExactly(Importance.HIGH to 2)
+        assertThat(thread).containsExactly(Importance.LOW, Importance.HIGH)
     }
 
     @Test

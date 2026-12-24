@@ -23,6 +23,7 @@ import com.fsck.k9.TestCoreResourceProvider;
 import com.fsck.k9.mail.Address;
 import com.fsck.k9.mail.BodyPart;
 import com.fsck.k9.mail.BoundaryGenerator;
+import com.fsck.k9.mail.Importance;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Message.RecipientType;
 import net.thunderbird.core.common.exception.MessagingException;
@@ -276,6 +277,19 @@ public class MessageBuilderTest extends RobolectricTest {
         assertArrayEquals(TEST_CC, message.getRecipients(RecipientType.CC));
         assertArrayEquals(TEST_BCC, message.getRecipients(RecipientType.BCC));
         assertEquals(MESSAGE_HEADERS + MESSAGE_CONTENT, getMessageContents(message));
+    }
+
+    @Test
+    public void build_withImportance_shouldAddHeaders() throws Exception {
+        MessageBuilder messageBuilder = createSimpleMessageBuilder();
+        messageBuilder.setImportance(Importance.HIGH);
+
+        messageBuilder.buildAsync(callback);
+        pendingWork.runAllTasks();
+
+        MimeMessage message = getMessageFromCallback();
+        assertArrayEquals(new String[] { "High" }, message.getHeader("Importance"));
+        assertArrayEquals(new String[] { "1" }, message.getHeader("X-Priority"));
     }
 
     @Test

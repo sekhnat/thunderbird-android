@@ -50,6 +50,7 @@ import android.widget.PopupMenu;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -99,6 +100,7 @@ import com.fsck.k9.helper.MailTo;
 import com.fsck.k9.helper.ReplyToParser;
 import com.fsck.k9.helper.SimpleTextWatcher;
 import com.fsck.k9.helper.Utility;
+import com.fsck.k9.mail.Importance;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Message.RecipientType;
 import com.fsck.k9.mail.internet.MessageExtractor;
@@ -234,6 +236,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             "com.fsck.k9.activity.MessageCompose.identity";
     private static final String STATE_IN_REPLY_TO = "com.fsck.k9.activity.MessageCompose.inReplyTo";
     private static final String STATE_REFERENCES = "com.fsck.k9.activity.MessageCompose.references";
+    private static final String STATE_IMPORTANCE = "com.fsck.k9.activity.MessageCompose.importance";
     private static final String STATE_KEY_READ_RECEIPT = "com.fsck.k9.activity.MessageCompose.messageReadReceipt";
     private static final String STATE_KEY_CHANGES_MADE_SINCE_LAST_SAVE = "com.fsck.k9.activity.MessageCompose.changesMadeSinceLastSave";
     private static final String STATE_ALREADY_NOTIFIED_USER_OF_EMPTY_SUBJECT = "alreadyNotifiedUserOfEmptySubject";
@@ -331,6 +334,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private Action action;
 
     private boolean requestReadReceipt = false;
+    private Importance importance = Importance.NORMAL;
 
     private MaterialTextView chooseIdentityView;
     private EditText subjectView;
@@ -835,6 +839,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         outState.putString(STATE_IN_REPLY_TO, repliedToMessageId);
         outState.putString(STATE_REFERENCES, referencedMessageIds);
         outState.putBoolean(STATE_KEY_READ_RECEIPT, requestReadReceipt);
+        outState.putString(STATE_IMPORTANCE, importance.name());
         outState.putBoolean(STATE_KEY_CHANGES_MADE_SINCE_LAST_SAVE, changesMadeSinceLastSave);
         outState.putBoolean(STATE_ALREADY_NOTIFIED_USER_OF_EMPTY_SUBJECT, alreadyNotifiedUserOfEmptySubject);
         outState.putIntegerArrayList(STATE_ACTIVE_IN_APP_NOTIFICATIONS, new ArrayList<>(activeInAppNotifications));
@@ -890,6 +895,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         attachmentsView.removeAllViews();
 
         requestReadReceipt = savedInstanceState.getBoolean(STATE_KEY_READ_RECEIPT);
+        importance = Importance.valueOf(savedInstanceState.getString(STATE_IMPORTANCE, Importance.NORMAL.name()));
 
         replyToPresenter.onRestoreInstanceState(savedInstanceState);
         recipientPresenter.onRestoreInstanceState(savedInstanceState);
@@ -950,6 +956,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 .setInReplyTo(repliedToMessageId)
                 .setReferences(referencedMessageIds)
                 .setRequestReadReceipt(requestReadReceipt)
+                .setImportance(importance)
                 .setIdentity(identity)
                 .setReplyTo(replyToPresenter.getAddresses())
                 .setMessageFormat(currentMessageFormat)
@@ -1105,6 +1112,24 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             openDefaultFolder();
         } else {
             finish();
+        }
+    }
+
+    private void setImportance(Importance importance) {
+        this.importance = importance;
+        changesMadeSinceLastSave = true;
+        invalidateOptionsMenu();
+    }
+
+    @IdRes
+    private int getImportanceMenuItemId() {
+        switch (importance) {
+            case HIGH:
+                return R.id.importance_high;
+            case LOW:
+                return R.id.importance_low;
+            default:
+                return R.id.importance_normal;
         }
     }
 
@@ -1411,6 +1436,12 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             showPopupMenu(attachmentMenuAnchor);
         } else if (id == R.id.read_receipt) {
             onReadReceipt();
+        } else if (id == R.id.importance_high) {
+            setImportance(Importance.HIGH);
+        } else if (id == R.id.importance_normal) {
+            setImportance(Importance.NORMAL);
+        } else if (id == R.id.importance_low) {
+            setImportance(Importance.LOW);
         } else {
             return super.onOptionsItemSelected(item);
         }
@@ -1440,6 +1471,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         super.onPrepareOptionsMenu(menu);
 
         recipientPresenter.onPrepareOptionsMenu(menu);
+        menu.findItem(getImportanceMenuItemId()).setChecked(true);
 
         return true;
     }
@@ -1763,6 +1795,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         if (getIntent().getBooleanExtra(EXTRA_IS_UNSENT_MESSAGE, false)) {
             requestReadReceipt = message.getHeader("Disposition-Notification-To").length > 0;
         }
+
+        importance = Importance.of(message);
+        invalidateOptionsMenu();
 
         // Read In-Reply-To header from draft
         final String[] inReplyTo = message.getHeader("In-Reply-To");

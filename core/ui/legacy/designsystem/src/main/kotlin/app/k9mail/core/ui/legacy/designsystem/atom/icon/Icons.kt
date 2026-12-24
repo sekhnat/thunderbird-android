@@ -72,6 +72,12 @@ object Icons {
         val Outbox = R.drawable.ic_outbox
         val Person = R.drawable.ic_person
         val PersonAdd = R.drawable.ic_person_add
+
+        @JvmField
+        val PriorityHigh = R.drawable.ic_priority_high
+
+        @JvmField
+        val PriorityLow = R.drawable.ic_priority_low
         val Refresh = R.drawable.ic_refresh
 
         @JvmField

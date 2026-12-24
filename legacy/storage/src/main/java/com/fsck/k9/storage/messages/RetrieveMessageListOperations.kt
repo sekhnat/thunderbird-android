@@ -5,6 +5,7 @@ import app.k9mail.legacy.mailstore.MessageDetailsAccessor
 import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.Importance
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.mailstore.LockableDatabase
 import net.thunderbird.feature.account.AccountId
@@ -79,7 +80,8 @@ SELECT
   answered,
   forwarded,
   attachment_count,
-  root
+  root,
+  importance
 FROM messages
 JOIN threads ON (threads.message_id = messages.id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -138,6 +140,7 @@ SELECT
   aggregated.forwarded AS forwarded,
   aggregated.attachment_count AS attachment_count,
   root,
+  importance,
   aggregated.thread_count AS thread_count
 FROM (
   SELECT
@@ -210,7 +213,8 @@ SELECT
   answered,
   forwarded,
   attachment_count,
-  root
+  root,
+  importance
 FROM threads
 JOIN messages ON (messages.id = threads.message_id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -281,8 +285,14 @@ private class CursorMessageAccessor(
         get() = cursor.getInt(15) > 0
     override val threadRoot: Long
         get() = cursor.getLong(16)
+
+    @Suppress("MagicNumber")
+    override val importance: Importance
+        get() = Importance.fromDatabaseValue(cursor.getInt(17))
+
+    @Suppress("MagicNumber")
     override val threadCount: Int
-        get() = if (includesThreadCount) cursor.getInt(17) else 0
+        get() = if (includesThreadCount) cursor.getInt(18) else 0
 }
 
 private val AGGREGATED_MESSAGES_COLUMNS = arrayOf(

@@ -7,6 +7,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.startsWith
+import com.fsck.k9.mail.Importance
 import com.fsck.k9.storage.RobolectricTest
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountIdFactory
@@ -91,6 +92,16 @@ class MoveMessageOperationsTest : RobolectricTest() {
         val destinationMessageThread = threads.first { it.messageId == destinationMessageId }
         assertThat(destinationMessageThread.id).isEqualTo(destinationMessageThread.root)
         assertThat(destinationMessageThread.parent).isNull()
+    }
+
+    @Test
+    fun `move message should keep its importance`() {
+        val messageId = sqliteDatabase.createMessage(folderId = 1, uid = "uid1", importance = Importance.LOW)
+
+        val destinationMessageId = moveMessageOperations.moveMessage(messageId, destinationFolderId = 2)
+
+        val message = sqliteDatabase.readMessages().single { it.id == destinationMessageId }
+        assertThat(message.importance).isEqualTo(Importance.LOW.databaseValue)
     }
 
     @Test

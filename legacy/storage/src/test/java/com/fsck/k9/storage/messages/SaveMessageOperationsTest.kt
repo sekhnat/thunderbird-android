@@ -11,6 +11,7 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.startsWith
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.Importance
 import com.fsck.k9.mail.Message
 import com.fsck.k9.mail.MessageDownloadState
 import com.fsck.k9.mail.Multipart
@@ -148,6 +149,18 @@ class SaveMessageOperationsTest : RobolectricTest() {
             assertThat(root).isEqualTo(id)
             assertThat(parent).isNull()
         }
+    }
+
+    @Test
+    fun `save message with importance`() {
+        val messageData = buildMessage {
+            header("Importance", "high")
+            textBody("Text")
+        }.toSaveMessageData()
+
+        saveMessageOperations.saveRemoteMessage(folderId = 1, messageServerId = "uid1", messageData)
+
+        assertThat(sqliteDatabase.readMessages().single().importance).isEqualTo(Importance.HIGH.databaseValue)
     }
 
     @Test

@@ -23,6 +23,7 @@ import com.fsck.k9.FontSizes
 import com.fsck.k9.contacts.ContactPictureLoader
 import com.fsck.k9.helper.Utility
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.Importance
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.messagelist.MessageListAppearance
 import com.fsck.k9.ui.messagelist.MessageListItem
@@ -56,6 +57,7 @@ class MessageViewHolder(
     val starView: ImageView = view.findViewById(R.id.star)
     val starClickAreaView: View = view.findViewById(R.id.star_click_area)
     val attachmentView: ImageView = view.findViewById(R.id.attachment)
+    val importanceView: ImageView = view.findViewById(R.id.importance)
     val statusView: ImageView = view.findViewById(R.id.status)
 
     @Suppress("LongMethod", "CyclomaticComplexMethod")
@@ -144,6 +146,7 @@ class MessageViewHolder(
             dateView.text = messageListItem.displayMessageDateTime
             attachmentView.isVisible = hasAttachments
             attachmentView.setColorFilter(foregroundColor)
+            updateImportance(importance, foregroundColor)
 
             val statusHolder = buildStatusHolder(isForwarded, isAnswered)
             if (statusHolder != null) {
@@ -152,6 +155,28 @@ class MessageViewHolder(
             } else {
                 statusView.isVisible = false
             }
+        }
+    }
+
+    /**
+     * Only important messages should stand out.
+     */
+    private fun updateImportance(importance: Importance, foregroundColor: Int) {
+        importanceView.isVisible = importance != Importance.NORMAL
+        when (importance) {
+            Importance.HIGH -> {
+                importanceView.setImageResource(Icons.Outlined.PriorityHigh)
+                importanceView.setColorFilter(colors.highImportance)
+                importanceView.contentDescription = res.getString(R.string.importance_high_description)
+            }
+
+            Importance.LOW -> {
+                importanceView.setImageResource(Icons.Outlined.PriorityLow)
+                importanceView.setColorFilter(foregroundColor)
+                importanceView.contentDescription = res.getString(R.string.importance_low_description)
+            }
+
+            Importance.NORMAL -> Unit
         }
     }
 

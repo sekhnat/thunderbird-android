@@ -17,6 +17,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.TooltipCompat;
+import androidx.core.widget.TextViewCompat;
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons;
 import app.k9mail.legacy.di.DI;
 import com.fsck.k9.FontSizes;
@@ -26,6 +27,7 @@ import com.fsck.k9.contacts.ContactPictureLoader;
 import com.fsck.k9.helper.ClipboardManager;
 import com.fsck.k9.helper.MessageHelper;
 import com.fsck.k9.mail.Address;
+import com.fsck.k9.mail.Importance;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.ui.R;
 import com.fsck.k9.ui.helper.BottomBaselineTextView;
@@ -64,6 +66,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
     private ImageView cryptoStatusIcon;
     private RecipientNamesView recipientNamesView;
     private MaterialTextView dateView;
+    private MaterialTextView importanceView;
     private ImageView menuPrimaryActionView;
     private View attachmentSummaryContainer;
     private MaterialTextView attachmentSummaryText;
@@ -95,6 +98,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         cryptoStatusIcon = findViewById(R.id.crypto_status_icon);
         recipientNamesView = findViewById(R.id.recipients);
         dateView = findViewById(R.id.date);
+        importanceView = findViewById(R.id.importance);
 
         fontSizes.setViewTextSize(accountNameView, fontSizes.getMessageViewAccountName());
         fontSizes.setViewTextSize(subjectView, fontSizes.getMessageViewSubject());
@@ -258,11 +262,31 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
             dateView.setText("");
         }
 
+        setImportance(Importance.of(message));
+
         setRecipientNames(message, account);
 
         setReplyActions(message, account);
 
         setVisibility(View.VISIBLE);
+    }
+
+    private void setImportance(Importance importance) {
+        if (importance == Importance.NORMAL) {
+            importanceView.setVisibility(View.GONE);
+            return;
+        }
+
+        boolean isHigh = importance == Importance.HIGH;
+        int color = ThemeUtils.getStyledColor(getContext(), isHigh
+            ? androidx.appcompat.R.attr.colorError
+            : com.google.android.material.R.attr.colorOnSurfaceVariant);
+        importanceView.setText(isHigh ? R.string.importance_high_description : R.string.importance_low_description);
+        importanceView.setTextColor(color);
+        importanceView.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            isHigh ? Icons.Outlined.PriorityHigh : Icons.Outlined.PriorityLow, 0, 0, 0);
+        TextViewCompat.setCompoundDrawableTintList(importanceView, ColorStateList.valueOf(color));
+        importanceView.setVisibility(View.VISIBLE);
     }
 
     private void setRecipientNames(Message message, LegacyAccount account) {

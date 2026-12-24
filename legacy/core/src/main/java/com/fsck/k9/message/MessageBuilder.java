@@ -22,6 +22,7 @@ import app.k9mail.legacy.message.controller.MessageReference;
 import com.fsck.k9.mail.Address;
 import com.fsck.k9.mail.Body;
 import com.fsck.k9.mail.BoundaryGenerator;
+import com.fsck.k9.mail.Importance;
 import net.thunderbird.core.common.mail.Flag;
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mail.internet.MessageIdGenerator;
@@ -59,6 +60,7 @@ public abstract class MessageBuilder {
     private String inReplyTo;
     private String references;
     private boolean requestReadReceipt;
+    private Importance importance = Importance.NORMAL;
     private Identity identity;
     private SimpleMessageFormat messageFormat;
     private String text;
@@ -129,6 +131,8 @@ public abstract class MessageBuilder {
             message.setHeader("X-Confirm-Reading-To", from.toEncodedString());
             message.setHeader("Return-Receipt-To", from.toEncodedString());
         }
+
+        importance.addTo(message);
 
         if (!settingsManager.getSettings().getPrivacy().isHideUserAgent()) {
             String encodedUserAgent = MimeHeaderEncoder.encode("User-Agent", resourceProvider.userAgent());
@@ -453,6 +457,11 @@ public abstract class MessageBuilder {
 
     public MessageBuilder setRequestReadReceipt(boolean requestReadReceipt) {
         this.requestReadReceipt = requestReadReceipt;
+        return this;
+    }
+
+    public MessageBuilder setImportance(Importance importance) {
+        this.importance = importance;
         return this;
     }
 

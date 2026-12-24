@@ -35,6 +35,28 @@
         android:icon="@drawable/ic_action_request_read_receipt_light"
         />
     <item
+        android:id="@+id/importance"
+        android:title="@string/importance_action"
+        app:showAsAction="never"
+        >
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/importance_high"
+                    android:title="@string/importance_high"
+                    />
+                <item
+                    android:id="@+id/importance_normal"
+                    android:title="@string/importance_normal"
+                    />
+                <item
+                    android:id="@+id/importance_low"
+                    android:title="@string/importance_low"
+                    />
+            </group>
+        </menu>
+    </item>
+    <item
         android:id="@+id/openpgp_encrypt_enable"
         android:title="@string/enable_encryption"
         app:showAsAction="never"

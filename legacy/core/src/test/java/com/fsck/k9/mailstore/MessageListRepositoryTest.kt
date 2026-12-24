@@ -11,6 +11,7 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.Importance
 import java.util.UUID
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
@@ -416,6 +417,7 @@ class MessageListRepositoryTest {
                     override val hasAttachments = false
                     override val threadRoot = message.threadRoot
                     override val threadCount = 0
+                    override val importance = Importance.NORMAL
                 },
             )
         }

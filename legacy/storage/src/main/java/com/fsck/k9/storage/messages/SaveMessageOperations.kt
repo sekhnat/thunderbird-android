@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import app.k9mail.legacy.mailstore.SaveMessageData
 import app.k9mail.legacy.message.extractors.PreviewResult.PreviewType
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.Importance
 import com.fsck.k9.mail.Body
 import com.fsck.k9.mail.BoundaryGenerator
 import com.fsck.k9.mail.Message
@@ -475,6 +476,7 @@ internal class SaveMessageOperations(
             put("message_id", message.messageId)
             put("mime_type", message.mimeType)
             put("encryption_type", messageData.encryptionType)
+            put("importance", Importance.of(message).databaseValue)
 
             val previewResult = messageData.previewResult
             put("preview_type", previewResult.previewType.toDatabaseValue())
