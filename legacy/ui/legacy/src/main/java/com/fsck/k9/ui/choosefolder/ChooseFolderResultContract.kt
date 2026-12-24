@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.ui.choosefolder.ChooseFolderActivity.Action
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
 
 class ChooseFolderResultContract(
@@ -25,17 +26,24 @@ class ChooseFolderResultContract(
     }
 
     override fun parseResult(resultCode: Int, intent: Intent?): Result? {
-        return intent.takeIf { resultCode == Activity.RESULT_OK }?.let {
-            // A result without a selected folder is treated like a cancelled selection.
-            val selectedFolderId = ChooseFolderActivity.parseFolderId(
-                it.getStringExtra(ChooseFolderActivity.RESULT_SELECTED_FOLDER_ID),
-            ) ?: return null
+        if (resultCode != Activity.RESULT_OK || intent == null) return null
 
+        val accountId = intent.getStringExtra(ChooseFolderActivity.RESULT_ACCOUNT_ID)
+            ?.let { runCatching { AccountIdFactory.of(it) }.getOrNull() }
+        val selectedFolderId = ChooseFolderActivity.parseFolderId(
+            intent.getStringExtra(ChooseFolderActivity.RESULT_SELECTED_FOLDER_ID),
+        )
+
+        // A result without a selected folder is treated like a cancelled selection.
+        return if (accountId != null && selectedFolderId != null) {
             Result(
+                accountId = accountId,
                 folderId = selectedFolderId,
-                folderDisplayName = it.getStringExtra(ChooseFolderActivity.RESULT_FOLDER_DISPLAY_NAME)!!,
-                messageReference = it.getStringExtra(ChooseFolderActivity.RESULT_MESSAGE_REFERENCE),
+                folderDisplayName = intent.getStringExtra(ChooseFolderActivity.RESULT_FOLDER_DISPLAY_NAME)!!,
+                messageReference = intent.getStringExtra(ChooseFolderActivity.RESULT_MESSAGE_REFERENCE),
             )
+        } else {
+            null
         }
     }
 
@@ -47,6 +55,7 @@ class ChooseFolderResultContract(
     )
 
     data class Result(
+        val accountId: AccountId,
         val folderId: FolderId,
         val folderDisplayName: String,
         val messageReference: String?,

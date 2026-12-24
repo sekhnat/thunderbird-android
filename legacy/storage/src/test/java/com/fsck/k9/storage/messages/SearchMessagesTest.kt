@@ -7,6 +7,7 @@ import assertk.assertions.isEqualTo
 import com.fsck.k9.mail.Address
 import com.fsck.k9.storage.RobolectricTest
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
@@ -18,10 +19,11 @@ import org.junit.Test
  * Tests what a user finds, from the text they typed to the messages.
  */
 class SearchMessagesTest : RobolectricTest() {
+    private val accountId = AccountIdFactory.create()
     private val database = createDatabase()
     private val folderId = database.createFolder()
     private val testSubject =
-        RetrieveMessageListOperations(createLockableDatabaseMock(database), AccountIdFactory.create())
+        RetrieveMessageListOperations(createLockableDatabaseMock(database), accountId)
 
     @After
     fun tearDown() {
@@ -208,6 +210,27 @@ class SearchMessagesTest : RobolectricTest() {
     }
 
     @Test
+    fun `should not find messages in folders that are left out`() {
+        // Arrange
+        val trashFolderId = database.createFolder()
+        val spamFolderId = database.createFolder()
+        createMessage("1", subject = "invoice")
+        createMessage("2", text = "invoice", isQueued = true)
+        createMessage("trash", subject = "invoice", folderId = trashFolderId)
+        createMessage("spam", subject = "invoice", folderId = spamFolderId)
+        createMessage("queued", subject = "invoice", isQueued = true, folderId = spamFolderId)
+
+        // Act
+        val results = listOf(
+            search("invoice", leftOutFolderIds = listOf(trashFolderId, spamFolderId)),
+            searchWordParts("voic", leftOutFolderIds = listOf(trashFolderId, spamFolderId)),
+        )
+
+        // Assert
+        assertThat(results).containsExactly(listOf("1", "2"), listOf("1"))
+    }
+
+    @Test
     fun `should not find deleted messages`() {
         createMessage("1", subject = "invoice")
         database.execSQL("UPDATE messages SET deleted = 1")
@@ -265,19 +288,31 @@ class SearchMessagesTest : RobolectricTest() {
         query: String,
         folderSelection: String = "1",
         field: MessageSearchField = MessageSearchField.ANY_TEXT,
-    ) = runQuery(query, field, folderSelection) { this }
+        leftOutFolderIds: List<Long> = emptyList(),
+    ) = runQuery(query, field, folderSelection, leftOutFolderIds) { this }
 
-    private fun searchWordParts(query: String, field: MessageSearchField = MessageSearchField.ANY_TEXT) =
-        runQuery(query, field) { matchWordParts() }
+    private fun searchWordParts(
+        query: String,
+        field: MessageSearchField = MessageSearchField.ANY_TEXT,
+        leftOutFolderIds: List<Long> = emptyList(),
+    ) = runQuery(query, field, leftOutFolderIds = leftOutFolderIds) { matchWordParts() }
 
     private fun runQuery(
         query: String,
         field: MessageSearchField,
         folderSelection: String = "1",
+        leftOutFolderIds: List<Long> = emptyList(),
         configure: SqlWhereClause.Builder.() -> SqlWhereClause.Builder,
     ): List<String> {
         val search = LocalMessageSearch().apply {
             and(field, query, SearchAttribute.CONTAINS)
+            leftOutFolderIds.forEach { folderId ->
+                and(
+                    MessageSearchField.FOLDER,
+                    LegacyFolderIdFactory.of(accountId.value, folderId).toString(),
+                    SearchAttribute.NOT_EQUALS,
+                )
+            }
         }
         val whereClause = SqlWhereClause.Builder().withConditions(search.conditions).configure().build()
         return testSubject.getMessages<String>(

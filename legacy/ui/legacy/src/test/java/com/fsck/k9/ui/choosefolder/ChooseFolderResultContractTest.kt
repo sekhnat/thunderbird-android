@@ -27,6 +27,7 @@ class ChooseFolderResultContractTest : RobolectricTest() {
         // Assert
         assertThat(result).isEqualTo(
             ChooseFolderResultContract.Result(
+                accountId = ACCOUNT_ID,
                 folderId = folderId,
                 folderDisplayName = FOLDER_DISPLAY_NAME,
                 messageReference = MESSAGE_REFERENCE,
@@ -48,9 +49,24 @@ class ChooseFolderResultContractTest : RobolectricTest() {
     }
 
     @Test
+    fun `parseResult should return null when the result contains no account`() {
+        // Arrange
+        val intent = createResultIntent(FolderIdFactory.create()).apply {
+            removeExtra(ChooseFolderActivity.RESULT_ACCOUNT_ID)
+        }
+
+        // Act
+        val result = testSubject.parseResult(Activity.RESULT_OK, intent)
+
+        // Assert
+        assertThat(result).isNull()
+    }
+
+    @Test
     fun `parseResult should return null when the result contains no selected folder`() {
         // Arrange
         val intent = Intent().apply {
+            putExtra(ChooseFolderActivity.RESULT_ACCOUNT_ID, ACCOUNT_ID.toString())
             putExtra(ChooseFolderActivity.RESULT_FOLDER_DISPLAY_NAME, FOLDER_DISPLAY_NAME)
         }
 
@@ -65,6 +81,7 @@ class ChooseFolderResultContractTest : RobolectricTest() {
     fun `parseResult should return null when the selected folder can't be read`() {
         // Arrange
         val intent = Intent().apply {
+            putExtra(ChooseFolderActivity.RESULT_ACCOUNT_ID, ACCOUNT_ID.toString())
             putExtra(ChooseFolderActivity.RESULT_SELECTED_FOLDER_ID, "not a folder id")
             putExtra(ChooseFolderActivity.RESULT_FOLDER_DISPLAY_NAME, FOLDER_DISPLAY_NAME)
         }
@@ -90,6 +107,7 @@ class ChooseFolderResultContractTest : RobolectricTest() {
 
     private fun createResultIntent(folderId: FolderId): Intent {
         return Intent().apply {
+            putExtra(ChooseFolderActivity.RESULT_ACCOUNT_ID, ACCOUNT_ID.toString())
             putExtra(ChooseFolderActivity.RESULT_SELECTED_FOLDER_ID, folderId.toString())
             putExtra(ChooseFolderActivity.RESULT_FOLDER_DISPLAY_NAME, FOLDER_DISPLAY_NAME)
             putExtra(ChooseFolderActivity.RESULT_MESSAGE_REFERENCE, MESSAGE_REFERENCE)
@@ -97,6 +115,7 @@ class ChooseFolderResultContractTest : RobolectricTest() {
     }
 
     private companion object {
+        val ACCOUNT_ID = AccountIdFactory.create()
         const val FOLDER_DISPLAY_NAME = "Archive"
         const val MESSAGE_REFERENCE = "reference"
     }

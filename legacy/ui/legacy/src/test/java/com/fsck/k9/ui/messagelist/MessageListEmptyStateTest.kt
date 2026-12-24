@@ -3,6 +3,7 @@ package com.fsck.k9.ui.messagelist
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import com.fsck.k9.ui.R
 import org.junit.Test
 
 class MessageListEmptyStateTest {
@@ -32,6 +33,26 @@ class MessageListEmptyStateTest {
             MessageListEmptyState.NO_RESULTS_IN_RECIPIENTS,
             MessageListEmptyState.NO_RESULTS_IN_BODY,
             MessageListEmptyState.NO_RESULTS_IN_ATTACHMENTS,
+        )
+    }
+
+    @Test
+    fun `searchFolderHint should name the folders that weren't searched`() {
+        fun hint(isSearch: Boolean = true, isSingleFolder: Boolean = false, isLeavingOutFolders: Boolean = true) =
+            MessageListEmptyState.searchFolderHint(isSearch, isSingleFolder, isLeavingOutFolders)
+
+        val results = listOf(
+            hint(isSingleFolder = false),
+            hint(isSingleFolder = true),
+            hint(isLeavingOutFolders = false),
+            hint(isSearch = false),
+        )
+
+        assertThat(results).containsExactly(
+            R.string.message_list_empty_search_all_folders_hint,
+            R.string.message_list_empty_search_single_folder_hint,
+            null,
+            null,
         )
     }
 

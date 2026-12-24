@@ -44,6 +44,7 @@ import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
 import com.fsck.k9.ui.messagelist.DefaultFolderProvider
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract
+import com.fsck.k9.ui.messagelist.SearchFolder
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener
 import com.fsck.k9.ui.messageview.MessageViewContainerFragment
 import com.fsck.k9.ui.messageview.MessageViewContainerFragment.MessageViewContainerListener
@@ -1192,7 +1193,16 @@ open class MessageHomeActivity :
     }
 
     override fun startSearch(query: String, accountId: AccountId?, folderId: FolderId?): Boolean {
-        startActivity(createSearchIntent(this, query, MessageSearchField.ANY_TEXT, accountId, folderId))
+        val startedFrom = if (accountId != null && folderId != null) SearchFolder(accountId, folderId) else null
+        startActivity(
+            createSearchIntent(
+                context = this,
+                query = query,
+                field = MessageSearchField.ANY_TEXT,
+                folder = null,
+                startedFrom = startedFrom,
+            ),
+        )
 
         return true
     }
@@ -1522,6 +1532,8 @@ open class MessageHomeActivity :
         const val EXTRA_SEARCH_ACCOUNT = "com.fsck.k9.search_account"
         private const val EXTRA_SEARCH_FOLDER = "com.fsck.k9.search_folder"
         private const val EXTRA_SEARCH_FIELD = "com.fsck.k9.search_field"
+        private const val EXTRA_SEARCH_STARTED_FROM_ACCOUNT = "com.fsck.k9.search_started_from_account"
+        private const val EXTRA_SEARCH_STARTED_FROM_FOLDER = "com.fsck.k9.search_started_from_folder"
 
         private const val STATE_DISPLAY_MODE = "displayMode"
         private const val STATE_MESSAGE_VIEW_ONLY = "messageViewOnly"
@@ -1573,30 +1585,46 @@ open class MessageHomeActivity :
          * @param accountId The account of [folderId].
          * @param folderId The folder to search in, or `null` to search everywhere.
          */
+        /**
+         * @param folder The folder to search in, or `null` to search in all folders of all accounts.
+         * @param startedFrom The folder that was displayed when the user started the search.
+         */
         internal fun createSearchIntent(
             context: Context,
             query: String,
             field: MessageSearchField,
-            accountId: AccountId?,
-            folderId: FolderId?,
+            folder: SearchFolder?,
+            startedFrom: SearchFolder?,
         ): Intent {
-            // If this search was started from a MessageList of a single folder, pass along that folder info
-            // so that we can enable remote search.
-            val appData = if (accountId != null && folderId != null) {
+            val appData = folder?.let {
                 Bundle().apply {
-                    putString(EXTRA_SEARCH_ACCOUNT, accountId.toString())
-                    putString(EXTRA_SEARCH_FOLDER, folderId.toString())
+                    putString(EXTRA_SEARCH_ACCOUNT, folder.accountId.toString())
+                    putString(EXTRA_SEARCH_FOLDER, folder.folderId.toString())
                 }
-            } else {
-                // TODO Handle the case where we're searching from within a search result.
-                null
             }
             return Intent(context, MessageSearchActivity::class.java).apply {
                 action = Intent.ACTION_SEARCH
                 putExtra(SearchManager.QUERY, query)
                 putExtra(SearchManager.APP_DATA, appData)
                 putExtra(EXTRA_SEARCH_FIELD, field.name)
+                startedFrom?.let {
+                    putExtra(EXTRA_SEARCH_STARTED_FROM_ACCOUNT, startedFrom.accountId.toString())
+                    putExtra(EXTRA_SEARCH_STARTED_FROM_FOLDER, startedFrom.folderId.toString())
+                }
             }
+        }
+
+        /**
+         * Returns the folder that was displayed when the user started the search of a [createSearchIntent] Intent.
+         */
+        internal fun getSearchStartedFrom(intent: Intent): SearchFolder? {
+            val accountId = intent.getStringExtra(EXTRA_SEARCH_STARTED_FROM_ACCOUNT)
+            val folderId = intent.getStringExtra(EXTRA_SEARCH_STARTED_FROM_FOLDER)
+            if (accountId == null || folderId == null) return null
+
+            return runCatching {
+                SearchFolder(AccountIdFactory.of(accountId), FolderIdFactory.of(folderId))
+            }.getOrNull()
         }
 
         fun createUnifiedInboxIntent(

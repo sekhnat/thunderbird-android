@@ -19,19 +19,22 @@ import net.thunderbird.components.ui.bolt.atom.chip.ChipFilter
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 /**
- * Lets the user choose which part of the messages to search in.
+ * Lets the user choose in which folder and in which part of the messages to search.
  */
 @Composable
 internal fun SearchFieldBar(
     selected: SearchFieldOption,
     onSelect: (SearchFieldOption) -> Unit,
+    folderMenu: SearchFolderMenu,
+    onFolderSelect: (SearchFolderOption) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val selectedChipRequester = remember { BringIntoViewRequester() }
     LaunchedEffect(selected) {
         // Has no effect before the first layout, which happens after the effect was started
         withFrameNanos {}
-        selectedChipRequester.bringIntoView()
+        // Without a selected field the row starts with the button to choose a folder
+        if (selected != SearchFieldOption.EVERYTHING) selectedChipRequester.bringIntoView()
     }
 
     Surface(modifier = modifier.fillMaxWidth()) {
@@ -41,6 +44,7 @@ internal fun SearchFieldBar(
                 .padding(horizontal = BoltTheme.spacings.double),
             horizontalArrangement = Arrangement.spacedBy(BoltTheme.spacings.default),
         ) {
+            SearchFolderButton(menu = folderMenu, onSelect = onFolderSelect)
             SearchFieldOption.entries.forEach { option ->
                 val isSelected = option == selected
                 ChipFilter(

@@ -60,6 +60,7 @@ import com.fsck.k9.helper.Utility
 import com.fsck.k9.helper.mapToSet
 import com.fsck.k9.mail.AuthType
 import com.fsck.k9.mailstore.LocalStoreProvider
+import com.fsck.k9.search.folderIdsLeftOutOfSearch
 import com.fsck.k9.search.getLegacyAccounts
 import com.fsck.k9.search.isNewMessages
 import com.fsck.k9.search.isUnified
@@ -207,6 +208,10 @@ class LegacyMessageListFragment :
             handleChooseFolderResult(result) { folderId, messages ->
                 move(messages, folderId)
             }
+        }
+    private val chooseFolderForSearchLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
+        registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.CHOOSE)) { result ->
+            if (result != null) replaceSearch(folder = SearchFolder(result.accountId, result.folderId))
         }
     private val chooseFolderForCopyLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
         registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.COPY)) { result ->
@@ -638,6 +643,7 @@ class LegacyMessageListFragment :
             .provide(GeneratedFeatureFlagKey.DISPLAY_IN_APP_NOTIFICATIONS) == FeatureFlagResult.Enabled
         if (!isDisplayInAppNotificationEnabled && !isManualSearch) return
 
+        val searchFolderMenu = createSearchFolderMenu()
         view.findViewById<ComposeView>(R.id.banner_global_compose_view).setContent {
             featureThemeProvider.WithTheme {
                 Column(
@@ -646,7 +652,12 @@ class LegacyMessageListFragment :
                         .onSizeChanged { size -> recyclerView.updatePadding(top = size.height) },
                 ) {
                     if (isManualSearch) {
-                        SearchFieldBar(selected = searchField, onSelect = ::onSearchFieldSelected)
+                        SearchFieldBar(
+                            selected = searchField,
+                            onSelect = ::onSearchFieldSelected,
+                            folderMenu = searchFolderMenu,
+                            onFolderSelect = ::onSearchFolderSelected,
+                        )
                         searchIndexProgressBanner.Content(Modifier)
                     }
                     if (isDisplayInAppNotificationEnabled) {
@@ -1332,20 +1343,33 @@ class LegacyMessageListFragment :
     }
 
     private fun onSearchEverywhere() {
-        replaceSearch(searchField, accountId = null, folderId = null)
+        replaceSearch(folder = null)
     }
 
     private fun onSearchFieldSelected(searchField: SearchFieldOption) {
-        replaceSearch(searchField, localSearch.accountIds.singleOrNull(), localSearch.folderIds.singleOrNull())
+        replaceSearch(searchField = searchField)
     }
 
-    private fun replaceSearch(searchField: SearchFieldOption, accountId: AccountId?, folderId: FolderId?) {
+    private fun onSearchFolderSelected(option: SearchFolderOption) {
+        when (option) {
+            SearchFolderOption.AllFolders -> replaceSearch(folder = null)
+            is SearchFolderOption.SingleFolder -> replaceSearch(folder = option.folder)
+            is SearchFolderOption.ChooseFolder -> chooseFolderForSearchLauncher.launch(
+                ChooseFolderResultContract.Input(accountId = option.accountId),
+            )
+        }
+    }
+
+    private fun replaceSearch(
+        searchField: SearchFieldOption = this.searchField,
+        folder: SearchFolder? = searchFolder,
+    ) {
         val searchIntent = MessageHomeActivity.createSearchIntent(
             context = requireContext(),
             query = localSearch.remoteSearchArguments.orEmpty(),
             field = searchField.field,
-            accountId = accountId,
-            folderId = folderId,
+            folder = folder,
+            startedFrom = MessageHomeActivity.getSearchStartedFrom(requireActivity().intent),
         ).apply {
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -1356,6 +1380,30 @@ class LegacyMessageListFragment :
 
     private val searchField: SearchFieldOption
         get() = SearchFieldOption.of(localSearch.userTextField ?: MessageSearchField.ANY_TEXT)
+
+    private val searchFolder: SearchFolder?
+        get() {
+            val accountId = localSearch.accountIds.singleOrNull() ?: return null
+            val folderId = localSearch.folderIds.singleOrNull() ?: return null
+            return SearchFolder(accountId, folderId)
+        }
+
+    private fun createSearchFolderMenu() = SearchFolderMenu.create(
+        accountNames = accountManager.findAll().associate { it.id to it.profile.name },
+        selected = searchFolder,
+        startedFrom = MessageHomeActivity.getSearchStartedFrom(requireActivity().intent),
+        folderName = ::getFolderNameOrNull,
+    )
+
+    private fun getFolderNameOrNull(folder: SearchFolder): String? {
+        val account = accountManager.findById(folder.accountId) ?: return null
+        return try {
+            getFolderInfoHolder(account, folder.folderId).displayName
+        } catch (e: MessagingException) {
+            logger.warn(tag = logTag, throwable = e) { "Couldn't load the folder of a search" }
+            null
+        }
+    }
 
     private fun onSendPendingMessages() {
         account?.id?.let { messagingController.sendPendingMessages(it, null) }
@@ -2210,8 +2258,14 @@ class LegacyMessageListFragment :
         )
         emptyView.findViewById<MaterialTextView>(R.id.message_list_empty_message).setText(emptyState.messageResId)
         emptyView.findViewById<MaterialTextView>(R.id.message_list_empty_hint).apply {
-            isVisible = emptyState.hintResId != null
-            emptyState.hintResId?.let(::setText)
+            val searchFolderHintResId = MessageListEmptyState.searchFolderHint(
+                isSearch = isManualSearch,
+                isSingleFolder = searchFolder != null,
+                isLeavingOutFolders = accounts.any { it.folderIdsLeftOutOfSearch.isNotEmpty() },
+            )
+            val hintResIds = listOfNotNull(emptyState.hintResId, searchFolderHintResId)
+            isVisible = hintResIds.isNotEmpty()
+            text = hintResIds.joinToString("\n") { getString(it) }
         }
     }
 

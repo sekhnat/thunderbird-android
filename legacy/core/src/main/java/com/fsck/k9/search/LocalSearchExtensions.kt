@@ -12,6 +12,9 @@ import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.LocalMessageSearchType
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.UnifiedFolderSelection
+import net.thunderbird.feature.search.legacy.api.MessageSearchField
+import net.thunderbird.feature.search.legacy.api.SearchAttribute
+import net.thunderbird.feature.search.legacy.api.SearchCondition
 
 val LocalMessageSearch.isUnified: Boolean
     get() = type is LocalMessageSearchType.Unified
@@ -32,15 +35,32 @@ val LocalMessageSearch.isSingleFolder: Boolean
     get() = isSingleAccount && folderIds.size == 1
 
 /**
+ * The folders a search the user started only looks in when the user chose the folder.
+ *
+ * The Inbox is always searched, even if one of the special folders is configured to point to it.
+ */
+val LegacyAccount.folderIdsLeftOutOfSearch: Set<FolderId>
+    get() = setOfNotNull(spamFolderId, trashFolderId) - setOfNotNull(inboxFolderId)
+
+/**
  * Returns the conditions to run this search against [account]'s messages, or `null` if the account doesn't take part.
+ *
+ * A search the user started without choosing a folder leaves out [folderIdsLeftOutOfSearch].
  *
  * @see LocalMessageSearch.conditionsForAccount
  */
 fun LocalMessageSearch.conditionsFor(
     account: LegacyAccount,
     outboxFolderManager: OutboxFolderManager,
-): SearchConditionTreeNode? = conditionsForAccount { role ->
-    account.unifiedFolderIdFor(role, outboxFolderManager)
+): SearchConditionTreeNode? {
+    val conditions = conditionsForAccount { role -> account.unifiedFolderIdFor(role, outboxFolderManager) }
+    if (conditions == null || !isManualSearch || folderIds.isNotEmpty()) return conditions
+
+    return account.folderIdsLeftOutOfSearch.fold(conditions) { node, folderId ->
+        SearchConditionTreeNode.Builder(node)
+            .and(SearchCondition(MessageSearchField.FOLDER, SearchAttribute.NOT_EQUALS, folderId.toString()))
+            .build()
+    }
 }
 
 /**

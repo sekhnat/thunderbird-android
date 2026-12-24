@@ -5,9 +5,11 @@ import android.content.Intent
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.prop
 import com.fsck.k9.activity.MessageHomeActivity.DisplayMode
+import com.fsck.k9.ui.messagelist.SearchFolder
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -163,7 +165,7 @@ class MessageHomeActivityTest {
     }
 
     @Test
-    fun `search intent keeps the field, account and folder`() {
+    fun `search intent keeps the field and folder`() {
         // Arrange
         val accountId = AccountIdFactory.create()
         val folderId = FolderIdFactory.create()
@@ -173,8 +175,8 @@ class MessageHomeActivityTest {
             context = RuntimeEnvironment.getApplication(),
             query = "invoice",
             field = MessageSearchField.TEXT_IN_SUBJECT,
-            accountId = accountId,
-            folderId = folderId,
+            folder = SearchFolder(accountId, folderId),
+            startedFrom = null,
         )
 
         // Assert
@@ -185,5 +187,25 @@ class MessageHomeActivityTest {
             assertThat(appData.getString("com.fsck.k9.search_account")).isEqualTo(accountId.toString())
             assertThat(appData.getString("com.fsck.k9.search_folder")).isEqualTo(folderId.toString())
         }
+        assertThat(MessageHomeActivity.getSearchStartedFrom(testSubject)).isNull()
+    }
+
+    @Test
+    fun `search intent for all folders only keeps where the search was started`() {
+        // Arrange
+        val startedFrom = SearchFolder(AccountIdFactory.create(), FolderIdFactory.create())
+
+        // Act
+        val testSubject = MessageHomeActivity.createSearchIntent(
+            context = RuntimeEnvironment.getApplication(),
+            query = "invoice",
+            field = MessageSearchField.ANY_TEXT,
+            folder = null,
+            startedFrom = startedFrom,
+        )
+
+        // Assert
+        assertThat(testSubject.getBundleExtra(SearchManager.APP_DATA)).isNull()
+        assertThat(MessageHomeActivity.getSearchStartedFrom(testSubject)).isEqualTo(startedFrom)
     }
 }

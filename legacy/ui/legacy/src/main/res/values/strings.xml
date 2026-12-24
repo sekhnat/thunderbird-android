@@ -77,6 +77,14 @@
     <string name="search_action">Search</string>
     <string name="search_everywhere_action">Search everywhere</string>
     <string name="search_results">Search results</string>
+    <!-- Button above the search results to choose in which folder to search. Is displayed while all folders are searched. -->
+    <string name="search_folder_all">All folders</string>
+    <!-- Menu item to search in a single folder. %1$s is the name of the folder, %2$s is the name of its account. -->
+    <string name="search_folder_name_with_account">%1$s (%2$s)</string>
+    <!-- Menu item that opens a list with all folders, to search in one of them -->
+    <string name="search_folder_choose">Choose folder…</string>
+    <!-- Menu item that opens a list with all folders of an account, to search in one of them. %s is the name of the account. -->
+    <string name="search_folder_choose_in_account">Choose folder in %s…</string>
     <!-- Buttons above the search results to choose in which part of the messages to search -->
     <string name="search_field_everything">Everything</string>
     <string name="search_field_subject">Subject</string>
@@ -1175,6 +1183,10 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="message_list_empty_search_body">No results in the text</string>
     <string name="message_list_empty_search_attachments">No results in the names of attachments</string>
     <string name="message_list_empty_search_field_hint">Tap \"Everything\" to search all parts of the messages</string>
+    <!-- Displayed when a search in all folders found nothing. "All folders" is the name of a button, see search_folder_all. -->
+    <string name="message_list_empty_search_all_folders_hint">Spam and Trash weren\'t searched. Tap \"All folders\" to choose a folder</string>
+    <!-- Displayed when a search in a single folder found nothing -->
+    <string name="message_list_empty_search_single_folder_hint">Only one folder was searched. Choose \"All folders\" to search the others too</string>
     <!-- Displayed instead of the message list when a folder is empty because it hasn't been synchronized with the server yet. -->
     <string name="message_list_not_synced">Not synced yet</string>
     <!-- Displayed below "Not synced yet" to explain how to synchronize the folder. -->

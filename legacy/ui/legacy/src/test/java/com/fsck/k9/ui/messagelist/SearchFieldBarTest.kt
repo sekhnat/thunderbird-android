@@ -14,6 +14,7 @@ import app.k9mail.core.ui.compose.testing.setContentWithTheme
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import com.fsck.k9.ui.R
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Test
 
 class SearchFieldBarTest : ComposeTest() {
@@ -38,10 +39,10 @@ class SearchFieldBarTest : ComposeTest() {
     }
 
     @Test
-    fun `should start with the first field in view`() {
+    fun `should start with the folder in view`() {
         setContent(SearchFieldOption.EVERYTHING)
 
-        onNodeWithText(R.string.search_field_everything).assertIsDisplayed()
+        onNodeWithText(R.string.search_folder_all).assertIsDisplayed()
         onNodeWithText(R.string.search_field_attachments).assertIsNotDisplayed()
     }
 
@@ -56,6 +57,8 @@ class SearchFieldBarTest : ComposeTest() {
         SearchFieldBar(
             selected = selected,
             onSelect = { selectedOptions.add(it) },
+            folderMenu = SearchFolderMenu(selected = null, options = persistentListOf(SearchFolderOption.AllFolders)),
+            onFolderSelect = {},
             modifier = Modifier.requiredWidth(120.dp),
         )
     }

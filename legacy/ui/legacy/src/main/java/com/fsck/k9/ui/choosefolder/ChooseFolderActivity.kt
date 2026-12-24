@@ -199,6 +199,7 @@ class ChooseFolderActivity : BaseActivity() {
 
     private fun returnResult(folderId: FolderId, displayName: String) {
         val result = Intent().apply {
+            putExtra(RESULT_ACCOUNT_ID, accountId.toString())
             putExtra(RESULT_SELECTED_FOLDER_ID, folderId.toString())
             putExtra(RESULT_FOLDER_DISPLAY_NAME, displayName)
             putExtra(RESULT_MESSAGE_REFERENCE, messageReference)
@@ -234,6 +235,7 @@ class ChooseFolderActivity : BaseActivity() {
         private const val EXTRA_CURRENT_FOLDER_ID = "currentFolderId"
         private const val EXTRA_SCROLL_TO_FOLDER_ID = "scrollToFolderId"
         private const val EXTRA_MESSAGE_REFERENCE = "messageReference"
+        const val RESULT_ACCOUNT_ID = "accountId"
         const val RESULT_SELECTED_FOLDER_ID = "selectedFolderId"
         const val RESULT_FOLDER_DISPLAY_NAME = "folderDisplayName"
         const val RESULT_MESSAGE_REFERENCE = "messageReference"

@@ -42,6 +42,18 @@ internal enum class MessageListEmptyState(
             }
         }
 
+        /**
+         * Returns the text that explains which folders a search without results didn't look in, or `null` if there
+         * are none.
+         */
+        @StringRes
+        fun searchFolderHint(isSearch: Boolean, isSingleFolder: Boolean, isLeavingOutFolders: Boolean): Int? = when {
+            !isSearch -> null
+            isSingleFolder -> R.string.message_list_empty_search_single_folder_hint
+            isLeavingOutFolders -> R.string.message_list_empty_search_all_folders_hint
+            else -> null
+        }
+
         private fun noResultsIn(searchField: SearchFieldOption) = when (searchField) {
             SearchFieldOption.EVERYTHING -> NO_RESULTS
             SearchFieldOption.SUBJECT -> NO_RESULTS_IN_SUBJECT

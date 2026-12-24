@@ -1,6 +1,7 @@
 package com.fsck.k9.search
 
 import assertk.assertThat
+import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
@@ -13,6 +14,10 @@ import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.UnifiedFolderSettings
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
+import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
+import net.thunderbird.feature.search.legacy.api.MessageSearchField
+import net.thunderbird.feature.search.legacy.api.SearchAttribute
+import net.thunderbird.feature.search.legacy.api.SearchCondition
 import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.Test
 
@@ -153,6 +158,100 @@ class LocalSearchExtensionsTest {
     }
 
     @Test
+    fun `conditionsFor should leave out Spam and Trash when the user searches all folders`() {
+        // Arrange
+        val spamFolderId = FolderIdFactory.create()
+        val trashFolderId = FolderIdFactory.create()
+        val account = createAccount().copy(spamFolderId = spamFolderId, trashFolderId = trashFolderId)
+        val search = createUserSearch()
+
+        // Act
+        val result = search.conditionsFor(account, FakeOutboxFolderManager())
+
+        // Assert
+        assertThat(result.getConditions()).containsExactlyInAnyOrder(
+            USER_CONDITION,
+            SearchCondition(MessageSearchField.FOLDER, SearchAttribute.NOT_EQUALS, spamFolderId.toString()),
+            SearchCondition(MessageSearchField.FOLDER, SearchAttribute.NOT_EQUALS, trashFolderId.toString()),
+        )
+    }
+
+    @Test
+    fun `conditionsFor should not change the search when leaving out folders`() {
+        // Arrange
+        val account = createAccount().copy(spamFolderId = FolderIdFactory.create())
+        val search = createUserSearch()
+
+        // Act
+        search.conditionsFor(account, FakeOutboxFolderManager())
+
+        // Assert
+        assertThat(search.conditions.getConditions()).containsExactlyInAnyOrder(USER_CONDITION)
+    }
+
+    @Test
+    fun `conditionsFor should not leave out folders of an account without Spam and Trash`() {
+        // Arrange
+        val account = createAccount().copy(spamFolderId = null, trashFolderId = null)
+
+        // Act
+        val result = createUserSearch().conditionsFor(account, FakeOutboxFolderManager())
+
+        // Assert
+        assertThat(result.getConditions()).containsExactlyInAnyOrder(USER_CONDITION)
+    }
+
+    @Test
+    fun `conditionsFor should not leave out the Inbox`() {
+        // Arrange
+        val inboxFolderId = FolderIdFactory.create()
+        val account = createAccount().copy(
+            inboxFolderId = inboxFolderId,
+            spamFolderId = null,
+            trashFolderId = inboxFolderId,
+        )
+
+        // Act
+        val result = createUserSearch().conditionsFor(account, FakeOutboxFolderManager())
+
+        // Assert
+        assertThat(result.getConditions()).containsExactlyInAnyOrder(USER_CONDITION)
+    }
+
+    @Test
+    fun `conditionsFor should search in Trash when the user chose it`() {
+        // Arrange
+        val trashFolderId = FolderIdFactory.create()
+        val account = createAccount().copy(spamFolderId = FolderIdFactory.create(), trashFolderId = trashFolderId)
+        val search = createUserSearch().apply {
+            addAccountId(account.id)
+            addAllowedFolder(trashFolderId)
+        }
+
+        // Act
+        val result = search.conditionsFor(account, FakeOutboxFolderManager())
+
+        // Assert
+        assertThat(result.getConditions()).containsExactlyInAnyOrder(
+            USER_CONDITION,
+            SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, trashFolderId.toString()),
+        )
+    }
+
+    @Test
+    fun `conditionsFor should not leave out folders when the search wasn't started by the user`() {
+        // Arrange
+        val account = createAccount().copy(spamFolderId = FolderIdFactory.create())
+        val search = createUserSearch().apply { isManualSearch = false }
+
+        // Act
+        val result = search.conditionsFor(account, FakeOutboxFolderManager())
+
+        // Assert
+        assertThat(result.getConditions()).containsExactlyInAnyOrder(USER_CONDITION)
+    }
+
+    @Test
     fun `folderIdFor should ignore the unified folder settings`() {
         // Arrange
         val sentFolderId = FolderIdFactory.create()
@@ -168,11 +267,22 @@ class LocalSearchExtensionsTest {
         assertThat(result).isEqualTo(sentFolderId)
     }
 
+    private fun createUserSearch() = LocalMessageSearch().apply {
+        isManualSearch = true
+        and(USER_CONDITION)
+    }
+
+    private fun SearchConditionTreeNode?.getConditions() = this?.getLeafSet().orEmpty().map { it.condition }
+
     private fun createAccount(
-        sentFolderId: FolderId?,
+        sentFolderId: FolderId? = null,
         unifiedFolderSettings: UnifiedFolderSettings = UnifiedFolderSettings(),
     ) = FakeLegacyAccount.create(id = AccountIdFactory.create()).copy(
         sentFolderId = sentFolderId,
         folderSettings = AccountFolderSettings(unified = unifiedFolderSettings),
     )
+
+    private companion object {
+        val USER_CONDITION = SearchCondition(MessageSearchField.ANY_TEXT, SearchAttribute.CONTAINS, "invoice")
+    }
 }
