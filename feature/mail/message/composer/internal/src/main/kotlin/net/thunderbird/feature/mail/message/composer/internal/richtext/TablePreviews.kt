@@ -57,17 +57,20 @@ internal class TablePreviews(private val editText: EditText) {
     /**
      * Adds previews for new tables, and removes the ones of tables that no longer exist.
      */
-    fun update(text: Editable) {
+    fun update(text: Editable, defaultSize: Int) {
         val annotations = text.tableAnnotations()
         val spans = text.getSpans(0, text.length, TableSpan::class.java)
-        spans.filter { span -> annotations.none { it === span.annotation } }.forEach { text.removeSpan(it) }
-        annotations.filter { annotation -> spans.none { it.annotation === annotation } }.forEach { annotation ->
+        val currentSpans = spans.filter { span ->
+            span.defaultSize == defaultSize && annotations.any { it === span.annotation }
+        }
+        (spans.toList() - currentSpans.toSet()).forEach { text.removeSpan(it) }
+        annotations.filter { annotation -> currentSpans.none { it.annotation === annotation } }.forEach { annotation ->
             val range = text.rangeOf(annotation)
             val table = annotation.toTable()
             if (table == null) {
                 text.delete(range.start, range.end)
             } else {
-                val span = TableSpan(annotation, table, editText.resources) { availableWidth }
+                val span = TableSpan(annotation, table, defaultSize, editText.resources) { availableWidth }
                 text.setSpan(span, range.start, range.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }

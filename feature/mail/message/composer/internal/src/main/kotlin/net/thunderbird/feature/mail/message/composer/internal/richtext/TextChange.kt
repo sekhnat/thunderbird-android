@@ -43,8 +43,8 @@ internal class TextChange(
     val newRange: TextRange get() = TextRange(start, start + newCount)
 
     private val oldText = text.subSequence(start, start + count).toString()
-    private val oldStyles = InlineStyle.entries.associateWith { style ->
-        (text as? Spanned)?.styleSpans(style, start, start + count).orEmpty().map { (text as Spanned).rangeOf(it) }
+    private val oldFormats = CharacterFormat.entries.associateWith { format ->
+        (text as? Spanned)?.formatRanges(format, start, start + count).orEmpty()
     }
     private val oldLinks = (text as? Spanned)?.links(start, start + count).orEmpty()
 
@@ -52,12 +52,12 @@ internal class TextChange(
      * Restores the formatting of the text that didn't change, and formats the new text like the text it follows or
      * replaces.
      *
-     * @param typingStyles Styles the user switched on or off for the text to be typed.
+     * @param typingFormats Formatting the user changed for the text to be typed.
      * @return The range of the inserted text.
      */
     fun applyFormatting(
         text: Editable,
-        typingStyles: Map<InlineStyle, Boolean>,
+        typingFormats: Map<CharacterFormat, String?>,
         isFormattingEnabled: Boolean,
     ): TextRange {
         val newText = text.subSequence(start, start + newCount).toString()
@@ -70,22 +70,27 @@ internal class TextChange(
         text.cleanUpInsertedSpans(inserted, isFormattingEnabled)
         val isStyledText = text.containsFormatting(inserted)
 
-        InlineStyle.entries.forEach { style ->
-            val ranges = oldStyles.getValue(style)
-            val insertedStyle = when {
-                style in typingStyles -> typingStyles.getValue(style)
-                isReplacement -> ranges.any { inserted.start in it }
-                prefixLength > 0 -> ranges.any { inserted.start - 1 in it }
-                else -> start > 0 && text.hasStyle(style, start - 1, start)
+        CharacterFormat.entries.forEach { format ->
+            val ranges = oldFormats.getValue(format)
+            val insertedFormat = when {
+                format in typingFormats -> typingFormats.getValue(format)
+                isReplacement -> ranges.firstOrNull { inserted.start in it.range }?.value
+                prefixLength > 0 -> ranges.firstOrNull { inserted.start - 1 in it.range }?.value
+                else -> text.formatBefore(format, start)
             }
             retainedRanges(inserted).forEach { retained ->
-                text.restoreStyle(style, retained, ranges)
+                text.restoreFormat(format, retained, ranges)
             }
-            if (!isStyledText) text.setStyle(style, inserted.start, inserted.end, insertedStyle)
+            if (!isStyledText) text.setFormat(format, inserted.start, inserted.end, insertedFormat)
         }
 
         restoreLinks(text, inserted, isReplacement, isStyledText)
         return inserted
+    }
+
+    private fun Spanned.formatBefore(format: CharacterFormat, position: Int): String? {
+        if (position == 0) return null
+        return formatRanges(format, position - 1, position).firstOrNull { position - 1 in it.range }?.value
     }
 
     private fun restoreLinks(text: Editable, inserted: TextRange, isReplacement: Boolean, isStyledText: Boolean) {
@@ -120,16 +125,21 @@ internal class TextChange(
         )
     }
 
-    private fun Spannable.restoreStyle(style: InlineStyle, retained: RetainedRange, oldRanges: List<TextRange>) {
-        val styledRanges = oldRanges.map { retained.translate(it) }.filterNot { it.isEmpty }
+    private fun Spannable.restoreFormat(
+        format: CharacterFormat,
+        retained: RetainedRange,
+        oldRanges: List<FormatRange>,
+    ) {
+        val formattedRanges = oldRanges.map { it.copy(range = retained.translate(it.range)) }
+            .filterNot { it.range.isEmpty }
 
         var position = retained.new.start
-        styledRanges.sortedBy { it.start }.forEach { range ->
-            setStyle(style, position, range.start, isEnabled = false)
-            setStyle(style, range.start, range.end, isEnabled = true)
+        formattedRanges.sortedBy { it.range.start }.forEach { (range, value) ->
+            setFormat(format, position, range.start, value = null)
+            setFormat(format, range.start, range.end, value)
             position = maxOf(position, range.end)
         }
-        setStyle(style, position, retained.new.end, isEnabled = false)
+        setFormat(format, position, retained.new.end, value = null)
     }
 
     private data class RetainedRange(val old: TextRange, val new: TextRange) {
@@ -147,6 +157,7 @@ private fun Spanned.containsFormatting(range: TextRange): Boolean {
     if (range.isEmpty) return false
 
     val spans = InlineStyle.entries.flatMap { styleSpans(it, range.start, range.end) } +
+        attributeAnnotations(range.start, range.end).map { it.second } +
         getSpans(range.start, range.end, URLSpan::class.java)
     return spans.any { isInside(it, range) }
 }
@@ -169,7 +180,7 @@ private fun Spannable.cleanUpInsertedSpans(range: TextRange, isFormattingEnabled
 private fun Spannable.convertPastedSpan(span: Any) {
     val range = rangeOf(span)
     when {
-        span is BlockDecorationSpan -> Unit
+        span is BlockDecorationSpan || span is LineAlignmentSpan -> Unit
 
         span is BulletSpan || span is QuoteSpan -> {
             removeSpan(span)

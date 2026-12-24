@@ -12,7 +12,7 @@ import com.fleeksoft.ksoup.Ksoup
 internal class PastedContent(val text: Spanned, val hasTooLargeTable: Boolean = false)
 
 /**
- * Handles pasted and dropped content with tables. Everything else is left to the system, which ignores tables.
+ * Handles pasted and dropped content with formatting or tables. Plain text is left to the system.
  */
 internal class TablePasteListener(
     private val onPaste: (PastedContent) -> Unit,
@@ -56,7 +56,7 @@ internal class TablePasteListener(
         val html = item.htmlText
         return when {
             text is Spanned && text.hasTables() -> PastedContent(text)
-            html != null && html.contains("<table", ignoreCase = true) -> readHtml(html)
+            html != null -> readHtml(html)
             html == null && text != null -> readTabSeparatedText(text.toString())
             else -> null
         }
@@ -64,7 +64,7 @@ internal class TablePasteListener(
 
     private fun readHtml(html: String): PastedContent? {
         val document = Ksoup.parse(html)
-        val reader = RichTextHtmlReader(StyleSheet.of(document))
+        val reader = RichTextHtmlReader(StyleSheet.of(document), isPasting = true)
         val text = reader.read(document.body())
         return if (text.isEmpty()) null else PastedContent(text, reader.hasTooLargeTable)
     }

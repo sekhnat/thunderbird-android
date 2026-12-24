@@ -4,6 +4,7 @@ import android.text.Spanned
 import android.text.SpannedString
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import net.thunderbird.feature.mail.message.composer.richtext.DefaultTextStyle
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConverter
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,9 +64,9 @@ class SignatureFormatterTest {
 }
 
 internal class FakeRichTextHtmlConverter : RichTextHtmlConverter {
-    override fun toHtml(text: CharSequence): String = "html($text)"
+    override fun toHtml(text: CharSequence, defaultStyle: DefaultTextStyle): String = "html($text)"
     override fun toPlainText(text: CharSequence): String = "text($text)"
-    override fun fromHtml(html: String): Spanned = SpannedString(html)
+    override fun fromHtml(html: String, defaultStyle: DefaultTextStyle): Spanned = SpannedString(html)
     override fun hasFormatting(text: CharSequence): Boolean = false
     override fun isFullySupported(html: String): Boolean = "<table" !in html
 }

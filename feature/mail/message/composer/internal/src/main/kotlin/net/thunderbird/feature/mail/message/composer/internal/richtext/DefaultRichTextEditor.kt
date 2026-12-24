@@ -2,6 +2,7 @@ package net.thunderbird.feature.mail.message.composer.internal.richtext
 
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Typeface
 import android.text.Annotation
 import android.text.Editable
 import android.text.Selection
@@ -13,6 +14,7 @@ import android.text.TextUtils
 import android.text.TextWatcher
 import android.text.style.TabStopSpan
 import android.text.style.URLSpan
+import android.util.TypedValue
 import android.view.ActionMode
 import android.view.View
 import android.view.ViewGroup
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import net.thunderbird.feature.mail.message.composer.internal.R
+import net.thunderbird.feature.mail.message.composer.richtext.DefaultTextStyle
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditor
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConverter
 
@@ -42,14 +45,17 @@ internal class DefaultRichTextEditor(
     private val toolbarContainer: ViewGroup,
     private val converter: RichTextHtmlConverter,
     private val onFormattingChanged: Runnable,
-) : RichTextEditor {
+) : RichTextEditor, RichTextToolbarActions {
     private val _toolbarState = MutableStateFlow(RichTextToolbarState())
     val toolbarState: StateFlow<RichTextToolbarState> = _toolbarState.asStateFlow()
 
     private val text: Editable get() = editText.text
 
-    /** Styles switched on or off without selecting text. They apply to the text typed next. */
-    private val typingStyles = mutableMapOf<InlineStyle, Boolean>()
+    /** Formatting changed without selecting text. It applies to the text typed next. */
+    private val typingFormats = mutableMapOf<CharacterFormat, String?>()
+
+    /** The font without a default one. */
+    private val originalTypeface = editText.typeface
 
     private val tablePreviews = TablePreviews(editText)
 
@@ -93,6 +99,20 @@ internal class DefaultRichTextEditor(
         }
     }
 
+    override var defaultTextStyle: DefaultTextStyle = DefaultTextStyle.NONE
+        set(value) {
+            if (field == value) return
+
+            val oldDefaultSize = defaultSize
+            field = value
+            editText.typeface = value.font?.let { Typeface.create(it.fontFamily, Typeface.NORMAL) } ?: originalTypeface
+            editText.setTextSize(TypedValue.COMPLEX_UNIT_PX, editText.textSize * defaultSize / oldDefaultSize)
+            updateText { normalize(it) }
+            notifyIfFormattingChanged()
+        }
+
+    private val defaultSize: Int get() = defaultTextStyle.size ?: NORMAL_FONT_SIZE
+
     init {
         editText.addTextChangedListener(textWatcher)
         updateText { normalize(it) }
@@ -102,7 +122,7 @@ internal class DefaultRichTextEditor(
     override var isFormattingEnabled: Boolean = true
         set(value) {
             field = value
-            typingStyles.clear()
+            typingFormats.clear()
             toolbarContainer.visibility = if (value) View.VISIBLE else View.GONE
         }
 
@@ -118,14 +138,15 @@ internal class DefaultRichTextEditor(
             updateText { normalize(it) }
         }
 
-    override val hasFormatting: Boolean get() = converter.hasFormatting(text)
+    override val hasFormatting: Boolean
+        get() = converter.hasFormatting(text) || (isFormattingEnabled && defaultTextStyle.isSet && text.isNotBlank())
 
-    override val html: String get() = converter.toHtml(text)
+    override val html: String get() = converter.toHtml(text, defaultTextStyle)
 
     override val plainText: String get() = converter.toPlainText(text)
 
     override fun setHtml(html: String) {
-        val content = converter.fromHtml(html)
+        val content = converter.fromHtml(html, defaultTextStyle)
         textChange = null
         isUpdatingText = true
         try {
@@ -138,19 +159,38 @@ internal class DefaultRichTextEditor(
         hadFormatting = hasFormatting
     }
 
-    fun toggleStyle(style: InlineStyle) {
+    override fun toggleStyle(style: InlineStyle) {
         val selection = selection
         if (selection.isEmpty) {
-            typingStyles[style] = style !in toolbarState.value.styles
-            finishComposingText()
-            updateToolbarState()
+            setTypingFormat(style, if (style in toolbarState.value.styles) null else ENABLED)
         } else {
             val isEnabled = !text.hasStyle(style, selection.start, selection.end)
             changeFormatting { it.setStyle(style, selection.start, selection.end, isEnabled) }
         }
     }
 
-    fun toggleBlockStyle(style: BlockStyle) {
+    override fun setAttribute(attribute: TextAttribute, value: String?) {
+        val selection = selection
+        val newValue = value.takeIf { it != defaultTextStyle.toAttributes()[attribute] }
+        if (selection.isEmpty) {
+            setTypingFormat(attribute, newValue)
+        } else {
+            changeFormatting { it.setAttribute(attribute, selection.start, selection.end, newValue) }
+        }
+    }
+
+    private fun setTypingFormat(format: CharacterFormat, value: String?) {
+        typingFormats[format] = value
+        finishComposingText()
+        updateToolbarState()
+    }
+
+    override fun setAlignment(alignment: TextAlignment) {
+        val selection = selection
+        changeFormatting { it.setAlignment(selection, alignment) }
+    }
+
+    override fun toggleBlockStyle(style: BlockStyle) {
         val selection = selection
         val newStyle = style.takeIf { text.commonBlockStyle(selection) != style }
         changeFormatting { it.setBlockStyle(selection, newStyle, editText.textSize) }
@@ -159,7 +199,7 @@ internal class DefaultRichTextEditor(
     /**
      * Links the selected text, or the whole link the cursor is in. Without either, the URL is inserted as text.
      */
-    fun setLink(url: String?) {
+    override fun setLink(url: String?) {
         val range = linkSelection
         when {
             !range.isEmpty -> changeFormatting { it.setLink(range.start, range.end, url) }
@@ -172,14 +212,15 @@ internal class DefaultRichTextEditor(
         }
     }
 
-    fun clearFormatting() {
-        typingStyles.clear()
+    override fun clearFormatting() {
+        typingFormats.clear()
         val selection = selection
         val range = if (selection.isEmpty) text.lineRanges().first { it.end >= selection.start } else selection
         changeFormatting { text ->
-            InlineStyle.entries.forEach { text.setStyle(it, range.start, range.end, isEnabled = false) }
+            CharacterFormat.entries.forEach { text.setFormat(it, range.start, range.end, value = null) }
             text.setLink(range.start, range.end, url = null)
             text.setBlockStyle(range, style = null, editText.textSize)
+            text.setAlignment(range, alignment = null)
         }
     }
 
@@ -278,15 +319,18 @@ internal class DefaultRichTextEditor(
         tableActionMode?.finish()
         updateText {
             if (change != null) {
-                val inserted = change.applyFormatting(text, typingStyles, isFormattingEnabled)
+                val inserted = change.applyFormatting(text, typingFormats, isFormattingEnabled)
                 restoreTables(text, change)
                 if (!isPasting && change.isEditOf(text)) replaceKeyboardPaste(inserted)
                 endBlockOnEmptyLine(text, inserted)
             }
             normalize(text)
         }
-        typingStyles.clear()
+        typingFormats.clear()
+        notifyIfFormattingChanged()
+    }
 
+    private fun notifyIfFormattingChanged() {
         if (hadFormatting != hasFormatting) {
             hadFormatting = !hadFormatting
             onFormattingChanged.run()
@@ -307,7 +351,9 @@ internal class DefaultRichTextEditor(
         }
         text.normalizeTables(editText.textSize)
         text.normalizeBlocks(editText.textSize)
-        tablePreviews.update(text)
+        text.normalizeAlignments()
+        text.displayAttributes(defaultSize)
+        tablePreviews.update(text, defaultSize)
     }
 
     /**
@@ -363,7 +409,7 @@ internal class DefaultRichTextEditor(
     private fun onSelectionChanged() {
         if (isUpdatingText || textChange != null) return
 
-        typingStyles.clear()
+        typingFormats.clear()
         updateToolbarState()
     }
 
@@ -371,6 +417,10 @@ internal class DefaultRichTextEditor(
         val selection = selection
         _toolbarState.value = RichTextToolbarState(
             styles = InlineStyle.entries.filter { isStyleActive(it, selection) }.toSet(),
+            attributes = TextAttribute.entries.mapNotNull { attribute ->
+                findActiveValue(attribute, selection)?.let { attribute to it }
+            }.toMap(),
+            alignment = text.commonAlignment(selection),
             blockStyle = text.commonBlockStyle(selection),
             linkUrl = currentLink?.url,
         )
@@ -378,11 +428,25 @@ internal class DefaultRichTextEditor(
 
     private fun isStyleActive(style: InlineStyle, selection: TextRange): Boolean {
         return if (selection.isEmpty) {
-            typingStyles[style] ?: (selection.start > 0 && text.hasStyle(style, selection.start - 1, selection.start))
+            if (style in typingFormats) typingFormats[style] != null else text.hasStyle(style, precedingCharacter)
         } else {
-            text.hasStyle(style, selection.start, selection.end)
+            text.hasStyle(style, selection)
         }
     }
+
+    private fun findActiveValue(attribute: TextAttribute, selection: TextRange): String? {
+        val range = if (selection.isEmpty) precedingCharacter else selection
+        val isTyping = selection.isEmpty && attribute in typingFormats
+        val value = if (isTyping) typingFormats[attribute] else text.commonAttribute(attribute, range.start, range.end)
+        val isDefault = isTyping || text.attributeRanges(attribute, range.start, range.end)
+            .none { it.range.start < range.end && it.range.end > range.start }
+        return value ?: if (isDefault) defaultTextStyle.toAttributes()[attribute] else null
+    }
+
+    private val precedingCharacter: TextRange
+        get() = TextRange(maxOf(selection.start - 1, 0), selection.start)
+
+    private fun Editable.hasStyle(style: InlineStyle, range: TextRange) = hasStyle(style, range.start, range.end)
 
     /**
      * Makes the keyboard start a new word, so it doesn't replace the text before the cursor when typing continues.

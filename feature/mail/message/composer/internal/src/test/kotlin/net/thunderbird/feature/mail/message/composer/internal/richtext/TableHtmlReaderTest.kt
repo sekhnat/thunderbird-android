@@ -186,7 +186,7 @@ class TableHtmlReaderTest {
             """<table><tr><td colspan=2 align=center><b>a</b> &lt;b&gt;</td></tr>""" +
                 """<tr><td bgcolor=red>b<br>c</td><td><ul><li>d</li></ul></td></tr></table>""",
         )
-        val table = TableHtmlReader(StyleSheet()).read(document.body().child(0))
+        val table = TableHtmlReader(StyleSheet(), isPasting = true).read(document.body().child(0))
 
         // Act
         val result = read(table!!.toHtml(isCompact = false))
@@ -199,6 +199,6 @@ class TableHtmlReaderTest {
     private fun read(html: String): String? {
         val document = Ksoup.parse(html)
         val table = document.getElementsByTag("table").first()!!
-        return TableHtmlReader(StyleSheet.of(document)).read(table)?.toHtml(isCompact = true)
+        return TableHtmlReader(StyleSheet.of(document), isPasting = true).read(table)?.toHtml(isCompact = true)
     }
 }

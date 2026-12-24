@@ -15,8 +15,14 @@ private val CELLS = setOf("td", "th")
 /**
  * Reads the visible content and the supported formatting of an HTML table. Everything else is dropped, e.g. formulas,
  * comments and hidden cells of spreadsheets.
+ *
+ * @see RichTextHtmlReader
  */
-internal class TableHtmlReader(private val styleSheet: StyleSheet) {
+internal class TableHtmlReader(
+    private val styleSheet: StyleSheet,
+    private val isPasting: Boolean,
+    private val defaultAttributes: Map<TextAttribute, String> = emptyMap(),
+) {
     /**
      * @return `null` if there is nothing to display as a table.
      */
@@ -123,21 +129,27 @@ internal class TableHtmlReader(private val styleSheet: StyleSheet) {
         val headerStyles = if (element.normalName() == "th") setOf(InlineStyle.BOLD) else emptySet()
         val styles = css.foldRight(headerStyles) { properties, styles -> styles.withCss(properties) }
 
-        val textElement = element.findOnlyFormattedElement()
-        val textColor = CellColor.parse(styleSheet.stylesOf(textElement)["color"] ?: textElement.attr("color"))
-            ?: css.firstNotNullOfOrNull { it["color"] }?.let { CellColor.parse(it) }
+        val attributes = css.foldRight(emptyMap<TextAttribute, String>()) { properties, attributes ->
+            attributes.withCss(properties - "color", isInline = false)
+        }
+
+        // Some apps set the text color of a cell there. In other cases it is a part of the text.
+        val textElement = if (isPasting) element.findOnlyFormattedElement() else element
+        val textColor = RgbColor.parse(styleSheet.stylesOf(textElement)["color"] ?: textElement.attr("color"))
+            ?: css.firstNotNullOfOrNull { it["color"] }?.let { RgbColor.parse(it) }
         val fillColor = elements.zip(css).firstNotNullOfOrNull { (parent, properties) ->
-            CellColor.parse(properties["background-color"] ?: properties["background"] ?: parent.attr("bgcolor"))
+            RgbColor.parse(properties["background-color"] ?: properties["background"] ?: parent.attr("bgcolor"))
         }
         val alignment = elements.zip(css).firstNotNullOfOrNull { (parent, properties) ->
             // The attribute of the table is about the position of the table itself.
             val attribute = if (parent.normalName() == "table") "" else parent.attr("align").lowercase()
             // Excel uses the invalid value "general" for cells without an alignment.
             val align = properties["text-align"]?.takeIf { it != "general" } ?: attribute
-            CellAlignment.entries.firstOrNull { it.css == align }
+            TextAlignment.parse(align)
         }
         val cell = TableCell(
-            content = RichTextHtmlReader(styleSheet, isReadingCell = true).read(element, styles),
+            content = RichTextHtmlReader(styleSheet, isPasting, defaultAttributes, isReadingCell = true)
+                .read(element, styles, if (isPasting) emptyMap() else attributes),
             row = 0,
             column = 0,
             alignment = alignment,
@@ -146,7 +158,7 @@ internal class TableHtmlReader(private val styleSheet: StyleSheet) {
     }
 
     /**
-     * Finds the element that contains the whole text of a cell, because some apps set the text color there.
+     * Finds the element that contains the whole text of a cell.
      */
     private fun Element.findOnlyFormattedElement(): Element {
         val child = childNodes().singleOrNull { it !is TextNode || it.getWholeText().isNotBlank() } as? Element
@@ -157,10 +169,10 @@ internal class TableHtmlReader(private val styleSheet: StyleSheet) {
      * Drops colors that look like the default, because these don't work when the message is displayed using a dark
      * theme. For the same reason, a cell with a fill color always needs a text color.
      */
-    private fun TableCell.withColors(textColor: CellColor?, fillColor: CellColor?): TableCell {
-        val hasDefaultText = textColor == null || textColor == CellColor.BLACK
+    private fun TableCell.withColors(textColor: RgbColor?, fillColor: RgbColor?): TableCell {
+        val hasDefaultText = textColor == null || textColor == RgbColor.BLACK
         return when {
-            hasDefaultText && (fillColor == null || fillColor == CellColor.WHITE) -> this
+            hasDefaultText && (fillColor == null || fillColor == RgbColor.WHITE) -> this
             fillColor == null -> copy(textColor = textColor)
             else -> copy(textColor = textColor ?: fillColor.contrastingColor, fillColor = fillColor)
         }

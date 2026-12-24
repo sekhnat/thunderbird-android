@@ -5,14 +5,16 @@ import android.text.Spanned
 /**
  * Converts between the styled text the user edits and the HTML that is put into messages and signatures.
  *
- * Supported are bold, italic, underlined and struck through text, links, bulleted and numbered lists, quotes, and
- * tables.
+ * Supported are bold, italic, underlined and struck through text, fonts, sizes, colors, links, alignment, bulleted and
+ * numbered lists, quotes, and tables.
  */
 interface RichTextHtmlConverter {
     /**
      * Converts [text] to an HTML fragment that only contains supported formatting and safe links.
+     *
+     * @param defaultStyle Used for text without its own font or size.
      */
-    fun toHtml(text: CharSequence): String
+    fun toHtml(text: CharSequence, defaultStyle: DefaultTextStyle = DefaultTextStyle.NONE): String
 
     /**
      * Converts [text] to plain text, using markers for list items, quotes and link targets.
@@ -21,8 +23,10 @@ interface RichTextHtmlConverter {
 
     /**
      * Converts an HTML fragment to styled text. Formatting that isn't supported is dropped.
+     *
+     * @param defaultStyle Text that uses this font or size is not formatted.
      */
-    fun fromHtml(html: String): Spanned
+    fun fromHtml(html: String, defaultStyle: DefaultTextStyle = DefaultTextStyle.NONE): Spanned
 
     fun hasFormatting(text: CharSequence): Boolean
 

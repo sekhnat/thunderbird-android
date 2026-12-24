@@ -25,13 +25,7 @@ internal class DefaultRichTextEditorFactory(
             setContent {
                 val state by editor.toolbarState.collectAsState()
                 themeProvider.WithTheme(darkTheme = isDarkTheme) {
-                    RichTextToolbar(
-                        state = state,
-                        onStyleClick = editor::toggleStyle,
-                        onBlockStyleClick = editor::toggleBlockStyle,
-                        onLinkChange = editor::setLink,
-                        onClearFormattingClick = editor::clearFormatting,
-                    )
+                    RichTextToolbar(state = state, actions = editor)
                 }
             }
         }

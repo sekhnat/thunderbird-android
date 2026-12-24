@@ -167,6 +167,7 @@ import net.thunderbird.feature.mail.message.MessageId;
 import net.thunderbird.feature.mail.message.MessageIdFactory;
 import net.thunderbird.feature.mail.message.composer.attachment.MissingAttachmentDetector;
 import net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundConfirmationDialogFragmentFactory;
+import net.thunderbird.feature.mail.message.composer.richtext.DefaultTextStyle;
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditor;
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditorFactory;
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConverter;
@@ -2020,7 +2021,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         }
 
         RichTextHtmlConverter converter = DI.get(RichTextHtmlConverter.class);
-        if (!converter.hasFormatting(converter.fromHtml(html))) {
+        if (!converter.hasFormatting(converter.fromHtml(html, DefaultTextStyle.NONE))) {
             return false;
         }
 

@@ -40,16 +40,16 @@ private val NAMED_COLORS = mapOf(
 )
 
 /**
- * An opaque color of a table cell.
+ * An opaque color of text or a table cell.
  */
 @JvmInline
-internal value class CellColor private constructor(private val rgb: Int) {
+internal value class RgbColor private constructor(private val rgb: Int) {
     val argb: Int get() = rgb or OPAQUE
 
     val css: String get() = "#" + rgb.toString(HEX_RADIX).padStart(length = 6, '0')
 
     /** Black or white, whichever is easier to read on this color. */
-    val contrastingColor: CellColor get() = if (isDark) WHITE else BLACK
+    val contrastingColor: RgbColor get() = if (isDark) WHITE else BLACK
 
     private val isDark: Boolean
         get() {
@@ -60,32 +60,32 @@ internal value class CellColor private constructor(private val rgb: Int) {
         }
 
     companion object {
-        val BLACK = CellColor(0)
-        val WHITE = CellColor(RGB_MASK)
+        val BLACK = RgbColor(0)
+        val WHITE = RgbColor(RGB_MASK)
 
         /**
          * Finds the first color in a CSS value, e.g. of the `background` property.
          *
          * @return `null` if there is no color, or it is transparent.
          */
-        fun parse(css: String): CellColor? = COLOR_REGEX.findAll(css.lowercase()).firstNotNullOfOrNull { match ->
+        fun parse(css: String): RgbColor? = COLOR_REGEX.findAll(css.lowercase()).firstNotNullOfOrNull { match ->
             val color = match.value
-            NAMED_COLORS[color]?.let { CellColor(it) } ?: parseHex(color) ?: parseRgb(color)
+            NAMED_COLORS[color]?.let { RgbColor(it) } ?: parseHex(color) ?: parseRgb(color)
         }
 
-        private fun parseHex(color: String): CellColor? {
+        private fun parseHex(color: String): RgbColor? {
             val digits = HEX_COLOR_REGEX.matchEntire(color)?.groupValues?.get(1) ?: return null
             val allDigits = if (digits.length == 3) digits.map { "$it$it" }.joinToString("") else digits
-            return CellColor(allDigits.toInt(HEX_RADIX))
+            return RgbColor(allDigits.toInt(HEX_RADIX))
         }
 
-        private fun parseRgb(color: String): CellColor? {
+        private fun parseRgb(color: String): RgbColor? {
             val values = RGB_COLOR_REGEX.matchEntire(color)?.groupValues?.drop(1) ?: return null
             val isTransparent = values.last().toFloatOrNull() == 0f
             val rgb = values.dropLast(1).fold(0) { rgb, component ->
                 (rgb shl COMPONENT_BITS) or (component.toIntOrNull() ?: MAX_COMPONENT).coerceAtMost(MAX_COMPONENT)
             }
-            return CellColor(rgb).takeUnless { isTransparent }
+            return RgbColor(rgb).takeUnless { isTransparent }
         }
     }
 }

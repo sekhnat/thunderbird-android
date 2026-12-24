@@ -15,6 +15,48 @@
     <string name="rich_text_numbered_list_action">Numbered list</string>
     <string name="rich_text_quote_action">Quote</string>
     <string name="rich_text_clear_formatting_action">Clear formatting</string>
+    <!-- Shows or hides the buttons for the font, size, colors and alignment of text. -->
+    <string name="rich_text_text_options_action">Font and colors</string>
+    <string name="rich_text_font_action">Font</string>
+    <string name="rich_text_size_action">Size</string>
+    <!-- Uses the font or size the text has without any formatting. -->
+    <string name="rich_text_default_option">Default</string>
+    <string name="rich_text_text_color_action">Text color</string>
+    <string name="rich_text_highlight_color_action">Highlight color</string>
+    <string name="rich_text_align_left_action">Align left</string>
+    <string name="rich_text_align_center_action">Center</string>
+    <string name="rich_text_align_right_action">Align right</string>
+
+    <!-- Uses the text color of the app that displays the message. -->
+    <string name="rich_text_color_automatic">Automatic</string>
+    <!-- Removes the highlight color. -->
+    <string name="rich_text_color_none">No highlight</string>
+    <string name="rich_text_color_blue">Blue</string>
+    <string name="rich_text_color_bright_green">Bright green</string>
+    <string name="rich_text_color_brown">Brown</string>
+    <string name="rich_text_color_dark_blue">Dark blue</string>
+    <string name="rich_text_color_dark_gray">Dark gray</string>
+    <string name="rich_text_color_dark_green">Dark green</string>
+    <string name="rich_text_color_dark_red">Dark red</string>
+    <string name="rich_text_color_dark_yellow">Dark yellow</string>
+    <string name="rich_text_color_gray">Gray</string>
+    <string name="rich_text_color_green">Green</string>
+    <string name="rich_text_color_light_blue">Light blue</string>
+    <string name="rich_text_color_light_gray">Light gray</string>
+    <string name="rich_text_color_light_green">Light green</string>
+    <string name="rich_text_color_light_orange">Light orange</string>
+    <string name="rich_text_color_light_purple">Light purple</string>
+    <string name="rich_text_color_light_red">Light red</string>
+    <string name="rich_text_color_light_yellow">Light yellow</string>
+    <string name="rich_text_color_magenta">Magenta</string>
+    <string name="rich_text_color_orange">Orange</string>
+    <string name="rich_text_color_pink">Pink</string>
+    <string name="rich_text_color_purple">Purple</string>
+    <string name="rich_text_color_red">Red</string>
+    <string name="rich_text_color_teal">Teal</string>
+    <string name="rich_text_color_turquoise">Turquoise</string>
+    <string name="rich_text_color_yellow">Yellow</string>
+
     <string name="rich_text_link_dialog_title">Link</string>
     <string name="rich_text_link_dialog_address_label">Web or email address</string>
     <string name="rich_text_link_dialog_apply_action">Apply</string>

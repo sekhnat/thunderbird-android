@@ -2,6 +2,7 @@ package net.thunderbird.feature.mail.message.composer.internal.richtext
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -9,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,50 +24,50 @@ import net.thunderbird.components.ui.bolt.atom.icon.Icons
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.feature.mail.message.composer.internal.R
 
+/**
+ * What the user can do using the toolbar. It applies to the selected text, or the text typed next.
+ */
+internal interface RichTextToolbarActions {
+    fun toggleStyle(style: InlineStyle)
+    fun toggleBlockStyle(style: BlockStyle)
+
+    /**
+     * @param value `null` to use the default.
+     */
+    fun setAttribute(attribute: TextAttribute, value: String?)
+    fun setAlignment(alignment: TextAlignment)
+
+    /**
+     * @param url `null` to remove the link.
+     */
+    fun setLink(url: String?)
+    fun clearFormatting()
+}
+
 @Composable
 internal fun RichTextToolbar(
     state: RichTextToolbarState,
-    onStyleClick: (InlineStyle) -> Unit,
-    onBlockStyleClick: (BlockStyle) -> Unit,
-    onLinkChange: (String?) -> Unit,
-    onClearFormattingClick: () -> Unit,
+    actions: RichTextToolbarActions,
     modifier: Modifier = Modifier,
 ) {
     var showLinkDialog by remember { mutableStateOf(false) }
+    var showTextOptions by rememberSaveable { mutableStateOf(false) }
 
     Surface(
         color = BoltTheme.colors.surfaceContainer,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            InlineStyle.entries.forEach { style ->
+        Column {
+            Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 FormatButton(
-                    icon = style.icon,
-                    label = style.label,
-                    isSelected = style in state.styles,
-                    onClick = { onStyleClick(style) },
+                    icon = Icons.Outlined.FormatSize,
+                    label = R.string.rich_text_text_options_action,
+                    isSelected = showTextOptions,
+                    onClick = { showTextOptions = !showTextOptions },
                 )
+                StyleButtons(state, actions, onLinkClick = { showLinkDialog = true })
             }
-            FormatButton(
-                icon = Icons.Outlined.Link,
-                label = R.string.rich_text_link_action,
-                isSelected = state.linkUrl != null,
-                onClick = { showLinkDialog = true },
-            )
-            BlockStyle.entries.forEach { style ->
-                FormatButton(
-                    icon = style.icon,
-                    label = style.label,
-                    isSelected = style == state.blockStyle,
-                    onClick = { onBlockStyleClick(style) },
-                )
-            }
-            FormatButton(
-                icon = Icons.Outlined.FormatClear,
-                label = R.string.rich_text_clear_formatting_action,
-                isSelected = false,
-                onClick = onClearFormattingClick,
-            )
+            if (showTextOptions) TextOptions(state, actions)
         }
     }
 
@@ -74,7 +76,7 @@ internal fun RichTextToolbar(
             currentUrl = state.linkUrl,
             onLinkChange = { url ->
                 showLinkDialog = false
-                onLinkChange(url)
+                actions.setLink(url)
             },
             onDismiss = { showLinkDialog = false },
         )
@@ -82,7 +84,39 @@ internal fun RichTextToolbar(
 }
 
 @Composable
-private fun FormatButton(
+private fun StyleButtons(state: RichTextToolbarState, actions: RichTextToolbarActions, onLinkClick: () -> Unit) {
+    InlineStyle.entries.forEach { style ->
+        FormatButton(
+            icon = style.icon,
+            label = style.label,
+            isSelected = style in state.styles,
+            onClick = { actions.toggleStyle(style) },
+        )
+    }
+    FormatButton(
+        icon = Icons.Outlined.Link,
+        label = R.string.rich_text_link_action,
+        isSelected = state.linkUrl != null,
+        onClick = onLinkClick,
+    )
+    BlockStyle.entries.forEach { style ->
+        FormatButton(
+            icon = style.icon,
+            label = style.label,
+            isSelected = style == state.blockStyle,
+            onClick = { actions.toggleBlockStyle(style) },
+        )
+    }
+    FormatButton(
+        icon = Icons.Outlined.FormatClear,
+        label = R.string.rich_text_clear_formatting_action,
+        isSelected = false,
+        onClick = actions::clearFormatting,
+    )
+}
+
+@Composable
+internal fun FormatButton(
     icon: ImageVector,
     @StringRes label: Int,
     isSelected: Boolean,

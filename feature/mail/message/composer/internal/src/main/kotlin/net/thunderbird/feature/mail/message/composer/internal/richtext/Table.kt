@@ -16,23 +16,26 @@ internal data class Table(val rowCount: Int, val columnCount: Int, val cells: Li
 
     /**
      * @param isCompact Whether to leave out borders and spacing, which are the same for all tables.
+     * @param defaultCss The font and size. They are written to each cell, because some apps ignore the ones around a
+     *   table.
      */
-    fun toHtml(isCompact: Boolean): String = buildString {
+    fun toHtml(isCompact: Boolean, defaultCss: String = ""): String = buildString {
         append(if (isCompact) "<table>" else """<table style="$TABLE_CSS">""")
         append("<tbody>")
         val cellsByRow = cells.groupBy { it.row }
         for (row in 0 until rowCount) {
             append("<tr>")
-            cellsByRow[row]?.forEach { appendCell(it, isCompact) }
+            cellsByRow[row]?.forEach { appendCell(it, isCompact, defaultCss) }
             append("</tr>")
         }
         append("</tbody></table>")
     }
 
-    private fun StringBuilder.appendCell(cell: TableCell, isCompact: Boolean) {
+    private fun StringBuilder.appendCell(cell: TableCell, isCompact: Boolean, defaultCss: String) {
         val css = listOfNotNull(
             CELL_CSS.takeUnless { isCompact },
-            cell.alignment?.let { "text-align:${it.css}" },
+            defaultCss.takeUnless { it.isEmpty() },
+            cell.alignment?.toCss(),
             cell.textColor?.let { "color:${it.css}" },
             cell.fillColor?.let { "background-color:${it.css}" },
         )
@@ -63,13 +66,7 @@ internal data class TableCell(
     val column: Int,
     val rowSpan: Int = 1,
     val columnSpan: Int = 1,
-    val alignment: CellAlignment? = null,
-    val textColor: CellColor? = null,
-    val fillColor: CellColor? = null,
+    val alignment: TextAlignment? = null,
+    val textColor: RgbColor? = null,
+    val fillColor: RgbColor? = null,
 )
-
-internal enum class CellAlignment(val css: String) {
-    LEFT("left"),
-    CENTER("center"),
-    RIGHT("right"),
-}

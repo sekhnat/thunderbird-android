@@ -9,7 +9,7 @@ import android.text.style.StyleSpan
 import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 
-internal enum class InlineStyle(val htmlTag: String) {
+internal enum class InlineStyle(val htmlTag: String) : CharacterFormat {
     BOLD("b"),
     ITALIC("i"),
     UNDERLINE("u"),

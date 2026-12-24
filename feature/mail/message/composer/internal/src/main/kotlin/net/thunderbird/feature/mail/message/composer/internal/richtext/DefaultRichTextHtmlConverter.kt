@@ -6,9 +6,10 @@ import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.safety.Safelist
+import net.thunderbird.feature.mail.message.composer.richtext.DefaultTextStyle
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConverter
 
-private val INLINE_ELEMENTS = arrayOf("a", "b", "strong", "i", "em", "u", "ins", "s", "strike", "del", "br")
+private val INLINE_ELEMENTS = arrayOf("a", "b", "strong", "i", "em", "u", "ins", "s", "strike", "del", "span", "br")
 private val LIST_ELEMENTS = arrayOf("ul", "ol")
 private val BLOCK_ELEMENTS = arrayOf("div", "blockquote", "li", *LIST_ELEMENTS)
 private val TABLE_ELEMENTS = arrayOf("table", "tbody", "tr", "td")
@@ -18,6 +19,9 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
         .addTags(*INLINE_ELEMENTS, *BLOCK_ELEMENTS, *TABLE_ELEMENTS)
         .addAttributes(":all", "dir")
         .addAttributes("a", "href")
+        .addAttributes("span", "style")
+        .addAttributes("div", "style")
+        .addAttributes("li", "style")
         .addAttributes("blockquote", "style")
         .addAttributes("table", "style")
         .addAttributes("td", "style", "colspan", "rowspan")
@@ -25,10 +29,10 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
 
     private val outputSettings = Document.OutputSettings().prettyPrint(false)
 
-    override fun toHtml(text: CharSequence): String {
+    override fun toHtml(text: CharSequence, defaultStyle: DefaultTextStyle): String {
         if (text.isEmpty()) return ""
 
-        val html = RichTextHtmlWriter(text).write()
+        val html = RichTextHtmlWriter(text, defaultStyle.toAttributes().toCss()).write()
         return Ksoup.clean(bodyHtml = html, safelist = safelist, baseUri = "", outputSettings = outputSettings)
     }
 
@@ -51,15 +55,23 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
         }
     }
 
-    override fun fromHtml(html: String): Spanned = RichTextHtmlReader().read(html)
+    override fun fromHtml(html: String, defaultStyle: DefaultTextStyle): Spanned {
+        return RichTextHtmlReader(defaultAttributes = defaultStyle.toAttributes()).read(html)
+    }
 
     override fun hasFormatting(text: CharSequence): Boolean {
         if (text !is Spanned || text.isEmpty()) return false
 
         return InlineStyle.entries.any { text.styleSpans(it, 0, text.length).isNotEmpty() } ||
             text.links(0, text.length).isNotEmpty() ||
+            text.hasAttributes() ||
             text.hasTables() ||
-            (text.hasBlocks() && text.lineRanges().any { !it.isEmpty && text.blockStyleAt(it.start) != null })
+            text.hasFormattedLines()
+    }
+
+    private fun Spanned.hasFormattedLines(): Boolean {
+        return (hasBlocks() || hasAlignments()) &&
+            lineRanges().any { !it.isEmpty && (blockStyleAt(it.start) != null || alignmentAt(it.start) != null) }
     }
 
     override fun isFullySupported(html: String): Boolean {
@@ -73,6 +85,7 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
         return when (element.normalName()) {
             in INLINE_ELEMENTS -> parent !in LIST_ELEMENTS
             "li" -> parent in LIST_ELEMENTS
+            "div" -> parent == "body" || parent == "div" || parent == "blockquote"
             in BLOCK_ELEMENTS -> parent == "body" || parent == "div"
             else -> false
         }
@@ -81,7 +94,23 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
     private fun isSupportedAttribute(element: Element, name: String, value: String): Boolean = when (name) {
         "dir" -> value == "auto"
         "href" -> element.normalName() == "a" && LinkUrl.isSafe(value)
-        "style" -> element.normalName() == "blockquote" && value == QUOTE_CSS
+        "style" -> isSupportedStyle(element, value)
+        else -> false
+    }
+
+    /**
+     * Other styles could be written differently, so only the ones this class writes are supported.
+     */
+    private fun isSupportedStyle(element: Element, value: String): Boolean = when (element.normalName()) {
+        "blockquote" -> value == QUOTE_CSS
+
+        "div", "li" -> value == TextAlignment.CENTER.toCss() || value == TextAlignment.RIGHT.toCss()
+
+        "span" -> {
+            val css = StyleSheet().stylesOf(element)
+            emptyMap<TextAttribute, String>().withCss(css, isInline = true).withoutDefaults(emptyMap()).toCss() == value
+        }
+
         else -> false
     }
 

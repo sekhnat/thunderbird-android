@@ -327,12 +327,35 @@ class TablePasteTest {
     }
 
     @Test
-    fun `should leave content without a table to the system`() {
+    fun `should keep the formatting of pasted text but not its look`() {
         // Act
-        pasteHtml("<b>one</b>")
+        pasteHtml(
+            """<p style="font-family:Verdana;font-size:20pt;text-align:center"><b>one</b> """ +
+                """<span style="color:red;background:yellow;font-style:italic">two</span></p>""" +
+                """<ol><li><a href="https://domain.example/">three</a></li></ol>""" +
+                """<img src="https://domain.example/tracker.png">""",
+        )
 
         // Assert
-        assertThat(testSubject.html).isEqualTo("""<div dir="auto"><b>one</b></div>""")
+        assertThat(testSubject.html).isEqualTo(
+            """<div dir="auto"><b>one</b> <i>two</i></div>""" +
+                """<ol dir="auto"><li><a href="https://domain.example/">three</a></li></ol>""",
+        )
+    }
+
+    @Test
+    fun `should keep the look of text copied in the editor`() {
+        // Arrange
+        val html = """<div dir="auto"><span style="color:#ff0000">one</span></div>"""
+        testSubject.setHtml(html)
+        val clip = ClipData.newPlainText("", writeAndReadParcel(editText.text))
+        editText.text.clear()
+
+        // Act
+        editText.text.insert(0, clip.getItemAt(0).text)
+
+        // Assert
+        assertThat(testSubject.html).isEqualTo(html)
     }
 
     @Test

@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Build
 import android.text.Annotation
+import android.text.SpannableString
 import android.text.TextPaint
 import android.text.style.ReplacementSpan
 import net.thunderbird.feature.mail.message.composer.internal.R
@@ -14,10 +15,12 @@ import net.thunderbird.feature.mail.message.composer.internal.R
  */
 internal class TableSpan(
     val annotation: Annotation,
-    private val table: Table,
+    table: Table,
+    val defaultSize: Int,
     private val resources: Resources,
     private val availableWidth: () -> Int,
 ) : ReplacementSpan() {
+    private val table = table.withDisplayedAttributes()
     private var preview: TablePreview? = null
 
     init {
@@ -58,6 +61,14 @@ internal class TableSpan(
         canvas.translate(x, (y - preview.height).toFloat())
         preview.draw(canvas, paint)
         canvas.restore()
+    }
+
+    private fun Table.withDisplayedAttributes(): Table {
+        return copy(
+            cells = cells.map { cell ->
+                cell.copy(content = SpannableString(cell.content).apply { displayAttributes(defaultSize) })
+            },
+        )
     }
 
     private fun getPreview(paint: Paint): TablePreview {

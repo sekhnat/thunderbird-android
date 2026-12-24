@@ -43,7 +43,7 @@ internal fun Spanned.tableAt(position: Int): Table? = tableAnnotations(position,
  */
 internal fun Annotation.toTable(): Table? {
     val element = Ksoup.parseBodyFragment(value).getElementsByTag("table").firstOrNull() ?: return null
-    return TableHtmlReader(StyleSheet()).read(element)
+    return TableHtmlReader(StyleSheet(), isPasting = false).read(element)
 }
 
 /**

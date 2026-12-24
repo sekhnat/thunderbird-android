@@ -10,34 +10,47 @@ private const val OBJECT_REPLACEMENT_CHARACTER = '\uFFFC'
 
 /**
  * Writes styled text as HTML fragment.
+ *
+ * @param defaultCss The font and size of text without its own formatting.
  */
-internal class RichTextHtmlWriter(text: CharSequence) {
+internal class RichTextHtmlWriter(text: CharSequence, private val defaultCss: String = "") {
     private val text: Spanned = text as? Spanned ?: SpannedString(text)
     private val html = StringBuilder()
     private var isPreviousCharacterSpace = false
 
     fun write(): String {
-        val lines = text.lineRanges().map { Line(it, text.blockStyleAt(it.start), text.tableAt(it.start)) }
+        if (defaultCss.isNotEmpty()) html.append("""<div style="$defaultCss">""")
+        writeLines()
+        if (defaultCss.isNotEmpty()) html.append("</div>")
+        return html.toString()
+    }
+
+    private fun writeLines() {
+        val lines = text.lineRanges().map { line ->
+            Line(line, text.blockStyleAt(line.start), text.alignmentAt(line.start), text.tableAt(line.start))
+        }
         var index = 0
         while (index < lines.size) {
             val line = lines[index]
             if (line.table == null) {
-                val block = lines.drop(index).takeWhile { it.table == null && it.style == line.style }.map { it.range }
+                val block = lines.drop(index).takeWhile { it.table == null && it.style == line.style }
                 appendBlock(line.style, block)
                 index += block.size
             } else {
-                html.append(line.table.toHtml(isCompact = false))
+                html.append(line.table.toHtml(isCompact = false, defaultCss))
                 index++
             }
         }
-        return html.toString()
     }
 
     /**
      * Writes the content of a table cell. Unlike [write], doesn't add an element around text without lists and quotes.
      */
     fun writeCell(): String {
-        if (text.hasBlocks()) return write()
+        if (text.hasBlocks()) {
+            writeLines()
+            return html.toString()
+        }
 
         text.lineRanges().forEachIndexed { index, line ->
             if (index > 0) html.append("<br>")
@@ -46,7 +59,7 @@ internal class RichTextHtmlWriter(text: CharSequence) {
         return html.toString()
     }
 
-    private fun appendBlock(style: BlockStyle?, lines: List<TextRange>) {
+    private fun appendBlock(style: BlockStyle?, lines: List<Line>) {
         when (style) {
             BlockStyle.BULLETED_LIST -> appendList("ul", lines)
 
@@ -54,35 +67,45 @@ internal class RichTextHtmlWriter(text: CharSequence) {
 
             BlockStyle.QUOTE -> {
                 html.append("""<blockquote dir="auto" style="$QUOTE_CSS">""")
-                appendLines(lines)
+                if (lines.all { it.alignment == null }) appendLines(lines) else appendAlignedLines(lines)
                 html.append("</blockquote>")
             }
 
-            null -> {
-                html.append("""<div dir="auto">""")
-                appendLines(lines)
-                html.append("</div>")
-            }
+            null -> appendAlignedLines(lines)
         }
     }
 
-    private fun appendList(tag: String, lines: List<TextRange>) {
+    private fun appendList(tag: String, lines: List<Line>) {
         html.append("""<$tag dir="auto">""")
         lines.forEach { line ->
-            html.append("<li>")
-            appendLine(line)
+            html.append("<li${line.alignment.toStyleAttribute()}>")
+            appendLine(line.range)
             html.append("</li>")
         }
         html.append("</$tag>")
     }
 
-    private fun appendLines(lines: List<TextRange>) {
+    private fun appendAlignedLines(lines: List<Line>) {
+        var index = 0
+        while (index < lines.size) {
+            val alignment = lines[index].alignment
+            val alignedLines = lines.drop(index).takeWhile { it.alignment == alignment }
+            html.append("""<div dir="auto"${alignment.toStyleAttribute()}>""")
+            appendLines(alignedLines)
+            html.append("</div>")
+            index += alignedLines.size
+        }
+    }
+
+    private fun TextAlignment?.toStyleAttribute() = if (this == null) "" else """ style="${toCss()}""""
+
+    private fun appendLines(lines: List<Line>) {
         lines.forEachIndexed { index, line ->
             if (index > 0) html.append("<br>")
-            appendLine(line)
+            appendLine(line.range)
         }
         // A line break at the end of a block is not displayed, so an empty last line needs its own.
-        if (lines.last().isEmpty) html.append("<br>")
+        if (lines.last().range.isEmpty) html.append("<br>")
     }
 
     private fun appendLine(line: TextRange) {
@@ -118,9 +141,9 @@ internal class RichTextHtmlWriter(text: CharSequence) {
      * Splits a line at all positions where the formatting changes.
      */
     private fun findSegments(line: TextRange, links: List<LinkRange>): List<TextRange> {
-        val styleRanges = InlineStyle.entries
-            .flatMap { style -> text.styleSpans(style, line.start, line.end) }
-            .map { text.rangeOf(it) }
+        val styleRanges = CharacterFormat.entries
+            .flatMap { format -> text.formatRanges(format, line.start, line.end) }
+            .map { it.range }
         return (styleRanges + links.map { it.range } + line)
             .flatMap { listOf(it.start, it.end) }
             .map { it.coerceIn(line.start, line.end) }
@@ -131,9 +154,14 @@ internal class RichTextHtmlWriter(text: CharSequence) {
 
     private fun findTags(segment: TextRange, links: List<LinkRange>): List<Tag> {
         val link = links.firstOrNull { segment.start in it.range }
+        val attributes = TextAttribute.entries.mapNotNull { attribute ->
+            text.commonAttribute(attribute, segment.start, segment.end)?.let { attribute to it }
+        }.toMap()
         val styles = InlineStyle.entries.filter { text.hasStyle(it, segment.start, segment.end) }
-        return listOfNotNull(link?.let { Tag("a", """ href="${encodeAttribute(it.url)}"""") }) +
-            styles.map { Tag(it.htmlTag) }
+        return listOfNotNull(
+            link?.let { Tag("a", """ href="${encodeAttribute(it.url)}"""") },
+            attributes.toCss().ifEmpty { null }?.let { css -> Tag("span", """ style="$css"""") },
+        ) + styles.map { Tag(it.htmlTag) }
     }
 
     private fun appendEncoded(range: TextRange) {
@@ -155,7 +183,12 @@ internal class RichTextHtmlWriter(text: CharSequence) {
         return value.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;")
     }
 
-    private class Line(val range: TextRange, val style: BlockStyle?, val table: Table?)
+    private class Line(
+        val range: TextRange,
+        val style: BlockStyle?,
+        val alignment: TextAlignment?,
+        val table: Table?,
+    )
 
     private data class Tag(val name: String, val attributes: String = "") {
         val openingTag get() = "<$name$attributes>"

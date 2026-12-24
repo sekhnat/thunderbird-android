@@ -17,6 +17,12 @@ interface RichTextEditor {
      */
     var isTableSupportEnabled: Boolean
 
+    /**
+     * The font and size of text without its own ones. If it is set, all text counts as formatted while
+     * [isFormattingEnabled] is `true`.
+     */
+    var defaultTextStyle: DefaultTextStyle
+
     val hasFormatting: Boolean
 
     /**

@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.os.Parcel
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.TextPaint
 import android.text.TextUtils
 import android.text.style.BulletSpan
 import android.text.style.ForegroundColorSpan
@@ -21,6 +22,8 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import net.thunderbird.feature.mail.message.composer.richtext.DefaultTextStyle
+import net.thunderbird.feature.mail.message.composer.richtext.TextFont
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -345,6 +348,156 @@ class DefaultRichTextEditorTest {
         assertThat(decorationNumbers()).containsExactly(1)
         editText.setSelection(1)
         assertThat(testSubject.toolbarState.value.styles.contains(InlineStyle.BOLD)).isTrue()
+    }
+
+    @Test
+    fun `should use the chosen font, size and color for the text typed next`() {
+        // Arrange
+        type("one ")
+
+        // Act
+        testSubject.setAttribute(TextAttribute.SIZE, "20")
+        testSubject.setAttribute(TextAttribute.COLOR, "#ff0000")
+        type("two")
+        testSubject.setAttribute(TextAttribute.SIZE, null)
+        type("!")
+
+        // Assert
+        assertThat(testSubject.html).isEqualTo(
+            """<div dir="auto">one <span style="font-size:20pt;color:#ff0000">two</span>""" +
+                """<span style="color:#ff0000">!</span></div>""",
+        )
+        assertThat(testSubject.toolbarState.value.attributes).isEqualTo(mapOf(TextAttribute.COLOR to "#ff0000"))
+    }
+
+    @Test
+    fun `should change the color of a part of the text`() {
+        // Arrange
+        testSubject.setHtml("""<span style="color:#ff0000">one two three</span>""")
+        editText.setSelection(4, 7)
+
+        // Act
+        testSubject.setAttribute(TextAttribute.COLOR, "#0070c0")
+
+        // Assert
+        assertThat(testSubject.html).isEqualTo(
+            """<div dir="auto"><span style="color:#ff0000">one </span><span style="color:#0070c0">two</span>""" +
+                """<span style="color:#ff0000"> three</span></div>""",
+        )
+        assertThat(displayedAttributes()).containsExactly("#ff0000 0-4", "#0070c0 4-7", "#ff0000 7-13")
+    }
+
+    @Test
+    fun `should keep the font when the keyboard replaces a word`() {
+        // Arrange
+        testSubject.setHtml("""one <span style="font-size:20pt">tow</span>""")
+
+        // Act
+        editText.text.replace(4, 7, "two")
+
+        // Assert
+        assertThat(testSubject.html)
+            .isEqualTo("""<div dir="auto">one <span style="font-size:20pt">two</span></div>""")
+    }
+
+    @Test
+    fun `should align lines and continue the alignment on the next line`() {
+        // Arrange
+        type("one\ntwo")
+
+        // Act
+        testSubject.setAlignment(TextAlignment.CENTER)
+        type("\nthree")
+
+        // Assert
+        assertThat(testSubject.html)
+            .isEqualTo("""<div dir="auto">one</div><div dir="auto" style="text-align:center">two<br>three</div>""")
+        assertThat(testSubject.toolbarState.value.alignment).isEqualTo(TextAlignment.CENTER)
+    }
+
+    @Test
+    fun `should remove the alignment when aligning to the left`() {
+        // Arrange
+        testSubject.setHtml("""<div style="text-align:right">one</div>""")
+
+        // Act
+        testSubject.setAlignment(TextAlignment.LEFT)
+
+        // Assert
+        assertThat(testSubject.html).isEqualTo("""<div dir="auto">one</div>""")
+        assertThat(testSubject.hasFormatting).isFalse()
+    }
+
+    @Test
+    fun `text should count as formatted when there is a default font`() {
+        // Arrange
+        testSubject.defaultTextStyle = DefaultTextStyle(TextFont.GEORGIA, size = 18)
+        val hasFormattingWithoutText = testSubject.hasFormatting
+
+        // Act
+        type("one")
+
+        // Assert
+        assertThat(hasFormattingWithoutText).isFalse()
+        assertThat(testSubject.hasFormatting).isTrue()
+        assertThat(formattingChangeCount).isEqualTo(1)
+        assertThat(testSubject.html)
+            .isEqualTo("""<div style="font-family:Georgia,serif;font-size:18pt"><div dir="auto">one</div></div>""")
+        assertThat(testSubject.toolbarState.value.attributes)
+            .isEqualTo(mapOf(TextAttribute.FONT to "GEORGIA", TextAttribute.SIZE to "18"))
+    }
+
+    @Test
+    fun `the default font should not count as formatting while formatting is disabled`() {
+        // Arrange
+        testSubject.defaultTextStyle = DefaultTextStyle(TextFont.GEORGIA)
+        type("one")
+
+        // Act
+        testSubject.isFormattingEnabled = false
+
+        // Assert
+        assertThat(testSubject.hasFormatting).isFalse()
+    }
+
+    @Test
+    fun `text should be displayed in the default size`() {
+        // Arrange
+        editText.setTextSize(TypedValue.COMPLEX_UNIT_PX, 20f)
+        val testSubject = DefaultRichTextEditor(editText, toolbarContainer, DefaultRichTextHtmlConverter()) {}
+
+        // Act
+        testSubject.defaultTextStyle = DefaultTextStyle(size = 18)
+        testSubject.setHtml("""<span style="font-size:36pt">one</span>""")
+
+        // Assert
+        assertThat(editText.textSize).isEqualTo(30f)
+        val paint = TextPaint().apply { textSize = editText.textSize }
+        editText.text.getSpans(0, 3, TextAttributeSpan::class.java).single().updateMeasureState(paint)
+        assertThat(paint.textSize).isEqualTo(60f)
+    }
+
+    @Test
+    fun `fonts, colors and alignment should survive the system saving and restoring the text`() {
+        // Arrange
+        val html =
+            """<div dir="auto" style="text-align:center"><span style="font-family:Georgia,serif">a</span></div>""" +
+                """<div dir="auto"><span style="color:#000000;background-color:#ffff00">b</span></div>"""
+        testSubject.setHtml(html)
+
+        // Act
+        editText.setText(writeAndReadParcel(editText.text))
+
+        // Assert
+        assertThat(testSubject.html).isEqualTo(html)
+        assertThat(displayedAttributes()).containsExactly("GEORGIA 0-1", "#ffff00 2-3")
+    }
+
+    private fun displayedAttributes(): List<String> {
+        val text = editText.text
+        return text.getSpans(0, text.length, TextAttributeSpan::class.java)
+            .sortedBy { text.getSpanStart(it) }
+            .map { "${it.annotation.value} ${text.getSpanStart(it)}-${text.getSpanEnd(it)}" }
     }
 
     private fun type(text: String) {

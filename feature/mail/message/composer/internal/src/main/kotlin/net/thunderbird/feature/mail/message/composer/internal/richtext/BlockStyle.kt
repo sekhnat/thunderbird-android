@@ -76,7 +76,7 @@ internal fun Spanned.commonBlockStyle(selection: TextRange): BlockStyle? {
     return lineRanges().filter { it.isTouchedBy(selection) }.map { blockStyleAt(it.start) }.distinct().singleOrNull()
 }
 
-private fun TextRange.isTouchedBy(selection: TextRange) = start <= selection.end && end >= selection.start
+internal fun TextRange.isTouchedBy(selection: TextRange) = start <= selection.end && end >= selection.start
 
 private fun Spanned.blockAnnotations(start: Int, end: Int): List<Annotation> {
     return getSpans(start, end, Annotation::class.java).filter { it.key == BLOCK_ANNOTATION_KEY }

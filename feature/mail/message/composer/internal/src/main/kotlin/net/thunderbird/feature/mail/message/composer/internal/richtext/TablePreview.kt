@@ -119,16 +119,10 @@ internal class TablePreview(
         text: CharSequence,
         paint: TextPaint,
         width: Int,
-        alignment: CellAlignment?,
+        alignment: TextAlignment?,
     ): StaticLayout {
         return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-            .setAlignment(
-                when (alignment) {
-                    CellAlignment.CENTER -> Layout.Alignment.ALIGN_CENTER
-                    CellAlignment.RIGHT -> Layout.Alignment.ALIGN_OPPOSITE
-                    CellAlignment.LEFT, null -> Layout.Alignment.ALIGN_NORMAL
-                },
-            )
+            .setAlignment((alignment ?: TextAlignment.LEFT).layoutAlignment)
             .setMaxLines(MAX_CELL_LINES)
             .setEllipsize(TextUtils.TruncateAt.END)
             .build()
