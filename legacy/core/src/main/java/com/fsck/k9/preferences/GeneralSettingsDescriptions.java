@@ -363,6 +363,9 @@ class GeneralSettingsDescriptions {
         s.put("groupMessagesByDate", Settings.versions(
             new V(118, new BooleanSetting(DISPLAY_SETTINGS_DEFAULT_IS_GROUP_MESSAGES_BY_DATE))
         ));
+        s.put("messageColorRules", Settings.versions(
+            new V(118, new StringSetting(""))
+        ));
         s.put("savedSearches", Settings.versions(
             new V(118, new StringSetting(""))
         ));

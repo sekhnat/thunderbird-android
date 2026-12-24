@@ -22,6 +22,7 @@ dependencies {
     implementation(projects.core.android.common)
     implementation(projects.core.preference.api)
     implementation(projects.core.ui.compose.common)
+    implementation(projects.core.ui.navigation)
     implementation(projects.core.ui.theme.api)
     implementation(projects.feature.mail.account.api)
     implementation(projects.feature.mail.folder.api)

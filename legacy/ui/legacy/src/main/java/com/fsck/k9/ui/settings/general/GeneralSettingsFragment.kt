@@ -102,6 +102,7 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
             }
         launchOnClick("remote_feature_flag", FeatureLauncherTarget.RemoteFeatureFlag)
         launchOnClick("privacy_address_suggestions", FeatureLauncherTarget.AddressList)
+        launchOnClick("message_color_rules", FeatureLauncherTarget.MessageColorRules)
         launchOnClick("search_index", FeatureLauncherTarget.SearchIndex)
         findPreference<ListPreference>("download_location")?.let(downloadLocationPreferenceBinder::bind)
         findPreference<ListPreference>("send_delay")?.let(SendDelayPreferenceBinder(resources)::bind)

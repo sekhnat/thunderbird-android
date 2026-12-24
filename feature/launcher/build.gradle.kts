@@ -24,6 +24,7 @@ dependencies {
     implementation(projects.feature.funding.api)
     implementation(projects.feature.mail.addressList.api)
     implementation(projects.feature.mail.download.api)
+    implementation(projects.feature.mail.message.list.api)
     implementation(projects.feature.mail.outlookImport.api)
     implementation(projects.feature.search.index.api)
     implementation(projects.feature.debugSettings)

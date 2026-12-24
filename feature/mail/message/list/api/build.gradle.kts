@@ -14,6 +14,7 @@ dependencies {
     implementation(projects.core.featureflag)
     implementation(projects.core.preference.api)
     implementation(projects.core.ui.compose.common)
+    implementation(projects.core.ui.navigation)
     implementation(projects.feature.account.api)
     implementation(projects.feature.mail.account.api)
     implementation(projects.feature.mail.folder.api)

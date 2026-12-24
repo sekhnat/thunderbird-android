@@ -334,6 +334,12 @@
                 android:title="@string/general_settings_group_by_date_title"
                 />
 
+            <Preference
+                android:key="message_color_rules"
+                android:summary="@string/general_settings_message_color_rules_summary"
+                android:title="@string/general_settings_message_color_rules_title"
+                />
+
             <CheckBoxPreference
                 android:key="messagelist_show_filter_buttons"
                 android:summary="@string/general_settings_show_filter_buttons_summary"

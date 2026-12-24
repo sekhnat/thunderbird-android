@@ -16,6 +16,7 @@ import android.widget.TextView
 import androidx.annotation.DimenRes
 import androidx.constraintlayout.widget.Guideline
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.isVisible
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
@@ -33,6 +34,9 @@ import java.util.Locale
 import kotlin.math.max
 import net.thunderbird.core.preference.display.visualSettings.message.list.UiDensity
 import net.thunderbird.feature.mail.message.list.R as MessageListR
+
+/** How strong the color of a rule is, so the text stays readable. */
+private const val RULE_COLOR_RATIO = 0.22f
 
 @Suppress("TooManyFunctions")
 class MessageViewHolder(
@@ -114,7 +118,7 @@ class MessageViewHolder(
             if (appearance.showContactPicture && contactPictureView.isVisible) {
                 setContactPicture(contactPictureView, displayAddress)
             }
-            itemView.setBackgroundColor(selectBackgroundColor(isSelected, isRead, isActive))
+            itemView.setBackgroundColor(selectBackgroundColor(isSelected, isRead, isActive, ruleColor))
             updateWithThreadCount(displayThreadCount)
             val beforePreviewText = if (appearance.senderAboveSubject) subject else displayName
             val messageStringBuilder = SpannableStringBuilder(beforePreviewText)
@@ -268,11 +272,18 @@ class MessageViewHolder(
         }
     }
 
-    private fun selectBackgroundColor(selected: Boolean, read: Boolean, active: Boolean): Int {
-        val backGroundAsReadIndicator = appearance().backGroundAsReadIndicator
+    private fun selectBackgroundColor(selected: Boolean, read: Boolean, active: Boolean, ruleColor: Int?): Int {
         return when {
             selected -> colors.selectedBackground
             active -> colors.activeBackground
+            ruleColor != null -> ColorUtils.blendARGB(selectDefaultBackgroundColor(read), ruleColor, RULE_COLOR_RATIO)
+            else -> selectDefaultBackgroundColor(read)
+        }
+    }
+
+    private fun selectDefaultBackgroundColor(read: Boolean): Int {
+        val backGroundAsReadIndicator = appearance().backGroundAsReadIndicator
+        return when {
             backGroundAsReadIndicator && read -> colors.readBackground
             backGroundAsReadIndicator && !read -> colors.unreadBackground
             else -> colors.regularBackground

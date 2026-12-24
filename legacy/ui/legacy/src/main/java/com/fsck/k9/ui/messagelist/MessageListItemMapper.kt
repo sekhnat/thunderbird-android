@@ -5,12 +5,16 @@ import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.message.extractors.PreviewResult.PreviewType
 import com.fsck.k9.contacts.ContactLetterBitmapCreator
 import com.fsck.k9.helper.MessageHelper
+import com.fsck.k9.mail.Importance
 import com.fsck.k9.ui.helper.DisplayAddressHelper
 import com.fsck.k9.ui.helper.toItemIdentifier
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.list.color.MessageColorRule
+import net.thunderbird.feature.mail.message.list.color.RuleImportance
+import net.thunderbird.feature.mail.message.list.color.findColor
 
 class MessageListItemMapper(
     private val messageHelper: MessageHelper,
@@ -18,6 +22,7 @@ class MessageListItemMapper(
     private val messageListPreferencesManager: MessageListPreferencesManager,
     private val outboxFolderManager: OutboxFolderManager,
     private val contactLetterBitmapCreator: ContactLetterBitmapCreator?,
+    private val colorRules: List<MessageColorRule> = emptyList(),
 ) : MessageMapper<MessageListItem> {
 
     override fun map(message: MessageDetailsAccessor): MessageListItem {
@@ -67,7 +72,25 @@ class MessageListItemMapper(
                 contactLetterBitmapCreator?.calcUnknownContactColor(displayAddress)
             } ?: -1,
             importance = message.importance,
+            ruleColor = findRuleColor(message),
         )
+    }
+
+    private fun findRuleColor(message: MessageDetailsAccessor): Int? {
+        if (colorRules.isEmpty()) return null
+
+        return colorRules.findColor(
+            MessageColorRule.Message(
+                senders = message.fromAddresses.flatMap { listOfNotNull(it.personal, it.address) },
+                subject = message.subject.orEmpty(),
+                isUnread = !message.isRead,
+                importance = when (message.importance) {
+                    Importance.HIGH -> RuleImportance.HIGH
+                    Importance.LOW -> RuleImportance.LOW
+                    Importance.NORMAL -> null
+                },
+            ),
+        )?.argb
     }
 
     private fun createUniqueId(account: LegacyAccount, messageId: MessageId): Long {

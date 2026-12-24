@@ -53,7 +53,7 @@ internal class GeneralSettingsWriter(
 }
 
 /** Settings with text from the user, like what they search for. */
-private val PRIVATE_KEYS = setOf("savedSearches")
+private val PRIVATE_KEYS = setOf("messageColorRules", "savedSearches")
 
 private fun isPrivate(key: String): Boolean {
     return key in PRIVATE_KEYS ||

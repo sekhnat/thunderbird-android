@@ -34,4 +34,36 @@
     <string name="message_list_state_selected_new_message_description">Selected, New</string>
     <string name="message_list_state_selected_read_message_description">Selected, Read</string>
     <string name="message_list_state_selected_unread_message_description">Selected, Unread</string>
+
+    <!--  Color rules  -->
+    <string name="message_color_rules_title">Colors by condition</string>
+    <string name="message_color_rules_description">Rules give emails a light color in the list. The first rule that matches is used.</string>
+    <string name="message_color_rules_add_action">Add rule</string>
+    <string name="message_color_rules_add_title">New rule</string>
+    <string name="message_color_rules_edit_title">Edit rule</string>
+    <string name="message_color_rules_editor_description">Fill in at least one condition. An email has to match all of them.</string>
+    <string name="message_color_rules_sender_label">Name or address of the sender</string>
+    <string name="message_color_rules_subject_label">Words in the subject</string>
+    <string name="message_color_rules_unread_label">Only unread emails</string>
+    <string name="message_color_rules_importance_label">Importance</string>
+    <string name="message_color_rules_importance_any">Any</string>
+    <string name="message_color_rules_importance_high">High importance</string>
+    <string name="message_color_rules_importance_low">Low importance</string>
+    <string name="message_color_rules_color_label">Color</string>
+    <string name="message_color_rules_save_action">Save</string>
+    <string name="message_color_rules_delete_action">Delete rule</string>
+    <!-- Conditions of a rule, e.g. "From news · Subject: sale · Unread" -->
+    <string name="message_color_rules_from">From %s</string>
+    <string name="message_color_rules_subject">Subject: %s</string>
+    <string name="message_color_rules_unread">Unread</string>
+    <!-- Description of the button that changes the order of the rules. The parameter is the text of the rule. -->
+    <string name="message_color_rules_move_up_action">Move up: %s</string>
+    <string name="message_color_rules_color_red">Red</string>
+    <string name="message_color_rules_color_orange">Orange</string>
+    <string name="message_color_rules_color_yellow">Yellow</string>
+    <string name="message_color_rules_color_green">Green</string>
+    <string name="message_color_rules_color_teal">Teal</string>
+    <string name="message_color_rules_color_blue">Blue</string>
+    <string name="message_color_rules_color_purple">Purple</string>
+    <string name="message_color_rules_color_pink">Pink</string>
 </resources>

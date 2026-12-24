@@ -134,6 +134,7 @@ import net.thunderbird.feature.mail.message.MessageIdFactory
 import net.thunderbird.feature.mail.message.list.domain.DomainContract
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogFragmentFactory
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
+import net.thunderbird.feature.mail.message.list.color.MessageColorRuleRepository
 import net.thunderbird.feature.notification.api.content.InAppNotification
 import net.thunderbird.feature.notification.api.content.SentFolderNotFoundNotification
 import net.thunderbird.feature.notification.api.ui.InAppNotificationHost
@@ -216,6 +217,7 @@ class LegacyMessageListFragment :
     private val outboxFolderManager: OutboxFolderManager by inject()
     private val authDebugActions: AuthDebugActions by inject()
     private val errorNotificationsDialogFragmentFactory: ErrorNotificationsDialogFragmentFactory by inject()
+    private val messageColorRuleRepository: MessageColorRuleRepository by inject()
     private val savedSearchRepository: SavedSearchRepository by inject()
     private val savedSearchFolders: SavedSearchFolders by inject()
     private val searchIndexProgressBanner: SearchIndexProgressBanner by inject()
@@ -885,6 +887,7 @@ class LegacyMessageListFragment :
             legacyViewModel.messageSortOverrides.toMap(),
             limit = legacyViewModel.searchResultLimit.takeIf { isManualSearch },
             filter = messageFilter,
+            colorRules = messageColorRuleRepository.rules.value,
         )
 
         if (forceUpdate) {
@@ -1096,7 +1099,7 @@ class LegacyMessageListFragment :
 
         updateTitle()
 
-        // Only loads the messages again if another day has begun
+        // Only loads the messages again if another day has begun, or if the color rules were changed
         if (error == null) loadMessageList()
     }
 

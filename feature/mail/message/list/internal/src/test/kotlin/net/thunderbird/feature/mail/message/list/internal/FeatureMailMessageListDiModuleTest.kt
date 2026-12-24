@@ -6,6 +6,7 @@ import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.resources.StringsResourceManager
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.debugging.DebuggingSettingsPreferenceManager
+import net.thunderbird.feature.mail.message.list.color.MessageColorRuleRepository
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogContract
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.test.KoinTest
@@ -24,6 +25,7 @@ class FeatureMailMessageListDiModuleTest : KoinTest {
                 StringsResourceManager::class,
                 GeneralSettingsManager::class,
                 DebuggingSettingsPreferenceManager::class,
+                MessageColorRuleRepository::class,
             ),
             injections = listOf(
                 definition<SetupArchiveFolderDialogContract.ViewModel>(SetupArchiveFolderDialogContract.State::class),

@@ -3,7 +3,10 @@ package net.thunderbird.feature.mail.message.list.internal
 import net.thunderbird.core.common.inject.getList
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
+import net.thunderbird.feature.mail.message.list.color.MessageColorRulesNavigation
 import net.thunderbird.feature.mail.message.list.domain.DomainContract
+import net.thunderbird.feature.mail.message.list.internal.color.DefaultMessageColorRulesNavigation
+import net.thunderbird.feature.mail.message.list.internal.color.ui.MessageColorRulesViewModel
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.BuildSwipeActions
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.CreateArchiveFolder
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.GetAccountFolders
@@ -91,5 +94,7 @@ val featureMailMessageListDiModule = module {
         )
     }
     single<LocalMessageUidPrefixProvider> { DefaultLocalMessageUidPrefixProvider() }
+    single<MessageColorRulesNavigation> { DefaultMessageColorRulesNavigation() }
+    viewModel { MessageColorRulesViewModel(repository = get()) }
     factory<MessageListContract.MessageListScreenRenderer> { MessageListScreenRenderer() }
 }

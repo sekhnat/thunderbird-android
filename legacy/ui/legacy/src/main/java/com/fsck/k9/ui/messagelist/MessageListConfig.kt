@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import net.thunderbird.core.android.account.SortType
+import net.thunderbird.feature.mail.message.list.color.MessageColorRule
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.filter.MessageFilter
 
@@ -23,6 +24,7 @@ data class MessageListConfig(
     val sortOverrides: Map<MessageReference, MessageSortOverride>,
     val limit: Int? = null,
     val filter: MessageFilter = MessageFilter(),
+    val colorRules: List<MessageColorRule> = emptyList(),
     val today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
 )
 

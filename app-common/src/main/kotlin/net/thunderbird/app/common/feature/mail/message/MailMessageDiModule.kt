@@ -5,12 +5,14 @@ import com.fsck.k9.mail.Message
 import com.fsck.k9.mail.Part
 import com.fsck.k9.mailstore.DefaultAttachmentViewInfoMapper
 import com.fsck.k9.ui.helper.SizeFormatter
+import net.thunderbird.app.common.feature.mail.message.color.DefaultMessageColorRuleRepository
 import net.thunderbird.app.common.feature.mail.message.data.repository.DefaultMessageQueryRepository
 import net.thunderbird.app.common.feature.mail.message.list.LegacyUpdateSortCriteria
 import net.thunderbird.app.common.feature.mail.message.mapper.AttachmentResolver
 import net.thunderbird.app.common.feature.mail.message.mapper.DefaultMessageDataMapper
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.feature.mail.message.domain.MessageQueryRepository
+import net.thunderbird.feature.mail.message.list.color.MessageColorRuleRepository
 import net.thunderbird.feature.mail.message.list.domain.model.SortCriteria
 import net.thunderbird.feature.mail.message.list.extension.toSortType
 import net.thunderbird.feature.mail.message.mapper.MessageDataMapper
@@ -54,6 +56,14 @@ internal val mailMessageDiModule = module {
         DefaultMessageQueryRepository(
             logger = get(),
             messageStoreManager = get(),
+        )
+    }
+
+    single<MessageColorRuleRepository> {
+        DefaultMessageColorRuleRepository(
+            storageProvider = get(),
+            preferenceChangeBroker = get(),
+            logger = get(),
         )
     }
 }

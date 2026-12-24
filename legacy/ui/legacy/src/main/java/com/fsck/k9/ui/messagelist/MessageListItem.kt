@@ -33,6 +33,9 @@ data class MessageListItem(
     @get:ColorInt
     val contactColor: Int,
     val importance: Importance = Importance.NORMAL,
+    /** The color of the first [net.thunderbird.feature.mail.message.list.color.MessageColorRule] that matches. */
+    @get:ColorInt
+    val ruleColor: Int? = null,
 ) {
     val messageReference: MessageReference
         get() = MessageReference(account.id, folderId, messageUid)

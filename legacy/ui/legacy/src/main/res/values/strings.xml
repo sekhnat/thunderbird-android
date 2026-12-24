@@ -1271,6 +1271,8 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="message_date_group_expanded">Expanded</string>
     <string name="general_settings_group_by_date_title">Group by date</string>
     <string name="general_settings_group_by_date_summary">Show headings like “Today” and “Last week” when the list is sorted by date</string>
+    <string name="general_settings_message_color_rules_title">Colors by condition</string>
+    <string name="general_settings_message_color_rules_summary">Color emails by sender, subject, unread state or importance</string>
     <string name="general_settings_show_filter_buttons_title">Always show filter buttons</string>
     <string name="general_settings_show_filter_buttons_summary">Show them above every message list, not only after tapping the filter icon</string>
     <string name="message_list_empty_search">No results</string>
