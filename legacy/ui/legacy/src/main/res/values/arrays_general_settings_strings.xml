@@ -151,6 +151,7 @@
         <item>@string/global_settings_confirm_action_spam</item>
         <item>@string/global_settings_confirm_menu_discard</item>
         <item>@string/global_settings_confirm_menu_mark_all_read</item>
+        <item>@string/global_settings_confirm_missing_attachment</item>
     </string-array>
 
     <string-array name="messageview_visible_refile_actions_entries">

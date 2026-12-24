@@ -17,10 +17,13 @@ const val INTERACTION_SETTINGS_DEFAULT_CONFIRM_DELETE_FROM_NOTIFICATION = true
 const val INTERACTION_SETTINGS_DEFAULT_CONFIRM_SPAM = false
 const val INTERACTION_SETTINGS_DEFAULT_CONFIRM_DISCARD_MESSAGE = true
 const val INTERACTION_SETTINGS_DEFAULT_CONFIRM_MARK_ALL_READ = true
+const val INTERACTION_SETTINGS_DEFAULT_CONFIRM_MISSING_ATTACHMENT = true
 const val INTERACTION_SETTINGS_DEFAULT_SEND_DELAY_SECONDS = 10
 const val INTERACTION_SETTINGS_MAX_SEND_DELAY_SECONDS = 30 * 60
 
 /**
+ * @property isConfirmMissingAttachment Whether to ask before sending a message that mentions an attachment without
+ *   having one.
  * @property sendDelaySeconds How long messages wait before they are sent, so that can be undone.
  */
 data class InteractionSettings(
@@ -35,6 +38,7 @@ data class InteractionSettings(
     val isConfirmSpam: Boolean = INTERACTION_SETTINGS_DEFAULT_CONFIRM_SPAM,
     val isConfirmDiscardMessage: Boolean = INTERACTION_SETTINGS_DEFAULT_CONFIRM_DISCARD_MESSAGE,
     val isConfirmMarkAllRead: Boolean = INTERACTION_SETTINGS_DEFAULT_CONFIRM_MARK_ALL_READ,
+    val isConfirmMissingAttachment: Boolean = INTERACTION_SETTINGS_DEFAULT_CONFIRM_MISSING_ATTACHMENT,
     val sendDelaySeconds: Int = INTERACTION_SETTINGS_DEFAULT_SEND_DELAY_SECONDS,
 )
 

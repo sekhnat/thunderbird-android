@@ -165,6 +165,7 @@ import net.thunderbird.feature.account.usecase.GetDefaultAccountId;
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
 import net.thunderbird.feature.mail.message.MessageId;
 import net.thunderbird.feature.mail.message.MessageIdFactory;
+import net.thunderbird.feature.mail.message.composer.attachment.MissingAttachmentDetector;
 import net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundConfirmationDialogFragmentFactory;
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditor;
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditorFactory;
@@ -212,6 +213,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private static final int DIALOG_CHOOSE_IDENTITY = 3;
     private static final int DIALOG_CONFIRM_DISCARD = 4;
     private static final int DIALOG_CONFIRM_PLAIN_TEXT = 5;
+    private static final int DIALOG_CONFIRM_MISSING_ATTACHMENT = 6;
 
     public static final String ACTION_COMPOSE = "com.fsck.k9.intent.action.COMPOSE";
     public static final String ACTION_REPLY = "com.fsck.k9.intent.action.REPLY";
@@ -272,6 +274,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private final MessagingController messagingController = DI.get(MessagingController.class);
     private final LegacyAccountManager accountManager = DI.get(LegacyAccountManager.class);
     private final GetDefaultAccountId getDefaultAccountId = DI.get(GetDefaultAccountId.class);
+    private final MissingAttachmentDetector missingAttachmentDetector = DI.get(MissingAttachmentDetector.class);
     private final MessageSender messageSender = DI.get(MessageSender.class);
     private final GeneralSettingsManager generalSettingsManager = DI.get(GeneralSettingsManager.class);
     private final WebViewConfigProvider webViewConfigProvider = DI.get(WebViewConfigProvider.class);
@@ -344,6 +347,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     @Nullable
     private RichTextEditor richTextEditor;
     private boolean isFormattingLossConfirmed = false;
+    private boolean isMissingAttachmentConfirmed = false;
     private LinearLayout attachmentsView;
 
     private String referencedMessageIds;
@@ -1045,6 +1049,11 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             return;
         }
 
+        if (!isMissingAttachmentConfirmed && isAttachmentMissing()) {
+            showDialog(DIALOG_CONFIRM_MISSING_ATTACHMENT);
+            return;
+        }
+
         if (hasFormatting() && currentMessageFormat == SimpleMessageFormat.TEXT && !isFormattingLossConfirmed) {
             showDialog(DIALOG_CONFIRM_PLAIN_TEXT);
             return;
@@ -1068,6 +1077,20 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             showEncryptedMessageProgressIndicatorIfNeeded();
             currentMessageBuilder.buildAsync(this);
         }
+    }
+
+    /**
+     * A picture in the text counts as attachment.
+     */
+    private boolean isAttachmentMissing() {
+        if (!generalSettingsManager.getConfig().getInteraction().isConfirmMissingAttachment()
+                || !attachmentPresenter.getAttachments().isEmpty()
+                || hasFormatting() && richTextEditor.getHtml().contains("<img")) {
+            return false;
+        }
+
+        String text = hasFormatting() ? richTextEditor.getPlainText() : messageContentView.getText().toString();
+        return missingAttachmentDetector.mentionsAttachment(text);
     }
 
     private void showEncryptedMessageProgressIndicatorIfNeeded() {
@@ -1567,6 +1590,16 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                                 checkToSaveDraftAndSave();
                             }
                         })
+                        .create();
+            case DIALOG_CONFIRM_MISSING_ATTACHMENT:
+                return new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.message_compose_missing_attachment_title)
+                        .setMessage(R.string.message_compose_missing_attachment_message)
+                        .setPositiveButton(R.string.message_compose_missing_attachment_send_action, (dialog, whichButton) -> {
+                            isMissingAttachmentConfirmed = true;
+                            performSendAfterChecks();
+                        })
+                        .setNegativeButton(R.string.message_compose_missing_attachment_back_action, null)
                         .create();
             case DIALOG_CONFIRM_PLAIN_TEXT:
                 return new MaterialAlertDialogBuilder(this)

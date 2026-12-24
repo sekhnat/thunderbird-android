@@ -1,7 +1,9 @@
 package net.thunderbird.feature.mail.message.composer.internal
 
+import net.thunderbird.feature.mail.message.composer.attachment.MissingAttachmentDetector
 import net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundConfirmationDialogFragmentFactory
 import net.thunderbird.feature.mail.message.composer.html.MessageComposerHtmlSettingsProvider
+import net.thunderbird.feature.mail.message.composer.internal.attachment.DefaultMissingAttachmentDetector
 import net.thunderbird.feature.mail.message.composer.internal.dialog.DefaultSentFolderNotFoundConfirmationDialogFragmentFactory
 import net.thunderbird.feature.mail.message.composer.internal.html.DefaultMessageComposerHtmlSettingsProvider
 import net.thunderbird.feature.mail.message.composer.internal.richtext.DefaultRichTextEditorFactory
@@ -19,6 +21,7 @@ val featureMailMessageComposerDiModule = module {
     factory<MessageComposerHtmlSettingsProvider> {
         DefaultMessageComposerHtmlSettingsProvider(themeManager = get())
     }
+    single<MissingAttachmentDetector> { DefaultMissingAttachmentDetector() }
     single<HtmlSignatureSanitizer> { DefaultHtmlSignatureSanitizer() }
     single<RichTextHtmlConverter> { DefaultRichTextHtmlConverter() }
     factory<RichTextEditorFactory> {

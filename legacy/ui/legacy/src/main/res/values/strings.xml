@@ -237,6 +237,11 @@
     <string name="message_compose_subject_hint">Subject</string>
     <string name="message_compose_content_hint">Message text</string>
     <string name="message_compose_plain_text_formatting_notice">This message can only be sent as plain text. Formatting will be lost.</string>
+    <!-- The email mentions an attachment, but does not have one -->
+    <string name="message_compose_missing_attachment_title">Forgot the attachment?</string>
+    <string name="message_compose_missing_attachment_message">Your email mentions an attachment, but no file is attached.</string>
+    <string name="message_compose_missing_attachment_send_action">Send anyway</string>
+    <string name="message_compose_missing_attachment_back_action">Go back</string>
     <string name="message_compose_confirm_plain_text_title">Send without formatting?</string>
     <string name="message_compose_confirm_plain_text_message">This message will be sent as plain text, so its formatting will be lost.</string>
     <string name="message_compose_confirm_plain_text_send_action">Send</string>
@@ -371,6 +376,7 @@
     <string name="global_settings_confirm_action_spam">Spam</string>
     <string name="global_settings_confirm_menu_discard">Discard message</string>
     <string name="global_settings_confirm_menu_mark_all_read">Mark all messages as read</string>
+    <string name="global_settings_confirm_missing_attachment">Send without a mentioned attachment (English only)</string>
     <string name="global_settings_confirm_action_delete_notif">Delete (from notification)</string>
 
     <!-- Title of the screen to configure swipe actions -->

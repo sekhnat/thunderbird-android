@@ -244,6 +244,7 @@ class GeneralSettingsDataStore(
                     if (interactionSettings.isConfirmSpam) add("spam")
                     if (interactionSettings.isConfirmDiscardMessage) add("discard")
                     if (interactionSettings.isConfirmMarkAllRead) add("mark_all_read")
+                    if (interactionSettings.isConfirmMissingAttachment) add("missing_attachment")
                 }
             }
 
@@ -275,6 +276,7 @@ class GeneralSettingsDataStore(
                             isConfirmSpam = "spam" in checkedValues,
                             isConfirmDiscardMessage = "discard" in checkedValues,
                             isConfirmMarkAllRead = "mark_all_read" in checkedValues,
+                            isConfirmMissingAttachment = "missing_attachment" in checkedValues,
                         ),
                     )
                 }
