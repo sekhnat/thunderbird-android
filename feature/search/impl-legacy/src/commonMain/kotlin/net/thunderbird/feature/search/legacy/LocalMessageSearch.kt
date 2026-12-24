@@ -9,6 +9,7 @@ import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.MessageSearchSpecification
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
+import net.thunderbird.feature.search.legacy.filter.MessageFilter
 
 /**
  * This class represents a local search.
@@ -29,6 +30,9 @@ class LocalMessageSearch : MessageSearchSpecification {
     @Serializable(with = LocalMessageSearchTypeSerializer::class)
     var type: LocalMessageSearchType = LocalMessageSearchType.Account
     var isManualSearch: Boolean = false
+
+    /** The filter to start with. It isn't part of [conditions], because the user can change it. */
+    var filter: MessageFilter = MessageFilter()
 
     // since the uuid isn't in the message table it's not in the tree neither
     private val accountIdSet: MutableSet<AccountId> = HashSet()

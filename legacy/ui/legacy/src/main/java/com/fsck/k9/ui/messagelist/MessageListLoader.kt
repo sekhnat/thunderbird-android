@@ -10,6 +10,7 @@ import com.fsck.k9.search.conditionsFor
 import com.fsck.k9.search.getLegacyAccounts
 import com.fsck.k9.search.unifiedFolderIdFor
 import com.fsck.k9.search.unifiedFolderRole
+import kotlinx.datetime.TimeZone
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -131,7 +132,9 @@ class MessageListLoader(
         isMatchingWordParts: Boolean,
     ): List<MessageListItem> {
         val accountId = account.id
-        val conditions = config.search.conditionsFor(account, outboxFolderManager) ?: return emptyList()
+        val conditions = config.search.conditionsFor(account, outboxFolderManager)
+            ?.let { config.filter.addTo(it, config.today, TimeZone.currentSystemDefault()) }
+            ?: return emptyList()
         val threadId = getThreadId(config.search)
         val sortOrder = buildSortOrder(config)
         val mapper = MessageListItemMapper(

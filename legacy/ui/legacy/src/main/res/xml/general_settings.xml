@@ -329,6 +329,12 @@
                 />
 
             <CheckBoxPreference
+                android:key="messagelist_show_filter_buttons"
+                android:summary="@string/general_settings_show_filter_buttons_summary"
+                android:title="@string/general_settings_show_filter_buttons_title"
+                />
+
+            <CheckBoxPreference
                 android:key="show_compose_button"
                 android:title="@string/general_settings_show_compose_button_title"
                 />

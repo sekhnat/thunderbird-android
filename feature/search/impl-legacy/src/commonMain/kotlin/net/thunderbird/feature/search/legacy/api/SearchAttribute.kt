@@ -21,4 +21,14 @@ enum class SearchAttribute {
      * The value must not be equal with the field.
      */
     NOT_EQUALS,
+
+    /**
+     * The field must be equal to or greater than the value. Only numbers support this.
+     */
+    AT_LEAST,
+
+    /**
+     * The field must be smaller than the value. Only numbers support this.
+     */
+    LESS_THAN,
 }

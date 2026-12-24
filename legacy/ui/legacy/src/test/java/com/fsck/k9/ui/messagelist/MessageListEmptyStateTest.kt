@@ -37,6 +37,23 @@ class MessageListEmptyStateTest {
     }
 
     @Test
+    fun `of should name the filter if there is one`() {
+        val results = listOf(true, false).map { isSearch ->
+            MessageListEmptyState.of(
+                isSearch = isSearch,
+                hasUnsyncedFolders = false,
+                isPullToSyncAllowed = true,
+                isFiltered = true,
+            )
+        }
+
+        assertThat(results).containsExactly(
+            MessageListEmptyState.NO_FILTERED_MESSAGES,
+            MessageListEmptyState.NO_FILTERED_MESSAGES,
+        )
+    }
+
+    @Test
     fun `searchFolderHint should name the folders that weren't searched`() {
         fun hint(isSearch: Boolean = true, isSingleFolder: Boolean = false, isLeavingOutFolders: Boolean = true) =
             MessageListEmptyState.searchFolderHint(isSearch, isSingleFolder, isLeavingOutFolders)

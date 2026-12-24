@@ -45,6 +45,12 @@ enum class MessageSearchField(
     TEXT_IN_BODY("text_in_body", SearchFieldType.CUSTOM),
     TEXT_IN_ATTACHMENT_NAMES("text_in_attachment_names", SearchFieldType.CUSTOM),
     ATTACHMENT_COUNT("attachment_count", SearchFieldType.NUMBER),
+
+    /** The size of all parts. Parts that weren't downloaded count with the size the server reported. */
+    SIZE(
+        fieldName = "(SELECT SUM(decoded_body_size) FROM message_parts WHERE root = messages.message_part_id)",
+        fieldType = SearchFieldType.NUMBER,
+    ),
     DELETED("deleted", SearchFieldType.NUMBER),
     THREAD_ID("threads.root", SearchFieldType.NUMBER),
     INTEGRATE("integrate", SearchFieldType.NUMBER),

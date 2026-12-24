@@ -172,9 +172,22 @@ class SqlWhereClause private constructor(
                         value
                     }
                 }
+
+                SearchAttribute.AT_LEAST -> appendComparison(">=", condition, query)
+
+                SearchAttribute.LESS_THAN -> appendComparison("<", condition, query)
             }
 
             selectionArgs.add(selectionArg)
+        }
+
+        /**
+         * Arguments are bound as text, which is greater than any number, so they have to be converted.
+         */
+        private fun appendComparison(operator: String, condition: SearchCondition, query: StringBuilder): String {
+            require(condition.field.fieldType == SearchFieldType.NUMBER) { "Only numbers can be compared" }
+            query.append(operator).append(" CAST(? AS INTEGER)")
+            return condition.value
         }
 
         /**

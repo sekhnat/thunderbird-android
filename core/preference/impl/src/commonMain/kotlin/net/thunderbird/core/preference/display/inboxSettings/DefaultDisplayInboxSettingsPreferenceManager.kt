@@ -70,6 +70,10 @@ class DefaultDisplayInboxSettingsPreferenceManager(
             DisplayInboxSettingKey.MessageListSenderAboveSubject.value,
             DISPLAY_SETTINGS_DEFAULT_IS_MESSAGE_LIST_SENDER_ABOVE_SUBJECT,
         ),
+        isShowFilterButtons = storage.getBoolean(
+            DisplayInboxSettingKey.ShowFilterButtons.value,
+            DISPLAY_SETTINGS_DEFAULT_IS_SHOW_FILTER_BUTTONS,
+        ),
     )
 
     private fun writeConfig(config: DisplayInboxSettings) {
@@ -95,6 +99,7 @@ class DefaultDisplayInboxSettingsPreferenceManager(
                 )
                 storageEditor.putBoolean(DisplayInboxSettingKey.ShowUnifiedInbox.value, config.isShowUnifiedInbox)
                 storageEditor.putBoolean(DisplayInboxSettingKey.ShowStarCount.value, config.isShowStarredCount)
+                storageEditor.putBoolean(DisplayInboxSettingKey.ShowFilterButtons.value, config.isShowFilterButtons)
                 storageEditor.commit().also { commited ->
                     logger.verbose(TAG) { "writeConfig: storageEditor.commit() resulted in: $commited" }
                 }

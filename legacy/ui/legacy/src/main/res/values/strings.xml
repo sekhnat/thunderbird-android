@@ -1227,6 +1227,27 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <!-- Displayed instead of the message list when a folder contains no messages. -->
     <string name="message_list_empty">No messages</string>
     <!-- Displayed instead of the message list when a search found no messages. -->
+    <!-- Shown instead of the message list if no message matches the chosen filter -->
+    <string name="message_list_empty_filter">No emails match your filter</string>
+    <string name="message_list_empty_filter_hint">Turn off a filter to see more emails.</string>
+    <!-- Shows or hides the buttons to filter the message list -->
+    <string name="message_filter_action">Filter</string>
+    <string name="message_filter_unread">Unread</string>
+    <string name="message_filter_starred">Starred</string>
+    <string name="message_filter_attachments">Has attachments</string>
+    <string name="message_filter_date">Date</string>
+    <string name="message_filter_date_any">Any date</string>
+    <string name="message_filter_date_today">Today</string>
+    <string name="message_filter_date_last_7_days">Last 7 days</string>
+    <string name="message_filter_date_last_30_days">Last 30 days</string>
+    <string name="message_filter_date_last_days">Last %d days</string>
+    <string name="message_filter_date_choose">Choose dates…</string>
+    <string name="message_filter_date_choose_title">Choose the first and the last day</string>
+    <string name="message_filter_size">Size</string>
+    <string name="message_filter_size_any">Any size</string>
+    <string name="message_filter_size_over">Over %d MB</string>
+    <string name="general_settings_show_filter_buttons_title">Always show filter buttons</string>
+    <string name="general_settings_show_filter_buttons_summary">Show them above every message list, not only after tapping the filter icon</string>
     <string name="message_list_empty_search">No results</string>
     <!-- Displayed instead of the message list when a search in a part of the messages, e.g. the subject, found nothing. "Everything" is the name of a button, see search_field_everything. -->
     <string name="message_list_empty_search_subject">No results in the subject</string>

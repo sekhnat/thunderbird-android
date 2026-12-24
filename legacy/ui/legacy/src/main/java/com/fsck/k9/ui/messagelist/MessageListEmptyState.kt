@@ -23,6 +23,7 @@ internal enum class MessageListEmptyState(
         R.string.message_list_empty_search_attachments,
         R.string.message_list_empty_search_field_hint,
     ),
+    NO_FILTERED_MESSAGES(R.string.message_list_empty_filter, R.string.message_list_empty_filter_hint),
     NOT_SYNCED(R.string.message_list_not_synced),
     NOT_SYNCED_PULL_TO_SYNC(R.string.message_list_not_synced, R.string.message_list_not_synced_hint),
     ;
@@ -33,8 +34,10 @@ internal enum class MessageListEmptyState(
             hasUnsyncedFolders: Boolean,
             isPullToSyncAllowed: Boolean,
             searchField: SearchFieldOption = SearchFieldOption.EVERYTHING,
+            isFiltered: Boolean = false,
         ): MessageListEmptyState {
             return when {
+                isFiltered -> NO_FILTERED_MESSAGES
                 isSearch -> noResultsIn(searchField)
                 hasUnsyncedFolders && isPullToSyncAllowed -> NOT_SYNCED_PULL_TO_SYNC
                 hasUnsyncedFolders -> NOT_SYNCED

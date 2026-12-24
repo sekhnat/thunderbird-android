@@ -21,10 +21,25 @@
         />
 
     <item
+        android:id="@+id/save_search"
+        android:icon="@drawable/ic_save"
+        android:title="@string/save_search_action"
+        android:visible="false"
+        app:showAsAction="ifRoom"
+        />
+
+    <item
+        android:id="@+id/filter"
+        android:icon="@drawable/ic_filter_list"
+        android:title="@string/message_filter_action"
+        app:showAsAction="always"
+        />
+
+    <item
         android:id="@+id/set_sort"
         android:icon="@drawable/ic_sort"
         android:title="@string/sort_by"
-        app:showAsAction="ifRoom"
+        app:showAsAction="always"
         >
         <menu>
             <item

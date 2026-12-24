@@ -87,7 +87,9 @@ import net.thunderbird.feature.search.legacy.SearchAccount
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
+import net.thunderbird.feature.search.legacy.filter.MessageFilter
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
+import net.thunderbird.feature.search.legacy.serialization.MessageFilterSerializer
 import org.koin.android.ext.android.inject
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -545,6 +547,7 @@ open class MessageHomeActivity :
             val search = LocalMessageSearch().apply {
                 isManualSearch = true
                 and(SearchCondition(intent.getSearchField(), SearchAttribute.CONTAINS, query))
+                filter = intent.getSearchFilter()
             }
 
             val appData = intent.getBundleExtra(SearchManager.APP_DATA)
@@ -618,6 +621,10 @@ open class MessageHomeActivity :
         val fieldName = getStringExtra(EXTRA_SEARCH_FIELD)
         return MessageSearchField.entries.firstOrNull { it.name == fieldName && it.isUserText }
             ?: MessageSearchField.ANY_TEXT
+    }
+
+    private fun Intent.getSearchFilter(): MessageFilter {
+        return getStringExtra(EXTRA_SEARCH_FILTER)?.let(MessageFilterSerializer::deserialize) ?: MessageFilter()
     }
 
     private fun createDefaultLocalSearch(accountId: AccountId? = null): LocalMessageSearch {
@@ -1551,6 +1558,7 @@ open class MessageHomeActivity :
         const val EXTRA_SEARCH_ACCOUNT = "com.fsck.k9.search_account"
         private const val EXTRA_SEARCH_FOLDER = "com.fsck.k9.search_folder"
         private const val EXTRA_SEARCH_FIELD = "com.fsck.k9.search_field"
+        private const val EXTRA_SEARCH_FILTER = "com.fsck.k9.search_filter"
         private const val EXTRA_SEARCH_STARTED_FROM_ACCOUNT = "com.fsck.k9.search_started_from_account"
         private const val EXTRA_SEARCH_STARTED_FROM_FOLDER = "com.fsck.k9.search_started_from_folder"
 
@@ -1607,6 +1615,7 @@ open class MessageHomeActivity :
         /**
          * @param folder The folder to search in, or `null` to search in all folders of all accounts.
          * @param startedFrom The folder that was displayed when the user started the search.
+         * @param filter The filter to start with.
          */
         internal fun createSearchIntent(
             context: Context,
@@ -1614,6 +1623,7 @@ open class MessageHomeActivity :
             field: MessageSearchField,
             folder: SearchFolder?,
             startedFrom: SearchFolder?,
+            filter: MessageFilter = MessageFilter(),
         ): Intent {
             val appData = folder?.let {
                 Bundle().apply {
@@ -1626,6 +1636,7 @@ open class MessageHomeActivity :
                 putExtra(SearchManager.QUERY, query)
                 putExtra(SearchManager.APP_DATA, appData)
                 putExtra(EXTRA_SEARCH_FIELD, field.name)
+                putExtra(EXTRA_SEARCH_FILTER, MessageFilterSerializer.serialize(filter))
                 startedFrom?.let {
                     putExtra(EXTRA_SEARCH_STARTED_FROM_ACCOUNT, startedFrom.accountId.toString())
                     putExtra(EXTRA_SEARCH_STARTED_FROM_FOLDER, startedFrom.folderId.toString())

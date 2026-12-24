@@ -19,6 +19,9 @@ import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.SearchView
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
@@ -135,7 +138,9 @@ import net.thunderbird.feature.notification.api.ui.style.SnackbarDuration
 import net.thunderbird.feature.search.index.SearchIndexProgressBanner
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
+import net.thunderbird.feature.search.legacy.filter.MessageFilter
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
+import net.thunderbird.feature.search.legacy.serialization.MessageFilterSerializer
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
@@ -271,7 +276,19 @@ class LegacyMessageListFragment :
      * between user interactions (e.g. selecting a folder for move operation).
      */
     private var activeMessages: List<MessageReference>? = null
-    private var showingThreadedList = false
+    private var isThreadedListEnabled = false
+
+    /**
+     * With a filter each message is listed on its own. Otherwise deleting a conversation would also delete the
+     * messages that the filter hides.
+     */
+    private val showingThreadedList: Boolean
+        get() = isThreadedListEnabled && !messageFilter.isActive
+
+    private var messageFilter by mutableStateOf(MessageFilter())
+    private var isFilterBarOpen by mutableStateOf(false)
+    private var isFilterBarAlwaysOpen by mutableStateOf(false)
+    private val filterDatePicker = FilterDatePicker(this) { dates -> changeFilter(messageFilter.copy(date = dates)) }
     private var isThreadDisplay = false
     private var activeMessage: MessageReference? = null
     private var rememberedSelected: Set<MessageListItemKey>? = null
@@ -349,6 +366,7 @@ class LegacyMessageListFragment :
             this.error = error
             return
         }
+        restoreFilter(savedInstanceState)
 
         legacyViewModel.getMessageListLiveData().observe(this) { messageListInfo: MessageListInfo ->
             setMessageList(messageListInfo)
@@ -365,8 +383,9 @@ class LegacyMessageListFragment :
             .drop(1)
             .onEach { generalSettings ->
                 val isThreadedViewEnabled = generalSettings.display.inboxSettings.isThreadedViewEnabled
-                if (showingThreadedList != isThreadedViewEnabled) {
-                    showingThreadedList = isThreadedViewEnabled
+                isFilterBarAlwaysOpen = generalSettings.display.inboxSettings.isShowFilterButtons
+                if (isThreadedListEnabled != isThreadedViewEnabled) {
+                    isThreadedListEnabled = isThreadedViewEnabled
                     loadMessageList(forceUpdate = true)
                 }
 
@@ -394,6 +413,14 @@ class LegacyMessageListFragment :
         activeMessage = MessageReference.parse(messageReferenceString)
     }
 
+    private fun restoreFilter(savedInstanceState: Bundle?) {
+        val savedFilter = savedInstanceState?.getString(STATE_FILTER)
+        messageFilter = savedFilter?.let(MessageFilterSerializer::deserialize) ?: localSearch.filter
+        isFilterBarOpen = savedInstanceState?.getBoolean(STATE_FILTER_BAR_OPEN) ?: messageFilter.isActive
+        isFilterBarAlwaysOpen = generalSettingsManager.getConfig().display.inboxSettings.isShowFilterButtons
+        filterDatePicker.restore()
+    }
+
     private fun restoreSelectedMessages(savedInstanceState: Bundle) {
         val accountIds = savedInstanceState.getStringArray(STATE_SELECTED_ACCOUNT_IDS) ?: return
         val messageIds = savedInstanceState.getStringArray(STATE_SELECTED_MESSAGE_IDS) ?: return
@@ -404,7 +431,7 @@ class LegacyMessageListFragment :
 
     private fun decodeArguments(): Error? {
         val arguments = requireArguments()
-        showingThreadedList = arguments.getBoolean(ARG_THREADED_LIST, false)
+        isThreadedListEnabled = arguments.getBoolean(ARG_THREADED_LIST, false)
         isThreadDisplay = arguments.getBoolean(ARG_IS_THREAD_DISPLAY, false)
 
         localSearch = arguments.getByteArray(ARG_SEARCH)?.let {
@@ -649,7 +676,7 @@ class LegacyMessageListFragment :
     private fun initializeBanners(view: View, recyclerView: RecyclerView) {
         val isDisplayInAppNotificationEnabled = featureFlagProvider
             .provide(GeneratedFeatureFlagKey.DISPLAY_IN_APP_NOTIFICATIONS) == FeatureFlagResult.Enabled
-        if (!isDisplayInAppNotificationEnabled && !isManualSearch) return
+        if (!isDisplayInAppNotificationEnabled && !isManualSearch && !isFilterSupported) return
 
         val searchFolderMenu = createSearchFolderMenu()
         view.findViewById<ComposeView>(R.id.banner_global_compose_view).setContent {
@@ -657,7 +684,7 @@ class LegacyMessageListFragment :
                 Column(
                     modifier = Modifier
                         .animateContentSize()
-                        .onSizeChanged { size -> recyclerView.updatePadding(top = size.height) },
+                        .onSizeChanged { size -> recyclerView.updateSpaceForBanners(size.height) },
                 ) {
                     if (isManualSearch) {
                         SearchFieldBar(
@@ -666,6 +693,15 @@ class LegacyMessageListFragment :
                             folderMenu = searchFolderMenu,
                             onFolderSelect = ::onSearchFolderSelected,
                         )
+                    }
+                    if (isFilterBarVisible) {
+                        MessageFilterBar(
+                            filter = messageFilter,
+                            onFilterChange = ::changeFilter,
+                            onChooseDates = { filterDatePicker.show(messageFilter.date) },
+                        )
+                    }
+                    if (isManualSearch) {
                         searchIndexProgressBanner.Content(Modifier)
                     }
                     if (isDisplayInAppNotificationEnabled) {
@@ -682,6 +718,37 @@ class LegacyMessageListFragment :
                 }
             }
         }
+    }
+
+    /**
+     * Keeps the first messages visible when the banners get larger while the user is at the start of the list.
+     */
+    private fun RecyclerView.updateSpaceForBanners(height: Int) {
+        val isAtStart = !canScrollVertically(-1)
+        updatePadding(top = height)
+        if (isAtStart) scrollToPosition(0)
+    }
+
+    private val isFilterSupported: Boolean
+        get() = !isThreadDisplay && !isOutbox
+
+    private val isFilterBarVisible: Boolean
+        get() = isFilterSupported && (isManualSearch || isFilterBarAlwaysOpen || isFilterBarOpen)
+
+    private fun toggleFilterBar() {
+        isFilterBarOpen = !isFilterBarOpen
+        if (!isFilterBarOpen) changeFilter(MessageFilter())
+    }
+
+    private fun changeFilter(filter: MessageFilter) {
+        if (filter == messageFilter) return
+
+        messageFilter = filter
+        // The filter decides whether a selected item stands for one message or for a conversation
+        adapter.clearSelected()
+        updateAfterSelectionChange()
+        loadMessageList()
+        recyclerView?.scrollToPosition(0)
     }
 
     private fun loadMoreSearchResultsIfNecessary() {
@@ -785,6 +852,7 @@ class LegacyMessageListFragment :
             activeMessage,
             legacyViewModel.messageSortOverrides.toMap(),
             limit = legacyViewModel.searchResultLimit.takeIf { isManualSearch },
+            filter = messageFilter,
         )
 
         if (forceUpdate) {
@@ -943,6 +1011,8 @@ class LegacyMessageListFragment :
         outState.putStringArray(STATE_SELECTED_ACCOUNT_IDS, selected.map { it.accountId.toString() }.toTypedArray())
         outState.putStringArray(STATE_SELECTED_MESSAGE_IDS, selected.map { it.messageId.toString() }.toTypedArray())
         outState.putBoolean(STATE_REMOTE_SEARCH_PERFORMED, isRemoteSearch)
+        outState.putString(STATE_FILTER, MessageFilterSerializer.serialize(messageFilter))
+        outState.putBoolean(STATE_FILTER_BAR_OPEN, isFilterBarOpen)
         searchView?.let { searchView ->
             outState.putString(STATE_SEARCH_VIEW_QUERY, searchView.query.toString())
             outState.putBoolean(STATE_SEARCH_VIEW_ICONIFIED, searchView.isIconified)
@@ -991,6 +1061,9 @@ class LegacyMessageListFragment :
         messagingControllerRegistry.addListener(activityListener)
 
         updateTitle()
+
+        // Only loads the messages again if another day has begun
+        if (error == null) loadMessageList()
     }
 
     override fun onPause() {
@@ -1252,6 +1325,7 @@ class LegacyMessageListFragment :
     private fun prepareMenu(menu: Menu) {
         menu.findItem(R.id.compose).isVisible = !isShowFloatingActionButton
         prepareSortMenu(menu)
+        menu.findItem(R.id.filter).isVisible = isFilterSupported && !isManualSearch && !isFilterBarAlwaysOpen
         menu.findItem(R.id.select_all).isVisible = true
         menu.findItem(R.id.mark_all_as_read).isVisible = isMarkAllAsReadSupported
         menu.findItem(R.id.empty_spam).isVisible = isShowingSpamFolder
@@ -1325,6 +1399,7 @@ class LegacyMessageListFragment :
             R.id.set_sort_flag -> changeSort(SortType.SORT_FLAGGED)
             R.id.set_sort_unread -> changeSort(SortType.SORT_UNREAD)
             R.id.set_sort_attach -> changeSort(SortType.SORT_ATTACHMENT)
+            R.id.filter -> toggleFilterBar()
             R.id.select_all -> selectAll()
             R.id.mark_all_as_read -> confirmMarkAllAsRead()
             R.id.send_messages -> onSendPendingMessages()
@@ -1374,6 +1449,7 @@ class LegacyMessageListFragment :
             field = searchField.field,
             folder = folder,
             startedFrom = MessageHomeActivity.getSearchStartedFrom(requireActivity().intent),
+            filter = messageFilter,
         ).apply {
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -2227,6 +2303,7 @@ class LegacyMessageListFragment :
             hasUnsyncedFolders = messageListInfo.hasUnsyncedFolders,
             isPullToSyncAllowed = isCheckMailAllowed,
             searchField = searchField,
+            isFiltered = messageFilter.isActive,
         )
         emptyView.findViewById<MaterialTextView>(R.id.message_list_empty_message).setText(emptyState.messageResId)
         emptyView.findViewById<MaterialTextView>(R.id.message_list_empty_hint).apply {
@@ -2348,7 +2425,7 @@ class LegacyMessageListFragment :
     }
 
     private val isMarkAllAsReadSupported: Boolean
-        get() = isSingleAccountMode && isSingleFolderMode && !isOutbox
+        get() = isSingleAccountMode && isSingleFolderMode && !isOutbox && !messageFilter.isActive
 
     private fun confirmMarkAllAsRead() {
         if (interactionSettings.isConfirmMarkAllRead) {
@@ -2895,6 +2972,8 @@ class LegacyMessageListFragment :
         protected const val STATE_ACTIVE_MESSAGES = "activeMessages"
         protected const val STATE_ACTIVE_MESSAGE = "activeMessage"
         protected const val STATE_REMOTE_SEARCH_PERFORMED = "remoteSearchPerformed"
+        protected const val STATE_FILTER = "messageFilter"
+        protected const val STATE_FILTER_BAR_OPEN = "filterBarOpen"
         protected const val STATE_SEARCH_VIEW_QUERY = "searchViewQuery"
         protected const val STATE_SEARCH_VIEW_ICONIFIED = "searchViewIconified"
     }
