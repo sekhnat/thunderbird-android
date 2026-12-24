@@ -446,6 +446,20 @@
             />
 
         <ListPreference
+            android:dialogTitle="@string/general_settings_compose_font_title"
+            android:key="compose_font"
+            android:title="@string/general_settings_compose_font_title"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <ListPreference
+            android:dialogTitle="@string/general_settings_compose_font_size_title"
+            android:key="compose_font_size"
+            android:title="@string/general_settings_compose_font_size_title"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <ListPreference
             android:dialogTitle="@string/general_settings_download_location_title"
             android:key="download_location"
             android:persistent="false"

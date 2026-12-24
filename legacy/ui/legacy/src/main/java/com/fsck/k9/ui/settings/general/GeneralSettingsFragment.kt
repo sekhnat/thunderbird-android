@@ -106,6 +106,8 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
         launchOnClick("search_index", FeatureLauncherTarget.SearchIndex)
         findPreference<ListPreference>("download_location")?.let(downloadLocationPreferenceBinder::bind)
         findPreference<ListPreference>("send_delay")?.let(SendDelayPreferenceBinder(resources)::bind)
+        findPreference<ListPreference>("compose_font")?.let(ComposeFontPreferenceBinder(resources)::bindFont)
+        findPreference<ListPreference>("compose_font_size")?.let(ComposeFontPreferenceBinder(resources)::bindSize)
 
         val listener = Preference.OnPreferenceChangeListener { _, newValue ->
             if (!(newValue as Boolean)) {

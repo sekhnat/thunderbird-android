@@ -18,6 +18,7 @@ import net.thunderbird.core.preference.SubTheme
 import net.thunderbird.core.preference.display.inboxSettings.DisplayInboxSettings
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListDateTimeFormat
 import net.thunderbird.core.preference.display.visualSettings.message.list.UiDensity
+import net.thunderbird.core.preference.interaction.InteractionSettings
 import net.thunderbird.core.preference.interaction.PostMarkAsUnreadNavigation
 import net.thunderbird.core.preference.update
 
@@ -187,6 +188,8 @@ class GeneralSettingsDataStore(
             "post_remove_navigation" -> interactionSettings.messageViewPostRemoveNavigation
             "post_mark_as_unread_navigation" -> interactionSettings.messageViewPostMarkAsUnreadNavigation.name
             "send_delay" -> interactionSettings.sendDelaySeconds.toString()
+            "compose_font" -> interactionSettings.composeFont
+            "compose_font_size" -> interactionSettings.composeFontSize.toString()
             else -> defValue
         }
     }
@@ -230,7 +233,9 @@ class GeneralSettingsDataStore(
             "message_list_density" -> updateMessageListDensity(value)
             "post_remove_navigation" -> setMessageViewPostRemoveNavigation(value)
             "post_mark_as_unread_navigation" -> setMessageViewPostMarkAsUnreadNavigation(value)
-            "send_delay" -> setSendDelay(value)
+            "send_delay" -> updateInteractionSettings { copy(sendDelaySeconds = value.toInt()) }
+            "compose_font" -> updateInteractionSettings { copy(composeFont = value) }
+            "compose_font_size" -> updateInteractionSettings { copy(composeFontSize = value.toInt()) }
             else -> return
         }
 
@@ -790,11 +795,9 @@ class GeneralSettingsDataStore(
         }
     }
 
-    private fun setSendDelay(value: String) {
+    private fun updateInteractionSettings(change: InteractionSettings.() -> InteractionSettings) {
         skipSaveSettings = true
-        generalSettingsManager.update { settings ->
-            settings.copy(interaction = settings.interaction.copy(sendDelaySeconds = value.toInt()))
-        }
+        generalSettingsManager.update { settings -> settings.copy(interaction = settings.interaction.change()) }
     }
 
     private fun setMessageViewPostMarkAsUnreadNavigation(value: String) {

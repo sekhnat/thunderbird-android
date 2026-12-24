@@ -73,6 +73,7 @@ import com.fsck.k9.activity.compose.AttachmentPresenter.AttachmentMvpView;
 import com.fsck.k9.activity.compose.AttachmentPresenter.WaitingAction;
 import com.fsck.k9.activity.compose.ComposeCryptoStatus;
 import com.fsck.k9.activity.compose.ComposeCryptoStatus.SendErrorState;
+import com.fsck.k9.activity.compose.ComposeTextStyle;
 import com.fsck.k9.activity.compose.IdentityAdapter;
 import com.fsck.k9.activity.compose.IdentityAdapter.IdentityContainer;
 import com.fsck.k9.activity.compose.MessageComposeInAppNotificationFragment;
@@ -661,6 +662,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         if(generalSettingsManager.getConfig().getDisplay().getVisualSettings().isUseMessageViewFixedWidthFont())
             messageContentView.setTypeface(Typeface.MONOSPACE);
         K9.getFontSizes().setViewTextSize(messageContentView, fontSize);
+        if (richTextEditor != null) {
+            richTextEditor.setDefaultTextStyle(
+                    ComposeTextStyle.toDefaultTextStyle(generalSettingsManager.getConfig().getInteraction()));
+        }
         K9.getFontSizes().setViewTextSize(signatureView, fontSize);
 
 
@@ -2030,8 +2035,6 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     }
 
     public void updateMessageFormat() {
-        currentMessageFormat = decideMessageFormat(hasFormatting());
-
         if (richTextEditor != null) {
             boolean canFormatText = decideMessageFormat(true) == SimpleMessageFormat.HTML;
             if (!canFormatText && richTextEditor.isFormattingEnabled() && hasFormatting()) {
@@ -2039,6 +2042,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             }
             richTextEditor.setFormattingEnabled(canFormatText);
         }
+
+        currentMessageFormat = decideMessageFormat(hasFormatting());
     }
 
     private SimpleMessageFormat decideMessageFormat(boolean hasFormatting) {

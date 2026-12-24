@@ -346,6 +346,10 @@
     <string name="global_settings_messageview_body_content_type_text_plain">Plain text (text/plain)</string>
 
     <!-- Name of the setting to configure the navigation action to perform after the user has deleted or moved a message from the message view screen -->
+    <string name="general_settings_compose_font_title">Font for writing emails</string>
+    <string name="general_settings_compose_font_size_title">Font size for writing emails</string>
+    <!-- The app that displays an email chooses the font or size. -->
+    <string name="general_settings_compose_font_not_set">Not set</string>
     <string name="general_settings_send_delay_title">Wait before sending</string>
     <string name="general_settings_send_delay_off">Off</string>
     <plurals name="general_settings_send_delay_seconds">

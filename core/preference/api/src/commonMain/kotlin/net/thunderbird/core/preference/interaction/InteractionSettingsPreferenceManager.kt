@@ -16,6 +16,8 @@ enum class InteractionSettingKey(val value: String) {
     ConfirmMarkAllRead("confirmMarkAllRead"),
     ConfirmMissingAttachment("confirmMissingAttachment"),
     SendDelaySeconds("sendDelaySeconds"),
+    ComposeFont("composeFont"),
+    ComposeFontSize("composeFontSize"),
     MessageViewPostMarkAsRead("messageViewPostMarkAsReadAction"),
 }
 

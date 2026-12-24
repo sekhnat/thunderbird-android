@@ -72,7 +72,7 @@ class SettingsImporterTest : K9RobolectricTest() {
     }
 
     @Test
-    fun `importSettings() should restore exported saved searches and color rules`() = runTest {
+    fun `importSettings() should restore exported saved searches, color rules and font`() = runTest {
         // Arrange
         val storageProvider = get<StorageProvider>()
         val savedSearches = """[{"id":"1","name":"A & B","query":"\"final <offer>\""}]"""
@@ -80,6 +80,8 @@ class SettingsImporterTest : K9RobolectricTest() {
         storageProvider.createStorageEditor()
             .putString("savedSearches", savedSearches)
             .putString("messageColorRules", colorRules)
+            .putString("composeFont", "CALIBRI")
+            .putInt("composeFontSize", 11)
             .commit()
         val exportedSettings = ByteArrayOutputStream()
         SettingsExporter(
@@ -92,7 +94,12 @@ class SettingsImporterTest : K9RobolectricTest() {
             filePrefixProvider = mock(),
             logger = TestLogger(),
         ).exportPreferences(exportedSettings, includeGlobals = true, emptySet(), includePasswords = false)
-        storageProvider.createStorageEditor().remove("savedSearches").remove("messageColorRules").commit()
+        storageProvider.createStorageEditor()
+            .remove("savedSearches")
+            .remove("messageColorRules")
+            .remove("composeFont")
+            .remove("composeFontSize")
+            .commit()
 
         // Act
         settingsImporter.importSettings(
@@ -104,6 +111,8 @@ class SettingsImporterTest : K9RobolectricTest() {
         // Assert
         assertThat(storageProvider.storage.getStringOrNull("savedSearches")).isEqualTo(savedSearches)
         assertThat(storageProvider.storage.getStringOrNull("messageColorRules")).isEqualTo(colorRules)
+        assertThat(storageProvider.storage.getStringOrNull("composeFont")).isEqualTo("CALIBRI")
+        assertThat(storageProvider.storage.getInt("composeFontSize", 0)).isEqualTo(11)
     }
 
     @Test

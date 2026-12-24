@@ -61,16 +61,7 @@ class DefaultInteractionSettingsPreferenceManager(
             InteractionSettingKey.MessageViewPostMarkAsRead.value,
             INTERACTION_SETTINGS_DEFAULT_MESSAGE_VIEW_POST_MARK_AS_UNREAD_NAVIGATION,
         ),
-        swipeActions = SwipeActions(
-            leftAction = storage.getEnumOrDefault(
-                key = InteractionSettingKey.SwipeActionLeft.value,
-                default = INTERACTION_SETTINGS_DEFAULT_SWIPE_ACTION.leftAction,
-            ),
-            rightAction = storage.getEnumOrDefault(
-                key = InteractionSettingKey.SwipeActionRight.value,
-                default = INTERACTION_SETTINGS_DEFAULT_SWIPE_ACTION.rightAction,
-            ),
-        ),
+        swipeActions = loadSwipeActions(),
         isConfirmDelete = storage.getBoolean(
             InteractionSettingKey.ConfirmDelete.value,
             INTERACTION_SETTINGS_DEFAULT_CONFIRM_DELETE,
@@ -103,6 +94,25 @@ class DefaultInteractionSettingsPreferenceManager(
             InteractionSettingKey.SendDelaySeconds.value,
             INTERACTION_SETTINGS_DEFAULT_SEND_DELAY_SECONDS,
         ).coerceIn(0, INTERACTION_SETTINGS_MAX_SEND_DELAY_SECONDS),
+        composeFont = storage.getStringOrDefault(
+            InteractionSettingKey.ComposeFont.value,
+            INTERACTION_SETTINGS_DEFAULT_COMPOSE_FONT,
+        ),
+        composeFontSize = storage.getInt(
+            InteractionSettingKey.ComposeFontSize.value,
+            INTERACTION_SETTINGS_DEFAULT_COMPOSE_FONT_SIZE,
+        ).coerceIn(0, INTERACTION_SETTINGS_MAX_COMPOSE_FONT_SIZE),
+    )
+
+    private fun loadSwipeActions() = SwipeActions(
+        leftAction = storage.getEnumOrDefault(
+            key = InteractionSettingKey.SwipeActionLeft.value,
+            default = INTERACTION_SETTINGS_DEFAULT_SWIPE_ACTION.leftAction,
+        ),
+        rightAction = storage.getEnumOrDefault(
+            key = InteractionSettingKey.SwipeActionRight.value,
+            default = INTERACTION_SETTINGS_DEFAULT_SWIPE_ACTION.rightAction,
+        ),
     )
 
     private fun writeConfig(config: InteractionSettings) {
@@ -144,6 +154,8 @@ class DefaultInteractionSettingsPreferenceManager(
                     config.isConfirmMissingAttachment,
                 )
                 storageEditor.putInt(InteractionSettingKey.SendDelaySeconds.value, config.sendDelaySeconds)
+                storageEditor.putString(InteractionSettingKey.ComposeFont.value, config.composeFont)
+                storageEditor.putInt(InteractionSettingKey.ComposeFontSize.value, config.composeFontSize)
                 storageEditor.commit().also { commited ->
                     logger.verbose(TAG) { "writeConfig: storageEditor.commit() resulted in: $commited" }
                 }

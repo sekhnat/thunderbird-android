@@ -20,11 +20,16 @@ const val INTERACTION_SETTINGS_DEFAULT_CONFIRM_MARK_ALL_READ = true
 const val INTERACTION_SETTINGS_DEFAULT_CONFIRM_MISSING_ATTACHMENT = true
 const val INTERACTION_SETTINGS_DEFAULT_SEND_DELAY_SECONDS = 10
 const val INTERACTION_SETTINGS_MAX_SEND_DELAY_SECONDS = 30 * 60
+const val INTERACTION_SETTINGS_DEFAULT_COMPOSE_FONT = ""
+const val INTERACTION_SETTINGS_DEFAULT_COMPOSE_FONT_SIZE = 0
+const val INTERACTION_SETTINGS_MAX_COMPOSE_FONT_SIZE = 36
 
 /**
  * @property isConfirmMissingAttachment Whether to ask before sending a message that mentions an attachment without
  *   having one.
  * @property sendDelaySeconds How long messages wait before they are sent, so that can be undone.
+ * @property composeFont The name of the font used for new messages, or an empty string to not set one.
+ * @property composeFontSize The font size used for new messages in points, or `0` to not set one.
  */
 data class InteractionSettings(
     val useVolumeKeysForNavigation: Boolean = INTERACTION_SETTINGS_DEFAULT_USE_VOLUME_KEYS_NAVIGATION,
@@ -40,6 +45,8 @@ data class InteractionSettings(
     val isConfirmMarkAllRead: Boolean = INTERACTION_SETTINGS_DEFAULT_CONFIRM_MARK_ALL_READ,
     val isConfirmMissingAttachment: Boolean = INTERACTION_SETTINGS_DEFAULT_CONFIRM_MISSING_ATTACHMENT,
     val sendDelaySeconds: Int = INTERACTION_SETTINGS_DEFAULT_SEND_DELAY_SECONDS,
+    val composeFont: String = INTERACTION_SETTINGS_DEFAULT_COMPOSE_FONT,
+    val composeFontSize: Int = INTERACTION_SETTINGS_DEFAULT_COMPOSE_FONT_SIZE,
 )
 
 /**
