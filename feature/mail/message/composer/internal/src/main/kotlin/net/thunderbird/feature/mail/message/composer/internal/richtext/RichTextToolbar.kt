@@ -14,9 +14,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import kotlinx.collections.immutable.toImmutableList
+import net.thunderbird.components.ui.bolt.atom.DropdownMenuBox
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.button.ButtonIcon
 import net.thunderbird.components.ui.bolt.atom.button.ButtonIconDefaults
@@ -42,6 +45,7 @@ internal interface RichTextToolbarActions {
      */
     fun setLink(url: String?)
     fun clearFormatting()
+    fun addPictures(source: PictureSource)
 }
 
 @Composable
@@ -65,6 +69,7 @@ internal fun RichTextToolbar(
                     isSelected = showTextOptions,
                     onClick = { showTextOptions = !showTextOptions },
                 )
+                if (state.pictureSources.isNotEmpty()) PictureButton(state.pictureSources, actions::addPictures)
                 StyleButtons(state, actions, onLinkClick = { showLinkDialog = true })
             }
             if (showTextOptions) TextOptions(state, actions)
@@ -113,6 +118,36 @@ private fun StyleButtons(state: RichTextToolbarState, actions: RichTextToolbarAc
         isSelected = false,
         onClick = actions::clearFormatting,
     )
+}
+
+@Composable
+private fun PictureButton(sources: List<PictureSource>, onSourceClick: (PictureSource) -> Unit) {
+    val resources = LocalResources.current
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    DropdownMenuBox(
+        expanded = isExpanded,
+        onExpandedChange = { isExpanded = it },
+        options = sources.toImmutableList(),
+        onItemSelected = { source ->
+            isExpanded = false
+            onSourceClick(source)
+        },
+        optionToString = { source ->
+            resources.getString(
+                when (source) {
+                    PictureSource.GALLERY -> R.string.rich_text_picture_gallery_option
+                    PictureSource.CAMERA -> R.string.rich_text_picture_camera_option
+                },
+            )
+        },
+    ) {
+        FormatButton(
+            icon = Icons.Outlined.Image,
+            label = R.string.rich_text_picture_action,
+            isSelected = false,
+            onClick = { if (sources.size == 1) onSourceClick(sources.single()) else isExpanded = true },
+        )
+    }
 }
 
 @Composable

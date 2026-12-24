@@ -242,6 +242,16 @@
     <string name="message_compose_missing_attachment_message">Your email mentions an attachment, but no file is attached.</string>
     <string name="message_compose_missing_attachment_send_action">Send anyway</string>
     <string name="message_compose_missing_attachment_back_action">Go back</string>
+    <string name="message_compose_large_message_title">Send large email?</string>
+    <string name="message_compose_large_message_message">The pictures and attachments are larger than 20 MB. Many mail servers don’t accept emails of this size.</string>
+    <string name="message_compose_large_message_send_action">Send anyway</string>
+    <string name="picture_size_title">Picture size</string>
+    <!-- The number is the width of the picture. "px" stands for pixels. -->
+    <string name="picture_size_small">Small (%1$d px)</string>
+    <string name="picture_size_medium">Medium (%1$d px)</string>
+    <string name="picture_size_large">Large (%1$d px)</string>
+    <string name="picture_size_original">Original (%1$d px)</string>
+    <string name="picture_error">Couldn’t add the picture to the text</string>
     <string name="message_compose_confirm_plain_text_title">Send without formatting?</string>
     <string name="message_compose_confirm_plain_text_message">This message will be sent as plain text, so its formatting will be lost.</string>
     <string name="message_compose_confirm_plain_text_send_action">Send</string>

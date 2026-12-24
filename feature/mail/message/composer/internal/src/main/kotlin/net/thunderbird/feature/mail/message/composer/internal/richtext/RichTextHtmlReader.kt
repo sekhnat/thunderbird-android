@@ -6,6 +6,7 @@ import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.nodes.Node
 import com.fleeksoft.ksoup.nodes.TextNode
+import net.thunderbird.feature.mail.message.composer.picture.InlinePicture
 
 private const val NON_BREAKING_SPACE = '\u00A0'
 private val COLLAPSIBLE_WHITESPACE = Regex("[ \\t\\r\\n]+")
@@ -102,6 +103,8 @@ internal class RichTextHtmlReader(
                 currentLine = null
             }
 
+            name == "img" -> readPicture(element, context)
+
             name == "a" -> readChildren(element, context.withLink(element.attr("href")))
 
             style != null -> readChildren(element, context.copy(styles = context.styles + style))
@@ -178,6 +181,15 @@ internal class RichTextHtmlReader(
         line.append(collapsedText, context, context.attributes.withoutDefaults(defaultAttributes))
     }
 
+    private fun readPicture(element: Element, context: Context) {
+        val picture = if (isPasting || isReadingCell) {
+            null
+        } else {
+            readPicture(element.attr("src"), element.attr("width"), element.attr("height"))
+        }
+        if (picture != null) (currentLine ?: startLine(context)).append(picture, context)
+    }
+
     private fun startLine(context: Context): Line {
         return Line(context.blockStyle, context.alignment).also {
             lines += it
@@ -214,6 +226,12 @@ internal class RichTextHtmlReader(
             text.append(if (isEmpty || text.last() == ' ') collapsedText.removePrefix(" ") else collapsedText)
             context.styles.forEach { text.setStyle(it, start, text.length, isEnabled = true) }
             attributes.forEach { (attribute, value) -> text.setAttribute(attribute, start, text.length, value) }
+            if (context.linkUrl != null) appendLink(start, context.linkUrl)
+        }
+
+        fun append(picture: InlinePicture, context: Context) {
+            val start = text.length
+            text.appendPicture(picture)
             if (context.linkUrl != null) appendLink(start, context.linkUrl)
         }
 

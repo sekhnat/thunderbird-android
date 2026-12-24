@@ -63,6 +63,13 @@
     <string name="rich_text_link_dialog_cancel_action">Cancel</string>
     <string name="rich_text_link_dialog_remove_action">Remove link</string>
 
+    <string name="rich_text_picture_action">Picture</string>
+    <string name="rich_text_picture_gallery_option">Gallery</string>
+    <string name="rich_text_picture_camera_option">Camera</string>
+    <string name="rich_text_picture_resize_action">Resize</string>
+    <!-- Read by screen readers. -->
+    <string name="rich_text_picture_description">Picture</string>
+
     <string name="rich_text_table_convert_to_text_action">Convert to text</string>
     <string name="rich_text_table_remove_action">Remove</string>
     <string name="rich_text_table_too_large_notice">This table is too large, so it was pasted as text.</string>

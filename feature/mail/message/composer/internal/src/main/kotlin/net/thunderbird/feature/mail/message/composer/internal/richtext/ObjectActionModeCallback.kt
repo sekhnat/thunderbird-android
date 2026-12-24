@@ -5,30 +5,32 @@ import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import net.thunderbird.feature.mail.message.composer.internal.R
+import androidx.annotation.IdRes
+import androidx.annotation.StringRes
+
+internal class ObjectAction(
+    @param:IdRes val id: Int,
+    @param:StringRes val label: Int,
+    val onClick: () -> Unit,
+)
 
 /**
- * The floating menu of a table, which works like the one for selected text.
+ * The floating menu of a table or picture, which works like the one for selected text.
  */
-internal class TableActionModeCallback(
+internal class ObjectActionModeCallback(
     private val contentRect: () -> Rect?,
-    private val onConvertToTextClick: () -> Unit,
-    private val onRemoveClick: () -> Unit,
+    private val actions: List<ObjectAction>,
 ) : ActionMode.Callback2() {
     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-        menu.add(Menu.NONE, R.id.rich_text_table_convert, 0, R.string.rich_text_table_convert_to_text_action)
-        menu.add(Menu.NONE, R.id.rich_text_table_remove, 1, R.string.rich_text_table_remove_action)
+        actions.forEachIndexed { index, action -> menu.add(Menu.NONE, action.id, index, action.label) }
         return true
     }
 
     override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = false
 
     override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.rich_text_table_convert -> onConvertToTextClick()
-            R.id.rich_text_table_remove -> onRemoveClick()
-            else -> return false
-        }
+        val action = actions.firstOrNull { it.id == item.itemId } ?: return false
+        action.onClick()
         mode.finish()
         return true
     }

@@ -33,7 +33,8 @@ internal class TextChange(
     count: Int,
     private val newCount: Int,
 ) {
-    val removedTables: List<Annotation> = (text as? Spanned)?.tableAnnotations(start, start + count).orEmpty()
+    /** The tables and pictures in the text that is replaced. */
+    val removedObjects: List<Annotation> = (text as? Spanned)?.objectAnnotations(start, start + count).orEmpty()
 
     /**
      * Whether [newText] is the same object, which means that it was edited and not set as a whole.
@@ -200,7 +201,7 @@ private fun Spannable.convertPastedSpan(span: Any) {
 }
 
 private fun Spannable.removeFormattingSpan(span: Any) {
-    val isFormatting = (span is Annotation && !isTableAnnotation(span)) || span is StyleSpan || span is URLSpan ||
+    val isFormatting = (span is Annotation && !isObjectAnnotation(span)) || span is StyleSpan || span is URLSpan ||
         InlineStyle.entries.any { it.matches(span) }
     if (isFormatting || isUnsupportedSpan(span)) removeSpan(span)
 }

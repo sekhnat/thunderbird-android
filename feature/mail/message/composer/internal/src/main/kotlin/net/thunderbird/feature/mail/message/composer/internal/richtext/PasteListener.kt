@@ -1,6 +1,7 @@
 package net.thunderbird.feature.mail.message.composer.internal.richtext
 
 import android.content.ClipData
+import android.net.Uri
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.SpannedString
@@ -12,16 +13,32 @@ import com.fleeksoft.ksoup.Ksoup
 internal class PastedContent(val text: Spanned, val hasTooLargeTable: Boolean = false)
 
 /**
- * Handles pasted and dropped content with formatting or tables. Plain text is left to the system.
+ * Handles pasted and dropped content with formatting, tables or pictures. Plain text is left to the system.
  */
-internal class TablePasteListener(
+internal class PasteListener(
     private val onPaste: (PastedContent) -> Unit,
+    private val onPicturesReceived: (uris: List<Uri>, access: Any) -> Boolean,
     private val cellToPlainText: (CharSequence) -> String,
 ) : OnReceiveContentListener {
     override fun onReceiveContent(view: View, payload: ContentInfoCompat): ContentInfoCompat? {
         val content = readContent(payload)
-        if (content != null) onPaste(content)
-        return payload.takeIf { content == null }
+        return when {
+            content != null && content.text.isNotEmpty() -> {
+                onPaste(content)
+                null
+            }
+
+            receivePictures(payload) -> null
+
+            else -> payload.takeIf { content == null }
+        }
+    }
+
+    private fun receivePictures(payload: ContentInfoCompat): Boolean {
+        val clip = payload.clip
+        val uris = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+        val hasPictures = uris.isNotEmpty() && clip.description.hasMimeType(PICTURE_MIME_TYPE)
+        return hasPictures && onPicturesReceived(uris, payload)
     }
 
     private fun readContent(payload: ContentInfoCompat): PastedContent? {
@@ -55,7 +72,7 @@ internal class TablePasteListener(
         val text = item.text
         val html = item.htmlText
         return when {
-            text is Spanned && text.hasTables() -> PastedContent(text)
+            text is Spanned && text.objectAnnotations().isNotEmpty() -> PastedContent(text)
             html != null -> readHtml(html)
             html == null && text != null -> readTabSeparatedText(text.toString())
             else -> null
@@ -66,7 +83,7 @@ internal class TablePasteListener(
         val document = Ksoup.parse(html)
         val reader = RichTextHtmlReader(StyleSheet.of(document), isPasting = true)
         val text = reader.read(document.body())
-        return if (text.isEmpty()) null else PastedContent(text, reader.hasTooLargeTable)
+        return PastedContent(text, reader.hasTooLargeTable)
     }
 
     private fun readTabSeparatedText(text: String): PastedContent? {
@@ -79,6 +96,7 @@ internal class TablePasteListener(
     }
 
     companion object {
-        val MIME_TYPES = arrayOf("text/*")
+        const val PICTURE_MIME_TYPE = "image/*"
+        const val TEXT_MIME_TYPE = "text/*"
     }
 }

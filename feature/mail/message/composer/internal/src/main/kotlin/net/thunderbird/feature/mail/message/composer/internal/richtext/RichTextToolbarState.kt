@@ -13,4 +13,10 @@ internal data class RichTextToolbarState(
     val alignment: TextAlignment? = TextAlignment.LEFT,
     val blockStyle: BlockStyle? = null,
     val linkUrl: String? = null,
+    val pictureSources: List<PictureSource> = emptyList(),
 )
+
+internal enum class PictureSource {
+    GALLERY,
+    CAMERA,
+}

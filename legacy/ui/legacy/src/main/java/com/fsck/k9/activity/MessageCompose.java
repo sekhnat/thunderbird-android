@@ -3,6 +3,7 @@ package com.fsck.k9.activity;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -85,6 +86,7 @@ import com.fsck.k9.activity.compose.RecipientPresenter;
 import com.fsck.k9.activity.compose.ReplyToPresenter;
 import com.fsck.k9.activity.compose.ReplyToView;
 import com.fsck.k9.activity.compose.SaveMessageTask;
+import com.fsck.k9.activity.compose.picture.PicturePresenter;
 import com.fsck.k9.activity.listener.RecipientExpanderListener;
 import com.fsck.k9.activity.misc.Attachment;
 import com.fsck.k9.autocrypt.AutocryptDraftStateHeaderParser;
@@ -216,6 +218,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private static final int DIALOG_CONFIRM_DISCARD = 4;
     private static final int DIALOG_CONFIRM_PLAIN_TEXT = 5;
     private static final int DIALOG_CONFIRM_MISSING_ATTACHMENT = 6;
+    private static final int DIALOG_CONFIRM_LARGE_MESSAGE = 7;
+
+    /** Many servers don't accept messages that are larger than 20 to 25 MB. */
+    private static final long LARGE_MESSAGE_SIZE = 20L * 1024 * 1024;
 
     public static final String ACTION_COMPOSE = "com.fsck.k9.intent.action.COMPOSE";
     public static final String ACTION_REPLY = "com.fsck.k9.intent.action.REPLY";
@@ -348,8 +354,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private EditText messageContentView;
     @Nullable
     private RichTextEditor richTextEditor;
+    private PicturePresenter picturePresenter;
     private boolean isFormattingLossConfirmed = false;
     private boolean isMissingAttachmentConfirmed = false;
+    private boolean isLargeMessageConfirmed = false;
     private LinearLayout attachmentsView;
 
     private String referencedMessageIds;
@@ -466,6 +474,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                     themeManager.getMessageComposeTheme() == Theme.DARK,
                     this::onFormattingChanged);
             richTextEditor.setTableSupportEnabled(true);
+            picturePresenter = new PicturePresenter(this, richTextEditor, attachmentPresenter, pictureCamera,
+                    findViewById(R.id.message_compose_dialogs),
+                    themeManager.getMessageComposeTheme() == Theme.DARK);
         }
 
         attachmentsView = findViewById(R.id.attachments);
@@ -859,6 +870,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         quotedMessagePresenter.onSaveInstanceState(outState);
         attachmentPresenter.onSaveInstanceState(outState);
         cameraCaptureHandler.saveInstanceState(outState);
+        if (picturePresenter != null) {
+            picturePresenter.onSaveInstanceState(outState);
+        }
     }
 
     /**
@@ -911,6 +925,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         recipientPresenter.onRestoreInstanceState(savedInstanceState);
         quotedMessagePresenter.onRestoreInstanceState(savedInstanceState);
         attachmentPresenter.onRestoreInstanceState(savedInstanceState);
+        if (picturePresenter != null) {
+            picturePresenter.onRestoreInstanceState(savedInstanceState);
+        }
 
         draftMessageId = getDraftId(savedInstanceState, account.getId());
         identity = BundleCompat.getParcelable(savedInstanceState, STATE_IDENTITY, Identity.class);
@@ -972,8 +989,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 .setMessageFormat(currentMessageFormat)
                 .setText(CrLfConverter.toCrLf(hasFormatting() ? richTextEditor.getPlainText() : messageContentView.getText()))
                 .setHtmlText(hasFormatting() ? richTextEditor.getHtml() : null)
-                .setAttachments(attachmentPresenter.getAttachments())
-                .setInlineAttachments(attachmentPresenter.getInlineAttachments())
+                .setAttachments(currentMessageFormat == SimpleMessageFormat.TEXT
+                        ? attachmentPresenter.getAttachmentsWithPictures(getPictureIds())
+                        : attachmentPresenter.getAttachments())
+                .setInlineAttachments(attachmentPresenter.getInlineAttachments(getPictureIds()))
                 .setSignature(CrLfConverter.toCrLf(signatureView.getText()))
                 .setSignatureBeforeQuotedText(account.isSignatureBeforeQuotedText())
                 .setIdentityChanged(identityChanged)
@@ -1060,6 +1079,11 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             return;
         }
 
+        if (!isLargeMessageConfirmed && attachmentPresenter.getTotalSize(getPictureIds()) > LARGE_MESSAGE_SIZE) {
+            showDialog(DIALOG_CONFIRM_LARGE_MESSAGE);
+            return;
+        }
+
         if (hasFormatting() && currentMessageFormat == SimpleMessageFormat.TEXT && !isFormattingLossConfirmed) {
             showDialog(DIALOG_CONFIRM_PLAIN_TEXT);
             return;
@@ -1091,7 +1115,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private boolean isAttachmentMissing() {
         if (!generalSettingsManager.getConfig().getInteraction().isConfirmMissingAttachment()
                 || !attachmentPresenter.getAttachments().isEmpty()
-                || hasFormatting() && richTextEditor.getHtml().contains("<img")) {
+                || !getPictureIds().isEmpty()) {
             return false;
         }
 
@@ -1224,6 +1248,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                     Toast.makeText(this, R.string.camera_capture_lost, Toast.LENGTH_LONG).show();
                     return;
                 }
+                if (picturePresenter != null && picturePresenter.onPhotoTaken(capturedImageUri)) {
+                    return;
+                }
                 Intent intent = new Intent();
                 intent.setData(capturedImageUri);
                 attachmentPresenter.onActivityResult(resultCode, REQUEST_CODE_ATTACHMENT_URI, intent);
@@ -1305,11 +1332,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         popup.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
             if (itemId == R.id.open_camera) {
-                if(!cameraCaptureHandler.hasCameraPermission(this)){
-                    cameraCaptureHandler.requestCameraPermission(this);
-                }else {
-                    cameraCaptureHandler.openCamera(this);
+                if (picturePresenter != null) {
+                    picturePresenter.onAttachPhotoClick();
                 }
+                openCamera();
                 return true;
             } else if (itemId == R.id.attach_file) {
                 attachmentPresenter.onClickAddAttachment(recipientPresenter);
@@ -1318,6 +1344,14 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             return false;
         });
         popup.show();
+    }
+
+    private void openCamera() {
+        if (cameraCaptureHandler.hasCameraPermission(this)) {
+            cameraCaptureHandler.openCamera(this);
+        } else {
+            cameraCaptureHandler.requestCameraPermission(this);
+        }
     }
 
     private void switchToIdentity(Identity identity) {
@@ -1412,6 +1446,13 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     @Override
     public void onAttachmentRemoved() {
         changesMadeSinceLastSave = true;
+    }
+
+    @Override
+    public void onInlineAttachmentLoaded() {
+        if (richTextEditor != null) {
+            richTextEditor.onPictureFilesChanged();
+        }
     }
 
     @Override
@@ -1603,6 +1644,16 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                         .setMessage(R.string.message_compose_missing_attachment_message)
                         .setPositiveButton(R.string.message_compose_missing_attachment_send_action, (dialog, whichButton) -> {
                             isMissingAttachmentConfirmed = true;
+                            performSendAfterChecks();
+                        })
+                        .setNegativeButton(R.string.message_compose_missing_attachment_back_action, null)
+                        .create();
+            case DIALOG_CONFIRM_LARGE_MESSAGE:
+                return new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.message_compose_large_message_title)
+                        .setMessage(R.string.message_compose_large_message_message)
+                        .setPositiveButton(R.string.message_compose_large_message_send_action, (dialog, whichButton) -> {
+                            isLargeMessageConfirmed = true;
                             performSendAfterChecks();
                         })
                         .setNegativeButton(R.string.message_compose_missing_attachment_back_action, null)
@@ -2010,6 +2061,13 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         return richTextEditor != null && richTextEditor.getHasFormatting();
     }
 
+    /**
+     * The content IDs of the pictures in the text.
+     */
+    private List<String> getPictureIds() {
+        return richTextEditor != null ? richTextEditor.getPictureIds() : Collections.emptyList();
+    }
+
     private void onFormattingChanged() {
         changesMadeSinceLastSave = true;
         updateMessageFormat();
@@ -2031,6 +2089,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         }
 
         richTextEditor.setHtml(html);
+        attachmentPresenter.addPictureIds(getPictureIds());
         return true;
     }
 
@@ -2346,6 +2405,23 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             }
         }
 
+    };
+
+    private final PicturePresenter.Camera pictureCamera = new PicturePresenter.Camera() {
+        @Override
+        public boolean isAvailable() {
+            return cameraCaptureHandler.canLaunchCamera(MessageCompose.this);
+        }
+
+        @Override
+        public void open() {
+            openCamera();
+        }
+
+        @Override
+        public void onOpenOtherScreen() {
+            isInSubActivity = true;
+        }
     };
 
     AttachmentMvpView attachmentMvpView = new AttachmentMvpView() {

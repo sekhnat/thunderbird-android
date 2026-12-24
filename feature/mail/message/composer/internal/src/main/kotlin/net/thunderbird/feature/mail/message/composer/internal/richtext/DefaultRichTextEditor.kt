@@ -3,12 +3,14 @@ package net.thunderbird.feature.mail.message.composer.internal.richtext
 import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Typeface
+import android.net.Uri
 import android.text.Annotation
 import android.text.Editable
 import android.text.Selection
 import android.text.SpanWatcher
 import android.text.Spannable
 import android.text.SpannableString
+import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.TextWatcher
@@ -26,6 +28,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import net.thunderbird.feature.mail.message.composer.internal.R
+import net.thunderbird.feature.mail.message.composer.picture.InlinePicture
+import net.thunderbird.feature.mail.message.composer.picture.PictureSupport
 import net.thunderbird.feature.mail.message.composer.richtext.DefaultTextStyle
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditor
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConverter
@@ -58,12 +62,14 @@ internal class DefaultRichTextEditor(
     private val originalTypeface = editText.typeface
 
     private val tablePreviews = TablePreviews(editText)
+    private val picturePreviews = PicturePreviews(editText, getFile = { pictureSupport?.getFile(it) })
 
-    /** The tables removed last, because undoing that only restores the text. */
-    private var removedTables = emptyList<Annotation>()
+    /** The tables and pictures removed last, because undoing that only restores the text. */
+    private var removedObjects = emptyList<Annotation>()
 
-    private val tablePasteListener = TablePasteListener(::pasteTables, converter::toPlainText)
-    private var tableActionMode: ActionMode? = null
+    private val pasteListener = PasteListener(::pasteContent, ::receivePictures, converter::toPlainText)
+    private var clickDetector: ObjectClickDetector? = null
+    private var objectActionMode: ActionMode? = null
 
     /** Whether the user pasted text using the menu, so it is already clear whether it should become a table. */
     private var isPasting = false
@@ -129,14 +135,31 @@ internal class DefaultRichTextEditor(
     override var isTableSupportEnabled: Boolean = false
         set(value) {
             field = value
-            tablePreviews.onClick = if (value) ::onClick else null
-            ViewCompat.setOnReceiveContentListener(
-                editText,
-                TablePasteListener.MIME_TYPES.takeIf { value },
-                tablePasteListener.takeIf { value },
-            )
-            updateText { normalize(it) }
+            onSupportedObjectsChanged()
         }
+
+    override var pictureSupport: PictureSupport? = null
+        set(value) {
+            field = value
+            onSupportedObjectsChanged()
+        }
+
+    private fun onSupportedObjectsChanged() {
+        val mimeTypes = listOfNotNull(
+            PasteListener.TEXT_MIME_TYPE.takeIf { isTableSupportEnabled || pictureSupport != null },
+            PasteListener.PICTURE_MIME_TYPE.takeIf { pictureSupport != null },
+        )
+        ViewCompat.setOnReceiveContentListener(
+            editText,
+            mimeTypes.toTypedArray().takeIf { it.isNotEmpty() },
+            pasteListener.takeIf { mimeTypes.isNotEmpty() },
+        )
+        if (mimeTypes.isNotEmpty() && clickDetector == null) clickDetector = ObjectClickDetector(editText, ::onClick)
+        updateText { normalize(it) }
+    }
+
+    override val pictureIds: List<String>
+        get() = text.pictureAnnotations().mapNotNull { it.toPicture()?.contentId }
 
     override val hasFormatting: Boolean
         get() = converter.hasFormatting(text) || (isFormattingEnabled && defaultTextStyle.isSet && text.isNotBlank())
@@ -154,9 +177,41 @@ internal class DefaultRichTextEditor(
         } finally {
             isUpdatingText = false
         }
-        removedTables = emptyList()
+        removedObjects = emptyList()
         updateText { normalize(it) }
         hadFormatting = hasFormatting
+    }
+
+    override fun insertPictures(pictures: List<InlinePicture>) {
+        val content = SpannableStringBuilder()
+        pictures.forEachIndexed { index, picture ->
+            if (index > 0) content.append('\n')
+            content.appendPicture(picture)
+        }
+        val selection = selection
+        changeFormatting {
+            it.replace(selection.start, selection.end, content)
+            Selection.setSelection(it, selection.start + content.length)
+        }
+    }
+
+    override fun replacePicture(index: Int, picture: InlinePicture) {
+        val annotation = text.pictureAnnotations().getOrNull(index) ?: return
+        val position = text.getSpanStart(annotation)
+        val content = SpannableStringBuilder().apply { appendPicture(picture) }
+        changeFormatting {
+            it.removeSpan(annotation)
+            it.setObject(position, content.pictureAnnotations().single())
+        }
+    }
+
+    override fun onPictureFilesChanged() = updateText { picturePreviews.displayAgain() }
+
+    override fun addPictures(source: PictureSource) {
+        when (source) {
+            PictureSource.GALLERY -> pictureSupport?.onChoosePicturesClick()
+            PictureSource.CAMERA -> pictureSupport?.onTakePictureClick()
+        }
     }
 
     override fun toggleStyle(style: InlineStyle) {
@@ -224,7 +279,13 @@ internal class DefaultRichTextEditor(
         }
     }
 
-    private fun pasteTables(content: PastedContent) {
+    private fun receivePictures(uris: List<Uri>, access: Any): Boolean {
+        val pictureSupport = pictureSupport ?: return false
+        pictureSupport.onPicturesReceived(uris, access)
+        return true
+    }
+
+    private fun pasteContent(content: PastedContent) {
         val tableHtmlLength = text.tableHtmlLength + content.text.tableHtmlLength
         val isTooLarge = content.hasTooLargeTable || tableHtmlLength > MAX_TABLE_HTML_LENGTH
         val canPasteTables = isFormattingEnabled && !isTooLarge
@@ -234,9 +295,26 @@ internal class DefaultRichTextEditor(
         }
 
         isPasting = true
-        text.replaceWithLines(selection, if (isFormattingEnabled) newText else newText.toString())
+        text.replaceWithLines(
+            range = selection,
+            newText = if (isFormattingEnabled) newText.withoutUnknownPictures() else newText.toString(),
+        )
         isPasting = false
         if (canPasteTables) endBlockAfterTable()
+    }
+
+    /**
+     * Removes pictures that were copied in another message.
+     */
+    private fun CharSequence.withoutUnknownPictures(): CharSequence {
+        val content = SpannableStringBuilder(this)
+        content.pictureAnnotations()
+            .filter { annotation -> annotation.toPicture()?.let { pictureSupport?.isKnown(it.contentId) } != true }
+            .forEach { annotation ->
+                val position = content.getSpanStart(annotation)
+                content.delete(position, position + 1)
+            }
+        return content
     }
 
     private fun endBlockAfterTable() {
@@ -266,34 +344,50 @@ internal class DefaultRichTextEditor(
             )
             val clipboardManager = editText.context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val content = if (isUnchanged) {
-                tablePasteListener.readKeyboardPaste(pastedText, clipboardManager.primaryClip)
+                pasteListener.readKeyboardPaste(pastedText, clipboardManager.primaryClip)
             } else {
                 null
             }
             if (content != null) {
                 Selection.setSelection(text, range.start, range.end)
-                pasteTables(content)
+                pasteContent(content)
             }
         }
     }
 
-    private fun onClick(table: Annotation?) {
-        tableActionMode?.finish()
-        if (table != null) showTableActions(table)
+    private fun onClick(annotation: Annotation?) {
+        objectActionMode?.finish()
+        if (annotation == null) return
+
+        val callback = ObjectActionModeCallback(
+            contentRect = { editText.boundsOf(annotation) },
+            actions = if (annotation.isTable) createTableActions(annotation) else createPictureActions(annotation),
+        )
+        objectActionMode = editText.startActionMode(callback, ActionMode.TYPE_FLOATING)
     }
 
-    private fun showTableActions(annotation: Annotation) {
-        val callback = TableActionModeCallback(
-            contentRect = { tablePreviews.boundsOf(annotation) },
-            onConvertToTextClick = {
-                changeFormatting { it.replaceTableWithText(annotation, converter::toPlainText) }
-            },
-            onRemoveClick = {
-                val position = text.getSpanStart(annotation)
-                if (position >= 0) text.delete(position, position + 1)
-            },
-        )
-        tableActionMode = editText.startActionMode(callback, ActionMode.TYPE_FLOATING)
+    private fun createTableActions(annotation: Annotation) = listOf(
+        ObjectAction(R.id.rich_text_table_convert, R.string.rich_text_table_convert_to_text_action) {
+            changeFormatting { it.replaceTableWithText(annotation, converter::toPlainText) }
+        },
+        ObjectAction(R.id.rich_text_table_remove, R.string.rich_text_table_remove_action) { removeObject(annotation) },
+    )
+
+    private fun createPictureActions(annotation: Annotation): List<ObjectAction> {
+        val isResizable = annotation.toPicture()?.let { pictureSupport?.isResizable(it.contentId) } == true
+        val resizeAction = ObjectAction(R.id.rich_text_picture_resize, R.string.rich_text_picture_resize_action) {
+            val index = text.pictureAnnotations().indexOfFirst { it === annotation }
+            if (index >= 0) pictureSupport?.onResizePictureClick(index)
+        }
+        val removeAction = ObjectAction(R.id.rich_text_picture_remove, R.string.rich_text_table_remove_action) {
+            removeObject(annotation)
+        }
+        return listOfNotNull(resizeAction.takeIf { isResizable }, removeAction)
+    }
+
+    private fun removeObject(annotation: Annotation) {
+        val position = text.getSpanStart(annotation)
+        if (position >= 0) text.delete(position, position + 1)
     }
 
     private val selection: TextRange
@@ -316,11 +410,11 @@ internal class DefaultRichTextEditor(
     private fun onTextChanged(text: Editable) {
         val change = textChange
         textChange = null
-        tableActionMode?.finish()
+        objectActionMode?.finish()
         updateText {
             if (change != null) {
                 val inserted = change.applyFormatting(text, typingFormats, isFormattingEnabled)
-                restoreTables(text, change)
+                restoreObjects(text, change)
                 if (!isPasting && change.isEditOf(text)) replaceKeyboardPaste(inserted)
                 endBlockOnEmptyLine(text, inserted)
             }
@@ -337,23 +431,28 @@ internal class DefaultRichTextEditor(
         }
     }
 
-    private fun restoreTables(text: Editable, change: TextChange) {
-        val tables = change.removedTables.ifEmpty { removedTables }
-        text.positionsOfMissingTables(change.newRange).zip(tables).forEach { (position, table) ->
-            text.setTable(position, table)
+    private fun restoreObjects(text: Editable, change: TextChange) {
+        val objects = change.removedObjects.ifEmpty { removedObjects }
+        text.positionsOfMissingObjects(change.newRange).zip(objects).forEach { (position, annotation) ->
+            text.setObject(position, annotation)
         }
-        if (change.removedTables.isNotEmpty()) removedTables = change.removedTables
+        if (change.removedObjects.isNotEmpty()) removedObjects = change.removedObjects
     }
 
     private fun normalize(text: Editable) {
         if (!isTableSupportEnabled) {
             text.tableAnnotations().forEach { text.replaceTableWithText(it, converter::toPlainText) }
         }
+        if (pictureSupport == null) {
+            text.pictureAnnotations().map { text.getSpanStart(it) }.sortedDescending()
+                .forEach { text.delete(it, it + 1) }
+        }
         text.normalizeTables(editText.textSize)
         text.normalizeBlocks(editText.textSize)
         text.normalizeAlignments()
         text.displayAttributes(defaultSize)
         tablePreviews.update(text, defaultSize)
+        picturePreviews.update(text)
     }
 
     /**
@@ -423,6 +522,7 @@ internal class DefaultRichTextEditor(
             alignment = text.commonAlignment(selection),
             blockStyle = text.commonBlockStyle(selection),
             linkUrl = currentLink?.url,
+            pictureSources = availablePictureSources,
         )
     }
 
@@ -433,6 +533,12 @@ internal class DefaultRichTextEditor(
             text.hasStyle(style, selection)
         }
     }
+
+    private val availablePictureSources: List<PictureSource>
+        get() = PictureSource.entries.filter { source ->
+            val pictureSupport = pictureSupport
+            pictureSupport != null && (source != PictureSource.CAMERA || pictureSupport.isCameraAvailable)
+        }
 
     private fun findActiveValue(attribute: TextAttribute, selection: TextRange): String? {
         val range = if (selection.isEmpty) precedingCharacter else selection

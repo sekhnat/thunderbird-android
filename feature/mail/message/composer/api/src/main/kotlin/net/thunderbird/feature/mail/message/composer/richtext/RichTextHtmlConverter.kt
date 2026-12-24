@@ -6,7 +6,7 @@ import android.text.Spanned
  * Converts between the styled text the user edits and the HTML that is put into messages and signatures.
  *
  * Supported are bold, italic, underlined and struck through text, fonts, sizes, colors, links, alignment, bulleted and
- * numbered lists, quotes, and tables.
+ * numbered lists, quotes, tables, and pictures that are part of the message.
  */
 interface RichTextHtmlConverter {
     /**

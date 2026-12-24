@@ -1,7 +1,6 @@
 package net.thunderbird.feature.mail.message.composer.internal.richtext
 
 import android.text.Annotation
-import android.text.Editable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import com.fleeksoft.ksoup.Ksoup
@@ -11,28 +10,20 @@ import com.fleeksoft.ksoup.Ksoup
  * survives when the system saves and restores the text, or puts it on the clipboard.
  */
 private const val TABLE_ANNOTATION_KEY = "net.thunderbird.richtext.table"
-private const val TABLE_CHARACTER = '\uFFFC'
 
 internal fun SpannableStringBuilder.appendTable(table: Table) {
     val annotation = Annotation(TABLE_ANNOTATION_KEY, table.toHtml(isCompact = true))
-    append(TABLE_CHARACTER.toString(), annotation, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    append(OBJECT_CHARACTER.toString(), annotation, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 }
 
 /**
  * The annotations of all tables, in the order of the text.
  */
 internal fun Spanned.tableAnnotations(start: Int = 0, end: Int = length): List<Annotation> {
-    return getSpans(start, end, Annotation::class.java)
-        .filter { isTableAnnotation(it) && getSpanStart(it) in start until end }
-        .sortedBy { getSpanStart(it) }
+    return objectAnnotations(start, end).filter { it.isTable }
 }
 
-internal fun Spanned.isTableAnnotation(annotation: Annotation): Boolean {
-    val range = rangeOf(annotation)
-    return annotation.key == TABLE_ANNOTATION_KEY &&
-        range.end - range.start == 1 &&
-        this[range.start] == TABLE_CHARACTER
-}
+internal val Annotation.isTable: Boolean get() = key == TABLE_ANNOTATION_KEY
 
 internal fun Spanned.hasTables(): Boolean = tableAnnotations().isNotEmpty()
 
@@ -50,15 +41,3 @@ internal fun Annotation.toTable(): Table? {
  * How much the tables add to the size of the text when the system saves it.
  */
 internal val Spanned.tableHtmlLength: Int get() = tableAnnotations().sumOf { it.value.length }
-
-/**
- * Finds table characters without a table. This happens when undo restores the text of a removed table.
- */
-internal fun Spanned.positionsOfMissingTables(range: TextRange): List<Int> {
-    return (range.start until range.end)
-        .filter { this[it] == TABLE_CHARACTER && tableAnnotations(it, it + 1).isEmpty() }
-}
-
-internal fun Editable.setTable(position: Int, annotation: Annotation) {
-    setSpan(annotation, position, position + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-}

@@ -7,6 +7,7 @@ import androidx.loader.app.LoaderManager
 import androidx.loader.app.LoaderManager.LoaderCallbacks
 import androidx.test.core.app.ApplicationProvider
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -26,9 +27,11 @@ import com.fsck.k9.mailstore.AttachmentResolver
 import com.fsck.k9.mailstore.AttachmentViewInfo
 import com.fsck.k9.mailstore.LocalBodyPart
 import com.fsck.k9.mailstore.MessageViewInfo
+import java.io.File
 import java.util.function.Supplier
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.message.composer.picture.PictureFile
 import org.junit.Before
 import org.junit.Test
 import org.mockito.ArgumentMatchers.anyInt
@@ -179,6 +182,64 @@ class AttachmentPresenterTest : K9RobolectricTest() {
         assertThat(result).isFalse()
         assertThat(attachmentPresenter.attachments).isEmpty()
         assertThat(attachmentPresenter.inlineAttachments).isEmpty()
+    }
+
+    @Test
+    fun `pictures removed from the text should not be sent`() {
+        // Arrange
+        attachmentPresenter.addPicture("1", createPicture("first"), createPicture("original"))
+        attachmentPresenter.addPicture("2", createPicture("second!"), createPicture("original"))
+
+        // Act
+        val inlineAttachments = attachmentPresenter.getInlineAttachments(listOf("2"))
+
+        // Assert
+        assertThat(inlineAttachments.keys.toList()).containsExactly("2")
+        assertThat(inlineAttachments.getValue("2").name).isEqualTo("image2.jpg")
+        assertThat(inlineAttachments.getValue("2").state)
+            .isEqualTo(com.fsck.k9.message.Attachment.LoadingState.COMPLETE)
+        assertThat(attachmentPresenter.getTotalSize(listOf("2"))).isEqualTo("second!".length.toLong())
+    }
+
+    @Test
+    fun `pictures should be attachments of a message without formatting`() {
+        // Arrange
+        attachmentPresenter.addPicture("1", createPicture("first"), createPicture("original"))
+        attachmentPresenter.addPicture("2", createPicture("second"), createPicture("original"))
+
+        // Act
+        val attachments = attachmentPresenter.getAttachmentsWithPictures(listOf("2", "2"))
+
+        // Assert
+        assertThat(attachments.map { it.name }).containsExactly("image2.jpg")
+    }
+
+    @Test
+    fun `pictures should survive that the screen is recreated`() {
+        // Arrange
+        val picture = createPicture("first")
+        val original = createPicture("original")
+        attachmentPresenter.addPicture("1", picture, original)
+        attachmentPresenter.addPicture("2", createPicture("second"), original)
+        val state = Bundle()
+        attachmentPresenter.onSaveInstanceState(state)
+        val testSubject = createPresenter(FakeAttachmentMvpView())
+
+        // Act
+        testSubject.onRestoreInstanceState(state)
+
+        // Assert
+        assertThat(testSubject.getInlineAttachment("1")?.file).isEqualTo(picture.file)
+        assertThat(testSubject.getInlineAttachment("1")?.sourceFile).isEqualTo(original.file)
+        assertThat(testSubject.getInlineAttachments(listOf("1")).keys.toList()).containsExactly("1")
+    }
+
+    private fun createPicture(content: String): PictureFile {
+        val file = File.createTempFile("picture", null).apply {
+            deleteOnExit()
+            writeText(content)
+        }
+        return PictureFile(file, "image/jpeg", width = 10, height = 10)
     }
 
     @Test

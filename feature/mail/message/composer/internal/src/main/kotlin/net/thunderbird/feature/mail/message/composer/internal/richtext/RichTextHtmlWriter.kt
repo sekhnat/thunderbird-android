@@ -6,7 +6,6 @@ import android.text.SpannedString
 internal const val QUOTE_CSS = "margin:0 0 0 0.8ex;border-left:1px solid #ccc;padding-left:1ex"
 
 private const val NON_BREAKING_SPACE = '\u00A0'
-private const val OBJECT_REPLACEMENT_CHARACTER = '\uFFFC'
 
 /**
  * Writes styled text as HTML fragment.
@@ -172,7 +171,8 @@ internal class RichTextHtmlWriter(text: CharSequence, private val defaultCss: St
                 '<' -> html.append("&lt;")
                 '>' -> html.append("&gt;")
                 ' ' -> html.append(if (isPreviousCharacterSpace) NON_BREAKING_SPACE else ' ')
-                '\r', OBJECT_REPLACEMENT_CHARACTER -> Unit
+                OBJECT_CHARACTER -> text.pictureAt(index)?.let { html.append(it.toHtml()) }
+                '\r' -> Unit
                 else -> html.append(character)
             }
             isPreviousCharacterSpace = character == ' ' && !isPreviousCharacterSpace

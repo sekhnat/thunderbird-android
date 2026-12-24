@@ -25,7 +25,10 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
         .addAttributes("blockquote", "style")
         .addAttributes("table", "style")
         .addAttributes("td", "style", "colspan", "rowspan")
+        .addTags("img")
+        .addAttributes("img", "src", "width", "height", "style", "alt")
         .addProtocols("a", "href", *SAFE_LINK_SCHEMES)
+        .addProtocols("img", "src", "cid")
 
     private val outputSettings = Document.OutputSettings().prettyPrint(false)
 
@@ -65,7 +68,7 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
         return InlineStyle.entries.any { text.styleSpans(it, 0, text.length).isNotEmpty() } ||
             text.links(0, text.length).isNotEmpty() ||
             text.hasAttributes() ||
-            text.hasTables() ||
+            text.objectAnnotations().isNotEmpty() ||
             text.hasFormattedLines()
     }
 
@@ -115,7 +118,7 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
     }
 
     private fun Spanned.lineWithLinkTargets(line: TextRange): String {
-        val result = StringBuilder(subSequence(line.start, line.end).toString())
+        val result = StringBuilder(subSequence(line.start, line.end))
         links(line.start, line.end)
             .filter { it.range.end in line.start + 1..line.end }
             .sortedByDescending { it.range.end }
@@ -125,6 +128,6 @@ internal class DefaultRichTextHtmlConverter : RichTextHtmlConverter {
                     result.insert(link.range.end - line.start, " <${link.url}>")
                 }
             }
-        return result.toString()
+        return result.filterNot { it == OBJECT_CHARACTER }.toString()
     }
 }

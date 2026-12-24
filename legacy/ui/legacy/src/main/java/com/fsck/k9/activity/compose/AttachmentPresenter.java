@@ -1,8 +1,11 @@
 package com.fsck.k9.activity.compose;
 
 
+import java.io.File;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -14,6 +17,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 
+import androidx.annotation.Nullable;
 import androidx.core.os.BundleCompat;
 import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
@@ -30,10 +34,13 @@ import com.fsck.k9.mailstore.LocalMessage;
 import com.fsck.k9.mailstore.MessageViewInfo;
 import com.fsck.k9.message.Attachment.LoadingState;
 import com.fsck.k9.provider.RawMessageProvider;
+import net.thunderbird.feature.mail.message.composer.picture.PictureFile;
 
 
 public class AttachmentPresenter {
     private static final String STATE_KEY_ATTACHMENTS = "com.fsck.k9.activity.MessageCompose.attachments";
+    private static final String STATE_KEY_INLINE_ATTACHMENTS = "inlineAttachments";
+    private static final String STATE_KEY_PICTURE_IDS = "pictureIds";
     private static final String STATE_KEY_WAITING_FOR_ATTACHMENTS = "waitingForAttachments";
     private static final String STATE_KEY_NEXT_LOADER_ID = "nextLoaderId";
     private static final String STATE_KEY_COMPLETE_MESSAGE_DOWNLOAD = "completeMessageDownload";
@@ -54,6 +61,8 @@ public class AttachmentPresenter {
     // persistent state
     private final LinkedHashMap<Uri, Attachment> attachments;
     private final LinkedHashMap<Uri, InlineAttachment> inlineAttachments;
+    /** The content IDs of all pictures that are or were in the text. The other ones belong to the quoted message. */
+    private final LinkedHashSet<String> pictureIds = new LinkedHashSet<>();
     private int nextLoaderId = 0;
     private WaitingAction actionToPerformAfterWaiting = WaitingAction.NONE;
     private CompleteMessageDownload completeMessageDownload = CompleteMessageDownload.NONE;
@@ -74,6 +83,8 @@ public class AttachmentPresenter {
     public void onSaveInstanceState(Bundle outState) {
         outState.putString(STATE_KEY_WAITING_FOR_ATTACHMENTS, actionToPerformAfterWaiting.name());
         outState.putParcelableArrayList(STATE_KEY_ATTACHMENTS, createAttachmentList());
+        outState.putParcelableArrayList(STATE_KEY_INLINE_ATTACHMENTS, new ArrayList<>(inlineAttachments.values()));
+        outState.putStringArrayList(STATE_KEY_PICTURE_IDS, new ArrayList<>(pictureIds));
         outState.putInt(STATE_KEY_NEXT_LOADER_ID, nextLoaderId);
         outState.putString(STATE_KEY_COMPLETE_MESSAGE_DOWNLOAD, completeMessageDownload.name());
     }
@@ -96,6 +107,22 @@ public class AttachmentPresenter {
             } else if (attachment.getState() == LoadingState.METADATA) {
                 initAttachmentContentLoader(attachment);
             }
+        }
+
+        ArrayList<InlineAttachment> inlineAttachmentList = BundleCompat.getParcelableArrayList(
+                savedInstanceState, STATE_KEY_INLINE_ATTACHMENTS, InlineAttachment.class);
+        if (inlineAttachmentList != null) {
+            for (InlineAttachment inlineAttachment : inlineAttachmentList) {
+                Attachment attachment = inlineAttachment.getAttachment();
+                inlineAttachments.put(attachment.uri, inlineAttachment);
+                if (attachment.getState() == LoadingState.METADATA) {
+                    initInlineAttachmentContentLoader(attachment);
+                }
+            }
+        }
+        ArrayList<String> pictureIdList = savedInstanceState.getStringArrayList(STATE_KEY_PICTURE_IDS);
+        if (pictureIdList != null) {
+            pictureIds.addAll(pictureIdList);
         }
 
         if (completeMessageDownload == CompleteMessageDownload.IN_PROGRESS) {
@@ -125,12 +152,25 @@ public class AttachmentPresenter {
 
     private boolean hasLoadingAttachments() {
         for (Attachment attachment : attachments.values()) {
-            Loader loader = loaderManager.getLoader(attachment.loaderId);
-            if (loader != null && loader.isStarted()) {
+            if (isLoading(attachment)) {
+                return true;
+            }
+        }
+        for (InlineAttachment inlineAttachment : inlineAttachments.values()) {
+            if (isLoading(inlineAttachment.getAttachment())) {
                 return true;
             }
         }
         return false;
+    }
+
+    private boolean isLoading(Attachment attachment) {
+        if (attachment.getState() == LoadingState.COMPLETE) {
+            return false;
+        }
+
+        Loader loader = loaderManager.getLoader(attachment.loaderId);
+        return loader != null && loader.isStarted();
     }
 
     public ArrayList<Attachment> createAttachmentList() {
@@ -151,6 +191,88 @@ public class AttachmentPresenter {
             result.put(attachment.getContentId(), attachment.getAttachment());
         }
         return result;
+    }
+
+    /**
+     * The pictures in the text and the quoted message, without the ones that were removed from the text.
+     *
+     * @param idsInText The content IDs of the pictures in the text.
+     */
+    public Map<String, com.fsck.k9.message.Attachment> getInlineAttachments(Collection<String> idsInText) {
+        Map<String, com.fsck.k9.message.Attachment> result = getInlineAttachments();
+        for (String pictureId : pictureIds) {
+            if (!idsInText.contains(pictureId)) {
+                result.remove(pictureId);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The attachments of a message that can't have pictures in the text.
+     *
+     * @param idsInText The content IDs of the pictures in the text, which are added to the other attachments.
+     */
+    public List<com.fsck.k9.message.Attachment> getAttachmentsWithPictures(Collection<String> idsInText) {
+        List<com.fsck.k9.message.Attachment> result = getAttachments();
+        for (String pictureId : new LinkedHashSet<>(idsInText)) {
+            InlineAttachment inlineAttachment = getInlineAttachment(pictureId);
+            if (inlineAttachment != null) {
+                result.add(inlineAttachment.getAttachment());
+            }
+        }
+        return result;
+    }
+
+    @Nullable
+    public InlineAttachment getInlineAttachment(String contentId) {
+        for (InlineAttachment inlineAttachment : inlineAttachments.values()) {
+            if (inlineAttachment.getContentId().equals(contentId)) {
+                return inlineAttachment;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Has to be called with the content IDs of the pictures in the text of a draft.
+     */
+    public void addPictureIds(Collection<String> contentIds) {
+        pictureIds.addAll(contentIds);
+    }
+
+    /**
+     * Adds a picture that will be put into the text.
+     *
+     * @param original The picture before it was made smaller.
+     */
+    public void addPicture(String contentId, PictureFile picture, PictureFile original) {
+        pictureIds.add(contentId);
+
+        Uri uri = Uri.fromFile(picture.getFile());
+        String name = "image" + pictureIds.size() + "." + picture.getExtension();
+        Attachment attachment = Attachment.createAttachment(uri, 0, picture.getMimeType(), false, true)
+                .deriveWithMetadataLoaded(picture.getMimeType(), name, picture.getFile().length())
+                .deriveWithLoadComplete(picture.getFile().getAbsolutePath());
+        inlineAttachments.put(uri, new InlineAttachment(contentId, attachment, original.getFile().getAbsolutePath()));
+        listener.onAttachmentAdded();
+    }
+
+    /**
+     * The number of bytes of all attachments and pictures.
+     *
+     * @param idsInText The content IDs of the pictures in the text.
+     */
+    public long getTotalSize(Collection<String> idsInText) {
+        long totalSize = 0;
+        List<com.fsck.k9.message.Attachment> allAttachments = getAttachments();
+        allAttachments.addAll(getInlineAttachments(idsInText).values());
+        for (com.fsck.k9.message.Attachment attachment : allAttachments) {
+            if (attachment.getFileName() != null) {
+                totalSize += new File(attachment.getFileName()).length();
+            }
+        }
+        return totalSize;
     }
 
     public void onClickAddAttachment(RecipientPresenter recipientPresenter) {
@@ -202,8 +324,11 @@ public class AttachmentPresenter {
                 attachmentViewInfo.mimeType, attachmentViewInfo.displayName, attachmentViewInfo.size);
 
         inlineAttachments.put(
-            attachment.uri, new InlineAttachment(attachmentViewInfo.part.getContentId(), attachment));
+            attachment.uri, new InlineAttachment(attachmentViewInfo.part.getContentId(), attachment, null));
+        initInlineAttachmentContentLoader(attachment);
+    }
 
+    private void initInlineAttachmentContentLoader(Attachment attachment) {
         Bundle bundle = new Bundle();
         bundle.putParcelable(LOADER_ARG_ATTACHMENT, attachment.uri);
         loaderManager.initLoader(attachment.loaderId, bundle, mInlineAttachmentContentLoaderCallback);
@@ -457,7 +582,8 @@ public class AttachmentPresenter {
 
                     if (attachment.getState() == Attachment.LoadingState.COMPLETE) {
                         inlineAttachments.put(attachment.uri, new InlineAttachment(
-                                inlineAttachments.get(attachment.uri).getContentId(), attachment));
+                                inlineAttachments.get(attachment.uri).getContentId(), attachment, null));
+                        listener.onInlineAttachmentLoaded();
                     } else {
                         inlineAttachments.remove(attachment.uri);
                     }
@@ -586,5 +712,6 @@ public class AttachmentPresenter {
     public interface AttachmentsChangedListener {
         void onAttachmentAdded();
         void onAttachmentRemoved();
+        void onInlineAttachmentLoaded();
     }
 }

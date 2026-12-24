@@ -50,6 +50,13 @@
             android:layout_height="wrap_content"
             android:visibility="gone"
             />
+
+        <!-- Only displays dialogs, which have their own window. -->
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/message_compose_dialogs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            />
     </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
