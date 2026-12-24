@@ -307,7 +307,7 @@ public abstract class MessageBuilder {
 
             addContentType(bp, attachment.getContentType(), attachment.getName());
             addContentDisposition(bp, "inline", attachment.getName(), attachment.getSize());
-            bp.addHeader(MimeHeader.HEADER_CONTENT_ID, cid);
+            bp.addHeader(MimeHeader.HEADER_CONTENT_ID, "<" + cid + ">");
 
             mp.addBodyPart(bp);
         }

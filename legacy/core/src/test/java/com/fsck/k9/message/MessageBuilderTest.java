@@ -379,7 +379,8 @@ public class MessageBuilderTest extends RobolectricTest {
         assertEquals(attachmentMimeType, partWithInlineAttachment.get(1).getMimeType());
         String[] attachmentHeaders = partWithInlineAttachment.get(1).getHeader(MimeHeader.HEADER_CONTENT_ID);
         assertEquals(1, attachmentHeaders.length);
-        assertEquals(contentId, attachmentHeaders[0]);
+        assertEquals("<contentId>", attachmentHeaders[0]);
+        assertEquals(contentId, partWithInlineAttachment.get(1).getContentId());
     }
 
     @Test
