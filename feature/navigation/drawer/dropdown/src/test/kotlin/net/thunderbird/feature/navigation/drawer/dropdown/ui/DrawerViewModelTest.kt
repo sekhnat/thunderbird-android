@@ -5,7 +5,10 @@ import app.k9mail.core.ui.compose.testing.mvi.assertThatAndEffectTurbineConsumed
 import app.k9mail.core.ui.compose.testing.mvi.runMviTest
 import app.k9mail.core.ui.compose.testing.mvi.turbinesWithInitialStateCheck
 import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
 import kotlin.collections.emptyMap
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -37,8 +40,13 @@ import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisp
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.UnifiedDisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Effect
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Event
+import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.SavedSearchDialog
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.State
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.FakeData.MAIL_DISPLAY_ACCOUNT
+import net.thunderbird.feature.navigation.drawer.dropdown.ui.fake.FakeSavedSearchRepository
+import net.thunderbird.feature.search.legacy.saved.SavedSearch
+
+private val SAVED_SEARCH = SavedSearch(id = "1", name = "Trips", query = "flight")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DrawerViewModelTest {
@@ -466,6 +474,50 @@ internal class DrawerViewModelTest {
         }
     }
 
+    @Test
+    fun `should open a saved search and close the drawer`() = runMviTest {
+        val testSubject = createTestSubject()
+        val turbines = turbinesWithInitialStateCheck(testSubject, State())
+
+        testSubject.event(Event.OnSavedSearchClick(SAVED_SEARCH))
+
+        assertThat(turbines.awaitEffectItem()).isEqualTo(Effect.OpenSavedSearch(SAVED_SEARCH))
+        assertThat(turbines.awaitEffectItem()).isEqualTo(Effect.CloseDrawer)
+    }
+
+    @Test
+    fun `should rename a saved search after asking for the name`() = runMviTest {
+        savedSearchRepository.save(SAVED_SEARCH)
+        val testSubject = createTestSubject()
+        advanceUntilIdle()
+
+        testSubject.event(Event.OnRenameSavedSearchClick(SAVED_SEARCH))
+        assertThat(testSubject.state.value.savedSearchDialog).isEqualTo(SavedSearchDialog.Rename(SAVED_SEARCH))
+        testSubject.event(Event.OnSavedSearchRenamed(" Travel "))
+        advanceUntilIdle()
+
+        assertThat(testSubject.state.value.savedSearchDialog).isNull()
+        assertThat(testSubject.state.value.savedSearches).containsExactly(SAVED_SEARCH.copy(name = "Travel"))
+    }
+
+    @Test
+    fun `should only delete a saved search after a confirmation`() = runMviTest {
+        savedSearchRepository.save(SAVED_SEARCH)
+        val testSubject = createTestSubject()
+
+        testSubject.event(Event.OnDeleteSavedSearchClick(SAVED_SEARCH))
+        testSubject.event(Event.OnSavedSearchDialogDismissed)
+        advanceUntilIdle()
+        assertThat(testSubject.state.value.savedSearches).containsExactly(SAVED_SEARCH)
+
+        testSubject.event(Event.OnDeleteSavedSearchClick(SAVED_SEARCH))
+        testSubject.event(Event.OnSavedSearchDeleteConfirmed)
+        advanceUntilIdle()
+        assertThat(testSubject.state.value.savedSearches).isEmpty()
+    }
+
+    private val savedSearchRepository = FakeSavedSearchRepository()
+
     private fun createTestSubject(
         initialState: State = State(),
         drawerConfigFlow: Flow<DrawerConfig> = flow { emit(createDrawerConfig()) },
@@ -493,6 +545,7 @@ internal class DrawerViewModelTest {
             },
             syncAccount = { syncAccountFlow },
             syncAllAccounts = { syncAllAccounts },
+            savedSearchRepository = savedSearchRepository,
         )
     }
 

@@ -1246,6 +1246,16 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="message_filter_size">Size</string>
     <string name="message_filter_size_any">Any size</string>
     <string name="message_filter_size_over">Over %d MB</string>
+    <!-- Keeps the search, so the user can open it from the side menu later -->
+    <string name="save_search_action">Save search</string>
+    <string name="save_search_title">Save search</string>
+    <string name="save_search_name">Name</string>
+    <string name="save_search_hint">Keeps the words, the folder and the filters. You\'ll find it in the side menu.</string>
+    <string name="save_search_replace_hint">A search with this name already exists. It will be replaced.</string>
+    <string name="save_search_confirm">Save</string>
+    <string name="save_search_replace">Replace</string>
+    <string name="save_search_done">Search saved in the side menu</string>
+    <string name="saved_search_folder_missing">The folder of this search doesn\'t exist anymore. Searching in all folders.</string>
     <string name="general_settings_show_filter_buttons_title">Always show filter buttons</string>
     <string name="general_settings_show_filter_buttons_summary">Show them above every message list, not only after tapping the filter icon</string>
     <string name="message_list_empty_search">No results</string>

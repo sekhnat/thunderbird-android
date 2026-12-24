@@ -10,6 +10,8 @@ import net.thunderbird.feature.navigation.drawer.dropdown.FolderDrawerState
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Effect
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Event
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.ViewModel
+import net.thunderbird.feature.navigation.drawer.dropdown.ui.search.SavedSearchDialogs
+import net.thunderbird.feature.search.legacy.saved.SavedSearch
 import org.koin.compose.viewmodel.koinViewModel
 
 @Suppress("LongParameterList")
@@ -19,6 +21,7 @@ internal fun DrawerView(
     openAccount: (accountId: AccountId) -> Unit,
     openFolder: (accountId: AccountId, folderId: FolderId) -> Unit,
     openUnifiedFolder: (role: FolderRole) -> Unit,
+    openSavedSearch: (savedSearch: SavedSearch) -> Unit,
     openSettings: () -> Unit,
     openAddAccount: () -> Unit,
     closeDrawer: () -> Unit,
@@ -34,6 +37,8 @@ internal fun DrawerView(
             )
 
             is Effect.OpenUnifiedFolder -> openUnifiedFolder(effect.role)
+
+            is Effect.OpenSavedSearch -> openSavedSearch(effect.savedSearch)
 
             is Effect.OpenSettings -> openSettings()
 
@@ -53,6 +58,11 @@ internal fun DrawerView(
 
     DrawerContent(
         state = state.value,
+        onEvent = { dispatch(it) },
+    )
+
+    SavedSearchDialogs(
+        dialog = state.value.savedSearchDialog,
         onEvent = { dispatch(it) },
     )
 }

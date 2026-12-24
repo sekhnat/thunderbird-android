@@ -72,6 +72,41 @@ class SettingsImporterTest : K9RobolectricTest() {
     }
 
     @Test
+    fun `importSettings() should restore exported saved searches and color rules`() = runTest {
+        // Arrange
+        val storageProvider = get<StorageProvider>()
+        val savedSearches = """[{"id":"1","name":"A & B","query":"\"final <offer>\""}]"""
+        val colorRules = """[{"id":"2","sender":"news@shop.example","color":"RED"}]"""
+        storageProvider.createStorageEditor()
+            .putString("savedSearches", savedSearches)
+            .putString("messageColorRules", colorRules)
+            .commit()
+        val exportedSettings = ByteArrayOutputStream()
+        SettingsExporter(
+            contentResolver = mock(),
+            accountManager = get(),
+            storageProvider = storageProvider,
+            folderSettingsProvider = get(),
+            folderQueryRepository = get(),
+            notificationSettingsUpdater = mock(),
+            filePrefixProvider = mock(),
+            logger = TestLogger(),
+        ).exportPreferences(exportedSettings, includeGlobals = true, emptySet(), includePasswords = false)
+        storageProvider.createStorageEditor().remove("savedSearches").remove("messageColorRules").commit()
+
+        // Act
+        settingsImporter.importSettings(
+            exportedSettings.toByteArray().inputStream(),
+            globalSettings = true,
+            accountUuids = emptyList(),
+        )
+
+        // Assert
+        assertThat(storageProvider.storage.getStringOrNull("savedSearches")).isEqualTo(savedSearches)
+        assertThat(storageProvider.storage.getStringOrNull("messageColorRules")).isEqualTo(colorRules)
+    }
+
+    @Test
     fun `importSettings() should throw on empty file`() = runTest {
         val inputStream = "".byteInputStream()
         val accountUuids = emptyList<String>()

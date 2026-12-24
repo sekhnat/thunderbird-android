@@ -52,6 +52,15 @@ internal class GeneralSettingsWriter(
     }
 }
 
+/** Settings with text from the user, like what they search for. */
+private val PRIVATE_KEYS = setOf("savedSearches")
+
+private fun isPrivate(key: String): Boolean {
+    return key in PRIVATE_KEYS ||
+        key.endsWith("." + LegacyAccountStorageHandler.OUTGOING_SERVER_SETTINGS_KEY) ||
+        key.endsWith("." + LegacyAccountStorageHandler.INCOMING_SERVER_SETTINGS_KEY)
+}
+
 /**
  * Write to a [StorageEditor] while logging what is written if debug logging is enabled.
  */
@@ -64,12 +73,7 @@ internal fun StorageEditor.putStringWithLogging(
 ) {
     if (isDebugLoggingEnabled) {
         var outputValue = value
-        if (!isSensitiveDebugLoggingEnabled &&
-            (
-                key.endsWith("." + LegacyAccountStorageHandler.OUTGOING_SERVER_SETTINGS_KEY) ||
-                    key.endsWith("." + LegacyAccountStorageHandler.INCOMING_SERVER_SETTINGS_KEY)
-                )
-        ) {
+        if (!isSensitiveDebugLoggingEnabled && isPrivate(key)) {
             outputValue = "*sensitive*"
         }
 

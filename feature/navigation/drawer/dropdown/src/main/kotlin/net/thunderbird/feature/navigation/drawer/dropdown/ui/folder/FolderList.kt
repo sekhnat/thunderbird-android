@@ -3,6 +3,7 @@ package net.thunderbird.feature.navigation.drawer.dropdown.ui.folder
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ internal fun FolderList(
     showStarredCount: Boolean,
     modifier: Modifier = Modifier,
     isExpandedInitial: Boolean = false,
+    footer: LazyListScope.() -> Unit = {},
 ) {
     val resources = LocalResources.current
     val folderNameFormatter = remember { FolderNameFormatter(resources) }
@@ -49,5 +51,6 @@ internal fun FolderList(
                 isExpandInitial = isExpandedInitial,
             )
         }
+        footer()
     }
 }

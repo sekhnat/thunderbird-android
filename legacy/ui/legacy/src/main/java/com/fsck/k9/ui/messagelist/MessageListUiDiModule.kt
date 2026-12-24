@@ -9,6 +9,7 @@ internal val messageListUiDiModule = module {
     includes(featureNavigationDrawerDropdownDiModule)
 
     viewModel { MessageListViewModel(messageListLiveDataFactory = get(), logger = get()) }
+    factory { SavedSearchFolders(folderQueryRepository = get()) }
     factory {
         DefaultFolderProvider(
             accountManager = get(),

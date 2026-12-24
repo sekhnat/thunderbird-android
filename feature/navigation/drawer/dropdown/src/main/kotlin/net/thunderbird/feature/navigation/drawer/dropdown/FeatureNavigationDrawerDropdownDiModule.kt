@@ -78,6 +78,7 @@ val featureNavigationDrawerDropdownDiModule: Module = module {
             getDisplayTreeFolder = get(),
             syncAccount = get(),
             syncAllAccounts = get(),
+            savedSearchRepository = get(),
         )
     }
 }

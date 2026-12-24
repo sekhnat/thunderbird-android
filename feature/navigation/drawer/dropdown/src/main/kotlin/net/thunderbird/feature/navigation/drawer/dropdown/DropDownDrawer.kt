@@ -19,6 +19,7 @@ import net.thunderbird.feature.navigation.drawer.api.R
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.UnifiedDisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.createMailDisplayAccountFolderId
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerView
+import net.thunderbird.feature.search.legacy.saved.SavedSearch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -34,6 +35,7 @@ class DropDownDrawer(
     private val openAccount: (accountId: AccountId) -> Unit,
     private val openFolder: (accountId: AccountId, folderId: FolderId) -> Unit,
     private val openUnifiedFolder: (role: FolderRole) -> Unit,
+    private val openSavedSearch: (savedSearch: SavedSearch) -> Unit,
     private val openSettings: () -> Unit,
     private val openAddAccount: () -> Unit,
     createDrawerListener: () -> DrawerLayout.DrawerListener,
@@ -63,6 +65,7 @@ class DropDownDrawer(
                     openAccount = openAccount,
                     openFolder = openFolder,
                     openUnifiedFolder = openUnifiedFolder,
+                    openSavedSearch = openSavedSearch,
                     openSettings = openSettings,
                     openAddAccount = openAddAccount,
                     closeDrawer = { close() },

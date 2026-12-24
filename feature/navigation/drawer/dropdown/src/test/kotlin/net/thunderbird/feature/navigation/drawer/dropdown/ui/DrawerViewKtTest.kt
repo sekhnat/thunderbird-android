@@ -17,6 +17,7 @@ import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Effe
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Event
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.State
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.fake.FakeDrawerViewModel
+import net.thunderbird.feature.search.legacy.saved.SavedSearch
 
 internal class DrawerViewKtTest : ComposeTest() {
 
@@ -33,6 +34,7 @@ internal class DrawerViewKtTest : ComposeTest() {
                 openAccount = { counter.openAccountCount++ },
                 openFolder = { _, _ -> counter.openFolderCount++ },
                 openUnifiedFolder = { role -> counter.openedUnifiedFolderRoles += role },
+                openSavedSearch = { savedSearch -> counter.openedSavedSearchIds += savedSearch.id },
                 openSettings = { counter.openSettingsCount++ },
                 openAddAccount = { counter.openAddAccountCount++ },
                 closeDrawer = { counter.closeDrawerCount++ },
@@ -58,6 +60,9 @@ internal class DrawerViewKtTest : ComposeTest() {
         verifyCounter.openedUnifiedFolderRoles += FolderRole.SENT
         viewModel.effect(Effect.OpenUnifiedFolder(FolderRole.SENT))
 
+        verifyCounter.openedSavedSearchIds += "1"
+        viewModel.effect(Effect.OpenSavedSearch(SavedSearch(id = "1", name = "Trips", query = "flight")))
+
         verifyCounter.openSettingsCount++
         viewModel.effect(Effect.OpenSettings)
 
@@ -66,6 +71,8 @@ internal class DrawerViewKtTest : ComposeTest() {
 
         verifyCounter.openAddAccountCount++
         viewModel.effect(Effect.OpenAddAccount)
+
+        composeTestRule.runOnIdle { assertThat(counter).isEqualTo(verifyCounter) }
     }
 
     @Test
@@ -83,6 +90,7 @@ internal class DrawerViewKtTest : ComposeTest() {
                 openAccount = { },
                 openFolder = { _, _ -> },
                 openUnifiedFolder = { _ -> },
+                openSavedSearch = { },
                 openSettings = { },
                 openAddAccount = { },
                 closeDrawer = { },
@@ -124,6 +132,7 @@ internal class DrawerViewKtTest : ComposeTest() {
         var openAccountCount: Int = 0,
         var openFolderCount: Int = 0,
         var openedUnifiedFolderRoles: List<FolderRole> = emptyList(),
+        var openedSavedSearchIds: List<String> = emptyList(),
         var openSettingsCount: Int = 0,
         var openAddAccountCount: Int = 0,
         var closeDrawerCount: Int = 0,

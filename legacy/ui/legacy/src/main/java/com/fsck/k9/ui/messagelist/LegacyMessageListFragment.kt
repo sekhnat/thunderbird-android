@@ -85,8 +85,10 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textview.MaterialTextView
+import java.util.UUID
 import java.util.concurrent.Future
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -95,6 +97,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.Expunge
@@ -139,6 +142,8 @@ import net.thunderbird.feature.search.index.SearchIndexProgressBanner
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.filter.MessageFilter
+import net.thunderbird.feature.search.legacy.saved.SavedSearch
+import net.thunderbird.feature.search.legacy.saved.SavedSearchRepository
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
 import net.thunderbird.feature.search.legacy.serialization.MessageFilterSerializer
 import org.koin.android.ext.android.inject
@@ -206,6 +211,8 @@ class LegacyMessageListFragment :
     private val outboxFolderManager: OutboxFolderManager by inject()
     private val authDebugActions: AuthDebugActions by inject()
     private val errorNotificationsDialogFragmentFactory: ErrorNotificationsDialogFragmentFactory by inject()
+    private val savedSearchRepository: SavedSearchRepository by inject()
+    private val savedSearchFolders: SavedSearchFolders by inject()
     private val searchIndexProgressBanner: SearchIndexProgressBanner by inject()
 
     private val handler = MessageListHandler(this)
@@ -286,6 +293,7 @@ class LegacyMessageListFragment :
         get() = isThreadedListEnabled && !messageFilter.isActive
 
     private var messageFilter by mutableStateOf(MessageFilter())
+    private var isSaveSearchDialogOpen by mutableStateOf(false)
     private var isFilterBarOpen by mutableStateOf(false)
     private var isFilterBarAlwaysOpen by mutableStateOf(false)
     private val filterDatePicker = FilterDatePicker(this) { dates -> changeFilter(messageFilter.copy(date = dates)) }
@@ -418,6 +426,7 @@ class LegacyMessageListFragment :
         messageFilter = savedFilter?.let(MessageFilterSerializer::deserialize) ?: localSearch.filter
         isFilterBarOpen = savedInstanceState?.getBoolean(STATE_FILTER_BAR_OPEN) ?: messageFilter.isActive
         isFilterBarAlwaysOpen = generalSettingsManager.getConfig().display.inboxSettings.isShowFilterButtons
+        isSaveSearchDialogOpen = savedInstanceState?.getBoolean(STATE_SAVE_SEARCH_DIALOG_OPEN) ?: false
         filterDatePicker.restore()
     }
 
@@ -699,6 +708,14 @@ class LegacyMessageListFragment :
                             filter = messageFilter,
                             onFilterChange = ::changeFilter,
                             onChooseDates = { filterDatePicker.show(messageFilter.date) },
+                        )
+                    }
+                    if (isSaveSearchDialogOpen) {
+                        SaveSearchDialog(
+                            initialName = searchQuery,
+                            existingNames = savedSearchRepository.savedSearches.value.map { it.name }.toImmutableList(),
+                            onSave = ::saveSearch,
+                            onDismiss = { isSaveSearchDialogOpen = false },
                         )
                     }
                     if (isManualSearch) {
@@ -1013,6 +1030,7 @@ class LegacyMessageListFragment :
         outState.putBoolean(STATE_REMOTE_SEARCH_PERFORMED, isRemoteSearch)
         outState.putString(STATE_FILTER, MessageFilterSerializer.serialize(messageFilter))
         outState.putBoolean(STATE_FILTER_BAR_OPEN, isFilterBarOpen)
+        outState.putBoolean(STATE_SAVE_SEARCH_DIALOG_OPEN, isSaveSearchDialogOpen)
         searchView?.let { searchView ->
             outState.putString(STATE_SEARCH_VIEW_QUERY, searchView.query.toString())
             outState.putBoolean(STATE_SEARCH_VIEW_ICONIFIED, searchView.isIconified)
@@ -1326,6 +1344,7 @@ class LegacyMessageListFragment :
         menu.findItem(R.id.compose).isVisible = !isShowFloatingActionButton
         prepareSortMenu(menu)
         menu.findItem(R.id.filter).isVisible = isFilterSupported && !isManualSearch && !isFilterBarAlwaysOpen
+        menu.findItem(R.id.save_search).isVisible = isManualSearch
         menu.findItem(R.id.select_all).isVisible = true
         menu.findItem(R.id.mark_all_as_read).isVisible = isMarkAllAsReadSupported
         menu.findItem(R.id.empty_spam).isVisible = isShowingSpamFolder
@@ -1399,6 +1418,7 @@ class LegacyMessageListFragment :
             R.id.set_sort_flag -> changeSort(SortType.SORT_FLAGGED)
             R.id.set_sort_unread -> changeSort(SortType.SORT_UNREAD)
             R.id.set_sort_attach -> changeSort(SortType.SORT_ATTACHMENT)
+            R.id.save_search -> isSaveSearchDialogOpen = true
             R.id.filter -> toggleFilterBar()
             R.id.select_all -> selectAll()
             R.id.mark_all_as_read -> confirmMarkAllAsRead()
@@ -1445,7 +1465,7 @@ class LegacyMessageListFragment :
     ) {
         val searchIntent = MessageHomeActivity.createSearchIntent(
             context = requireContext(),
-            query = localSearch.remoteSearchArguments.orEmpty(),
+            query = searchQuery,
             field = searchField.field,
             folder = folder,
             startedFrom = MessageHomeActivity.getSearchStartedFrom(requireActivity().intent),
@@ -1457,6 +1477,30 @@ class LegacyMessageListFragment :
 
         startActivity(searchIntent)
     }
+
+    private fun saveSearch(name: String) {
+        isSaveSearchDialogOpen = false
+        val savedSearch = SavedSearch(
+            id = UUID.randomUUID().toString(),
+            name = name,
+            query = searchQuery,
+            field = searchField.field,
+            filter = messageFilter,
+        )
+        val folder = searchFolder
+        val context = requireContext().applicationContext
+        // The search has to be saved even if the user leaves the screen right away
+        appCoroutineScope.launch {
+            val savedSearchFolder = folder?.let { savedSearchFolders.toSavedSearchFolder(it) }
+            savedSearchRepository.save(savedSearch.copy(folder = savedSearchFolder))
+            withContext(Dispatchers.Main) {
+                Toast.makeText(context, R.string.save_search_done, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private val searchQuery: String
+        get() = localSearch.remoteSearchArguments.orEmpty()
 
     private val searchField: SearchFieldOption
         get() = SearchFieldOption.of(localSearch.userTextField ?: MessageSearchField.ANY_TEXT)
@@ -2974,6 +3018,7 @@ class LegacyMessageListFragment :
         protected const val STATE_REMOTE_SEARCH_PERFORMED = "remoteSearchPerformed"
         protected const val STATE_FILTER = "messageFilter"
         protected const val STATE_FILTER_BAR_OPEN = "filterBarOpen"
+        protected const val STATE_SAVE_SEARCH_DIALOG_OPEN = "saveSearchDialogOpen"
         protected const val STATE_SEARCH_VIEW_QUERY = "searchViewQuery"
         protected const val STATE_SEARCH_VIEW_ICONIFIED = "searchViewIconified"
     }

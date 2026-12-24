@@ -23,8 +23,12 @@ import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisp
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.UnifiedDisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Effect
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Event
+import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.SavedSearchDialog
+import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.SavedSearchEvent
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.State
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.ViewModel
+import net.thunderbird.feature.search.legacy.saved.SavedSearch
+import net.thunderbird.feature.search.legacy.saved.SavedSearchRepository
 
 /**
  * Delay before closing the drawer to avoid the drawer being closed immediately and give time
@@ -41,6 +45,7 @@ internal class DrawerViewModel(
     private val getDisplayTreeFolder: UseCase.GetDisplayTreeFolder,
     private val syncAccount: UseCase.SyncAccount,
     private val syncAllAccounts: UseCase.SyncAllAccounts,
+    private val savedSearchRepository: SavedSearchRepository,
     private val maxNestingLevel: Int = 2,
     initialState: State = State(),
 ) : BaseViewModel<State, Event, Effect>(
@@ -63,6 +68,12 @@ internal class DrawerViewModel(
 
         viewModelScope.launch {
             loadFolders()
+        }
+
+        viewModelScope.launch {
+            savedSearchRepository.savedSearches.collect { savedSearches ->
+                updateState { it.copy(savedSearches = savedSearches.toImmutableList()) }
+            }
         }
     }
 
@@ -186,7 +197,42 @@ internal class DrawerViewModel(
             Event.OnSyncAllAccounts -> onSyncAllAccounts()
 
             Event.OnAddAccountClick -> emitEffect(Effect.OpenAddAccount)
+
+            is SavedSearchEvent -> handleSavedSearchEvent(event)
         }
+    }
+
+    private fun handleSavedSearchEvent(event: SavedSearchEvent) {
+        when (event) {
+            is Event.OnSavedSearchClick -> {
+                emitEffect(Effect.OpenSavedSearch(event.savedSearch))
+                closeDrawer()
+            }
+
+            is Event.OnRenameSavedSearchClick -> showSavedSearchDialog(SavedSearchDialog.Rename(event.savedSearch))
+
+            is Event.OnDeleteSavedSearchClick -> showSavedSearchDialog(SavedSearchDialog.Delete(event.savedSearch))
+
+            is Event.OnSavedSearchRenamed -> finishSavedSearchDialog { savedSearch ->
+                savedSearchRepository.rename(savedSearch.id, event.name.trim())
+            }
+
+            Event.OnSavedSearchDeleteConfirmed -> finishSavedSearchDialog { savedSearch ->
+                savedSearchRepository.delete(savedSearch.id)
+            }
+
+            Event.OnSavedSearchDialogDismissed -> showSavedSearchDialog(null)
+        }
+    }
+
+    private fun showSavedSearchDialog(dialog: SavedSearchDialog?) {
+        updateState { it.copy(savedSearchDialog = dialog) }
+    }
+
+    private fun finishSavedSearchDialog(action: suspend (SavedSearch) -> Unit) {
+        val savedSearch = state.value.savedSearchDialog?.savedSearch ?: return
+        showSavedSearchDialog(null)
+        viewModelScope.launch { action(savedSearch) }
     }
 
     private fun selectAccount(accountId: AccountId?) {
@@ -266,6 +312,10 @@ internal class DrawerViewModel(
             emitEffect(Effect.OpenUnifiedFolder(folder.role))
         }
 
+        closeDrawer()
+    }
+
+    private fun closeDrawer() {
         viewModelScope.launch {
             delay(DRAWER_CLOSE_DELAY)
             emitEffect(Effect.CloseDrawer)

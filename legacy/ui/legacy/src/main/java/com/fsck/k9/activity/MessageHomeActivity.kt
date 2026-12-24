@@ -46,6 +46,7 @@ import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
 import com.fsck.k9.ui.messagelist.DefaultFolderProvider
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract
+import com.fsck.k9.ui.messagelist.SavedSearchFolders
 import com.fsck.k9.ui.messagelist.SearchFolder
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener
 import com.fsck.k9.ui.messageview.MessageViewContainerFragment
@@ -88,6 +89,7 @@ import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
 import net.thunderbird.feature.search.legacy.filter.MessageFilter
+import net.thunderbird.feature.search.legacy.saved.SavedSearch
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
 import net.thunderbird.feature.search.legacy.serialization.MessageFilterSerializer
 import org.koin.android.ext.android.inject
@@ -140,6 +142,7 @@ open class MessageHomeActivity :
     private val foldableStateObserver: FoldableStateObserver by inject { parametersOf(this) }
     private val featureFlagProvider: MultiFeatureFlagProviderEvaluator by inject()
     private val storageProvider: StorageProvider by inject()
+    private val savedSearchFolders: SavedSearchFolders by inject()
 
     private lateinit var actionBar: ActionBar
 
@@ -703,9 +706,30 @@ open class MessageHomeActivity :
             openAddAccount = { launchAddAccountScreen() },
             openFolder = { accountId, folderId -> openFolder(accountId, folderId) },
             openUnifiedFolder = { role -> openUnifiedFolder(role) },
+            openSavedSearch = { savedSearch -> openSavedSearch(savedSearch) },
             openSettings = { SettingsActivity.launch(this) },
             createDrawerListener = { createDrawerListener() },
         )
+    }
+
+    private fun openSavedSearch(savedSearch: SavedSearch) {
+        lifecycleScope.launch {
+            val folder = savedSearch.folder?.let { savedSearchFolders.toSearchFolder(it) }
+            if (savedSearch.folder != null && folder == null) {
+                Toast.makeText(this@MessageHomeActivity, R.string.saved_search_folder_missing, Toast.LENGTH_LONG).show()
+            }
+
+            startActivity(
+                createSearchIntent(
+                    context = this@MessageHomeActivity,
+                    query = savedSearch.query,
+                    field = savedSearch.field,
+                    folder = folder,
+                    startedFrom = null,
+                    filter = savedSearch.filter,
+                ),
+            )
+        }
     }
 
     private fun createDrawerListener(): DrawerListener {

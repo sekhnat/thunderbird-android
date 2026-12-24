@@ -76,6 +76,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.lifecycle.process)
 
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.mime4j.core)
     implementation(libs.okio)
 

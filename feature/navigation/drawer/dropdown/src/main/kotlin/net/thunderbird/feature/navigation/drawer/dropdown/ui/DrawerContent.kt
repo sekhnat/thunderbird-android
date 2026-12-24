@@ -34,6 +34,7 @@ import net.thunderbird.feature.navigation.drawer.dropdown.ui.account.AccountView
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.DRAWER_WIDTH
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.getAdditionalWidth
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.folder.FolderList
+import net.thunderbird.feature.navigation.drawer.dropdown.ui.search.savedSearches
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.setting.AccountSettingList
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.setting.FolderSettingList
 
@@ -172,6 +173,7 @@ private fun FolderContent(
                 },
                 showStarredCount = state.config.showStarredCount,
                 modifier = Modifier.weight(1f),
+                footer = { if (state.isShowSavedSearches) savedSearches(state.savedSearches, onEvent) },
             )
             DividerHorizontal()
             FolderSettingList(

@@ -6,6 +6,7 @@ import net.thunderbird.app.common.feature.account.appCommonFeatureAccountDiModul
 import net.thunderbird.app.common.feature.funding.appCommonFeatureFundingDiModule
 import net.thunderbird.app.common.feature.mail.appCommonFeatureMailDiModule
 import net.thunderbird.app.common.feature.search.index.searchIndexDiModule
+import net.thunderbird.app.common.feature.search.saved.savedSearchDiModule
 import net.thunderbird.feature.account.avatar.featureAccountAvatarDiModule
 import net.thunderbird.feature.mail.message.composer.internal.featureMailMessageComposerDiModule
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawerExternalContract
@@ -21,6 +22,7 @@ internal val appCommonFeatureDiModule = module {
     includes(featureLauncherDiModule)
     includes(featureMailMessageComposerDiModule)
     includes(featureThundermailCommonDiModule)
+    includes(savedSearchDiModule)
     includes(searchIndexDiModule)
 
     factory<FeatureLauncherExternalContract.MessageListLauncher> {
