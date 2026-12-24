@@ -24,6 +24,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
 import androidx.core.view.ViewCompat
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -78,7 +79,11 @@ internal class DefaultRichTextEditor(
     private var hadFormatting = false
 
     /** Whether the text is changed by this class, so the change doesn't need to be processed again. */
-    private var isUpdatingText = false
+    var isUpdatingText = false
+        private set
+
+    /** Lets the user edit a table. The arguments are its position, the HTML, and how long that may get. */
+    var onEditTable: ((index: Int, html: String, maxHtmlLength: Int) -> Unit)? = null
 
     private val selectionWatcher = object : SpanWatcher {
         override fun onSpanAdded(text: Spannable, what: Any, start: Int, end: Int) = onSpanUpdated(what)
@@ -171,6 +176,7 @@ internal class DefaultRichTextEditor(
     override fun setHtml(html: String) {
         val content = converter.fromHtml(html, defaultTextStyle)
         textChange = null
+        typingFormats.clear()
         isUpdatingText = true
         try {
             editText.setText(content)
@@ -180,6 +186,39 @@ internal class DefaultRichTextEditor(
         removedObjects = emptyList()
         updateText { normalize(it) }
         hadFormatting = hasFormatting
+    }
+
+    /** The keyboard options of the text, e.g. whether the keyboard may learn from it. */
+    val imeOptions: Int get() = editText.imeOptions
+
+    /** The content as it is stored in the cell of a table. */
+    val cellHtml: String get() = RichTextHtmlWriter(text).writeCell()
+
+    fun setCellContent(content: CharSequence) = setHtml(RichTextHtmlWriter(content).writeCell())
+
+    override fun insertTable(rowCount: Int, columnCount: Int) {
+        val content = SpannableStringBuilder().apply { appendTable(createTable(rowCount, columnCount)) }
+        val previousTables = text.tableAnnotations()
+        pasteContent(PastedContent(content))
+        text.tableAnnotations().firstOrNull { table -> previousTables.none { it === table } }?.let { editTable(it) }
+    }
+
+    private fun editTable(annotation: Annotation) {
+        val index = text.tableAnnotations().indexOfFirst { it === annotation }
+        val maxHtmlLength = MAX_TABLE_HTML_LENGTH - (text.tableHtmlLength - annotation.value.length)
+        if (index >= 0) onEditTable?.invoke(index, annotation.value, maxHtmlLength)
+    }
+
+    /**
+     * @param index The position of the table in the text, counting only tables.
+     */
+    fun replaceTable(index: Int, html: String) {
+        val annotation = text.tableAnnotations().getOrNull(index) ?: return
+        val position = text.getSpanStart(annotation)
+        changeFormatting {
+            it.removeSpan(annotation)
+            it.setObject(position, createTableAnnotation(html))
+        }
     }
 
     override fun insertPictures(pictures: List<InlinePicture>) {
@@ -367,6 +406,7 @@ internal class DefaultRichTextEditor(
     }
 
     private fun createTableActions(annotation: Annotation) = listOf(
+        ObjectAction(R.id.rich_text_table_edit, R.string.rich_text_table_edit_action) { editTable(annotation) },
         ObjectAction(R.id.rich_text_table_convert, R.string.rich_text_table_convert_to_text_action) {
             changeFormatting { it.replaceTableWithText(annotation, converter::toPlainText) }
         },
@@ -522,7 +562,8 @@ internal class DefaultRichTextEditor(
             alignment = text.commonAlignment(selection),
             blockStyle = text.commonBlockStyle(selection),
             linkUrl = currentLink?.url,
-            pictureSources = availablePictureSources,
+            pictureSources = availablePictureSources.toImmutableList(),
+            isTableSupported = isTableSupportEnabled,
         )
     }
 

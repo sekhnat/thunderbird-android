@@ -35,6 +35,7 @@ private val IGNORED_ELEMENTS = setOf("script", "style", "head", "title", "templa
  * @param defaultAttributes The attributes text has without its own formatting.
  * @param isReadingCell Whether the content of a table cell is read. Tables inside of it are read as text.
  */
+@Suppress("TooManyFunctions")
 internal class RichTextHtmlReader(
     private val styleSheet: StyleSheet = StyleSheet(),
     private val isPasting: Boolean = false,
@@ -118,12 +119,16 @@ internal class RichTextHtmlReader(
                 currentLine = null
             }
 
+            else -> readContainer(element, context)
+        }
+    }
+
+    private fun readContainer(element: Element, context: Context) {
+        val name = element.normalName()
+        when {
             name == "table" && !isReadingCell -> readTable(element, context)
-
             name == "blockquote" -> readBlock(element, context.copy(blockStyle = BlockStyle.QUOTE))
-
             element.isBlock() -> readBlock(element, context)
-
             else -> readChildren(element, context)
         }
     }
@@ -156,7 +161,7 @@ internal class RichTextHtmlReader(
     private fun readTable(element: Element, context: Context) {
         val table = TableHtmlReader(styleSheet, isPasting, defaultAttributes).read(element)
         // Web pages use tables for other things as well, and copying a single cell should only paste its text.
-        if (table == null || table.cells.size == 1) {
+        if (table == null || (isPasting && table.cells.size == 1)) {
             readBlock(element, context)
             return
         }

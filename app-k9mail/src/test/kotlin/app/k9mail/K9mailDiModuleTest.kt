@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.util.DisplayMetrics
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.SavedStateHandle
 import androidx.work.WorkerParameters
 import app.k9mail.core.ui.compose.common.window.FoldableStateObserver
 import app.k9mail.feature.account.common.domain.entity.InteractionMode
@@ -51,6 +52,7 @@ class K9mailDiModuleTest {
     fun testDependencyTree() {
         k9mailDiModule.verify(
             extraTypes = listOf(
+                SavedStateHandle::class,
                 AccountId::class,
                 AppAuthConfiguration::class,
                 Application::class,

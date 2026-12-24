@@ -18,6 +18,7 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -130,6 +131,23 @@ class TablePasteTest {
         // Assert
         assertThat(testSubject.html)
             .isEqualTo("""<div dir="auto">before</div>${table("ab", "cd")}<div dir="auto">xafter</div>""")
+    }
+
+    @Test
+    fun `a table should not be affected by the formatting of the text before it`() {
+        // Arrange
+        testSubject.setHtml("""<b><span style="color:#ff0000">one</span></b>""")
+        editText.setSelection(3)
+
+        // Act
+        pasteHtml(TABLE_HTML)
+
+        // Assert
+        val text = editText.text
+        val position = text.getSpanStart(text.tableAnnotations().single())
+        assertThat(text.hasStyle(InlineStyle.BOLD, position, position + 1)).isFalse()
+        assertThat(text.commonAttribute(TextAttribute.COLOR, position, position + 1)).isNull()
+        assertThat(text.hasStyle(InlineStyle.BOLD, 0, 3)).isTrue()
     }
 
     @Test

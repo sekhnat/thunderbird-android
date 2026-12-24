@@ -16,6 +16,9 @@ private const val HORIZONTAL_PADDING_EM = 0.4f
 private const val VERTICAL_PADDING_EM = 0.2f
 private const val BORDER_ALPHA = 0x60
 
+/** Tables without borders still need to be recognizable. */
+private const val HIDDEN_BORDER_ALPHA = 0x20
+
 /**
  * The first rows of a table. Text that doesn't fit is cut off.
  */
@@ -39,7 +42,11 @@ internal class TablePreview(
         val naturalWidths = measureColumns()
         val scale = (maxWidth.toFloat() / maxOf(1, naturalWidths.sum())).coerceIn(MIN_SCALE, 1f)
         textPaint.textSize = textSize * scale
-        val widths = fitColumns(naturalWidths.map { ceil(it * scale).toInt() }, maxWidth)
+        val widths = if (table.isFullWidth) {
+            List(table.columnCount) { maxWidth / table.columnCount }
+        } else {
+            fitColumns(naturalWidths.map { ceil(it * scale).toInt() }, maxWidth)
+        }
         columnEdges = widths.runningFold(0, Int::plus).toIntArray()
         cellLayouts = cells.map { cell -> layoutCell(cell) }
         rowEdges = measureRows().runningFold(0, Int::plus).toIntArray()
@@ -76,7 +83,7 @@ internal class TablePreview(
             }
             shapePaint.style = Paint.Style.STROKE
             shapePaint.color = defaultColor
-            shapePaint.alpha = BORDER_ALPHA
+            shapePaint.alpha = if (table.hasBorders) BORDER_ALPHA else HIDDEN_BORDER_ALPHA
             canvas.drawRect(left, top, right, bottom, shapePaint)
 
             canvas.save()

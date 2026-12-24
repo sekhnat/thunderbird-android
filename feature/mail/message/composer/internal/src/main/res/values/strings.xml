@@ -70,6 +70,8 @@
     <!-- Read by screen readers. -->
     <string name="rich_text_picture_description">Picture</string>
 
+    <string name="rich_text_table_action">Table</string>
+    <string name="rich_text_table_edit_action">Edit</string>
     <string name="rich_text_table_convert_to_text_action">Convert to text</string>
     <string name="rich_text_table_remove_action">Remove</string>
     <string name="rich_text_table_too_large_notice">This table is too large, so it was pasted as text.</string>
@@ -80,4 +82,40 @@
         <item quantity="one">+ %d more row</item>
         <item quantity="other">+ %d more rows</item>
     </plurals>
+
+    <string name="table_size_dialog_title">Insert table</string>
+    <string name="table_size_dialog_rows">Rows</string>
+    <string name="table_size_dialog_columns">Columns</string>
+    <string name="table_size_dialog_insert_action">Insert</string>
+    <!-- Read by screen readers. The placeholder is "Rows" or "Columns". -->
+    <string name="table_size_dialog_fewer_description">Fewer: %1$s</string>
+    <!-- Read by screen readers. The placeholder is "Rows" or "Columns". -->
+    <string name="table_size_dialog_more_description">More: %1$s</string>
+
+    <string name="table_editor_title">Edit table</string>
+    <string name="table_editor_done_action">Done</string>
+    <!-- Read by screen readers. The last placeholder is the text of the cell. -->
+    <string name="table_editor_cell_description">Row %1$d, column %2$d: %3$s</string>
+    <string name="table_editor_cell_hint">Text of the selected cell</string>
+    <string name="table_editor_merged_cells_notice">Some cells of this table are merged, so only the text can be changed.</string>
+    <string name="table_editor_too_large_notice">This table is too large. Remove some rows or text.</string>
+    <string name="table_editor_row_menu">Row</string>
+    <string name="table_editor_insert_row_above_action">Insert above</string>
+    <string name="table_editor_insert_row_below_action">Insert below</string>
+    <string name="table_editor_move_row_up_action">Move up</string>
+    <string name="table_editor_move_row_down_action">Move down</string>
+    <string name="table_editor_delete_row_action">Delete row</string>
+    <string name="table_editor_column_menu">Column</string>
+    <string name="table_editor_insert_column_before_action">Insert before</string>
+    <string name="table_editor_insert_column_after_action">Insert after</string>
+    <string name="table_editor_move_column_left_action">Move to the left</string>
+    <string name="table_editor_move_column_right_action">Move to the right</string>
+    <string name="table_editor_delete_column_action">Delete column</string>
+    <string name="table_editor_shading_action">Shading</string>
+    <string name="table_editor_no_shading">No shading</string>
+    <string name="table_editor_borders_action">Borders</string>
+    <string name="table_editor_discard_title">Discard changes?</string>
+    <string name="table_editor_discard_message">The changes to this table will be lost.</string>
+    <string name="table_editor_discard_action">Discard</string>
+    <string name="table_editor_keep_editing_action">Keep editing</string>
 </resources>

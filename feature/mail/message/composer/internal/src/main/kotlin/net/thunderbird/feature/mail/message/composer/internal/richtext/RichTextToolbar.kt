@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
@@ -18,7 +19,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.ImmutableList
 import net.thunderbird.components.ui.bolt.atom.DropdownMenuBox
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.atom.button.ButtonIcon
@@ -26,27 +27,7 @@ import net.thunderbird.components.ui.bolt.atom.button.ButtonIconDefaults
 import net.thunderbird.components.ui.bolt.atom.icon.Icons
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.feature.mail.message.composer.internal.R
-
-/**
- * What the user can do using the toolbar. It applies to the selected text, or the text typed next.
- */
-internal interface RichTextToolbarActions {
-    fun toggleStyle(style: InlineStyle)
-    fun toggleBlockStyle(style: BlockStyle)
-
-    /**
-     * @param value `null` to use the default.
-     */
-    fun setAttribute(attribute: TextAttribute, value: String?)
-    fun setAlignment(alignment: TextAlignment)
-
-    /**
-     * @param url `null` to remove the link.
-     */
-    fun setLink(url: String?)
-    fun clearFormatting()
-    fun addPictures(source: PictureSource)
-}
+import net.thunderbird.feature.mail.message.composer.internal.table.ui.TableSizeDialog
 
 @Composable
 internal fun RichTextToolbar(
@@ -55,6 +36,7 @@ internal fun RichTextToolbar(
     modifier: Modifier = Modifier,
 ) {
     var showLinkDialog by remember { mutableStateOf(false) }
+    var showTableDialog by rememberSaveable { mutableStateOf(false) }
     var showTextOptions by rememberSaveable { mutableStateOf(false) }
 
     Surface(
@@ -70,12 +52,29 @@ internal fun RichTextToolbar(
                     onClick = { showTextOptions = !showTextOptions },
                 )
                 if (state.pictureSources.isNotEmpty()) PictureButton(state.pictureSources, actions::addPictures)
+                if (state.isTableSupported) {
+                    FormatButton(
+                        icon = Icons.Outlined.Table,
+                        label = R.string.rich_text_table_action,
+                        isSelected = false,
+                        onClick = { showTableDialog = true },
+                    )
+                }
                 StyleButtons(state, actions, onLinkClick = { showLinkDialog = true })
             }
             if (showTextOptions) TextOptions(state, actions)
         }
     }
 
+    if (showTableDialog) {
+        TableSizeDialog(
+            onInsertClick = { rowCount, columnCount ->
+                showTableDialog = false
+                actions.insertTable(rowCount, columnCount)
+            },
+            onDismiss = { showTableDialog = false },
+        )
+    }
     if (showLinkDialog) {
         LinkDialog(
             currentUrl = state.linkUrl,
@@ -89,7 +88,11 @@ internal fun RichTextToolbar(
 }
 
 @Composable
-private fun StyleButtons(state: RichTextToolbarState, actions: RichTextToolbarActions, onLinkClick: () -> Unit) {
+private fun RowScope.StyleButtons(
+    state: RichTextToolbarState,
+    actions: RichTextToolbarActions,
+    onLinkClick: () -> Unit,
+) {
     InlineStyle.entries.forEach { style ->
         FormatButton(
             icon = style.icon,
@@ -121,13 +124,13 @@ private fun StyleButtons(state: RichTextToolbarState, actions: RichTextToolbarAc
 }
 
 @Composable
-private fun PictureButton(sources: List<PictureSource>, onSourceClick: (PictureSource) -> Unit) {
+private fun PictureButton(sources: ImmutableList<PictureSource>, onSourceClick: (PictureSource) -> Unit) {
     val resources = LocalResources.current
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     DropdownMenuBox(
         expanded = isExpanded,
         onExpandedChange = { isExpanded = it },
-        options = sources.toImmutableList(),
+        options = sources,
         onItemSelected = { source ->
             isExpanded = false
             onSourceClick(source)

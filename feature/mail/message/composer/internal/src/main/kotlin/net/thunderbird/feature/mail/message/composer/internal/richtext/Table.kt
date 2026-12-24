@@ -3,15 +3,28 @@ package net.thunderbird.feature.mail.message.composer.internal.richtext
 import android.text.Spanned
 
 private const val TABLE_CSS = "border-collapse:collapse"
-private const val CELL_CSS = "border:1px solid #ccc;padding:2px 6px"
+internal const val FULL_WIDTH = "100%"
+internal const val NO_BORDER = "none"
+private const val BORDER_CSS = "border:1px solid #ccc"
+private const val PADDING_CSS = "padding:2px 6px"
+private const val PERCENT = 100
 
 /** Larger tables make the message field slow. */
-private const val MAX_CELL_COUNT = 2_000
+internal const val MAX_CELL_COUNT = 2_000
 
 /**
  * The cells of a table, from left to right and top to bottom. They cover the whole table without overlapping.
+ *
+ * @property isFullWidth Whether the table is as wide as the message and all columns have the same width. Otherwise the
+ *   width depends on the content.
  */
-internal data class Table(val rowCount: Int, val columnCount: Int, val cells: List<TableCell>) {
+internal data class Table(
+    val rowCount: Int,
+    val columnCount: Int,
+    val cells: List<TableCell>,
+    val hasBorders: Boolean = true,
+    val isFullWidth: Boolean = false,
+) {
     val isTooLarge: Boolean get() = rowCount * columnCount > MAX_CELL_COUNT
 
     /**
@@ -20,7 +33,15 @@ internal data class Table(val rowCount: Int, val columnCount: Int, val cells: Li
      *   table.
      */
     fun toHtml(isCompact: Boolean, defaultCss: String = ""): String = buildString {
-        append(if (isCompact) "<table>" else """<table style="$TABLE_CSS">""")
+        val css = listOfNotNull(
+            TABLE_CSS.takeUnless { isCompact },
+            "width:$FULL_WIDTH".takeIf { isFullWidth },
+            "border:$NO_BORDER".takeUnless { hasBorders },
+        )
+        append("<table")
+        if (isFullWidth && !isCompact) append(""" width="$FULL_WIDTH"""")
+        if (css.isNotEmpty()) append(css.joinToString(separator = ";", prefix = " style=\"", postfix = "\""))
+        append(">")
         append("<tbody>")
         val cellsByRow = cells.groupBy { it.row }
         for (row in 0 until rowCount) {
@@ -33,7 +54,8 @@ internal data class Table(val rowCount: Int, val columnCount: Int, val cells: Li
 
     private fun StringBuilder.appendCell(cell: TableCell, isCompact: Boolean, defaultCss: String) {
         val css = listOfNotNull(
-            CELL_CSS.takeUnless { isCompact },
+            BORDER_CSS.takeIf { hasBorders && !isCompact },
+            PADDING_CSS.takeUnless { isCompact },
             defaultCss.takeUnless { it.isEmpty() },
             cell.alignment?.toCss(),
             cell.textColor?.let { "color:${it.css}" },
@@ -42,6 +64,7 @@ internal data class Table(val rowCount: Int, val columnCount: Int, val cells: Li
         append("<td")
         if (cell.columnSpan > 1) append(""" colspan="${cell.columnSpan}"""")
         if (cell.rowSpan > 1) append(""" rowspan="${cell.rowSpan}"""")
+        if (isFullWidth && !isCompact) append(""" width="${PERCENT * cell.columnSpan / columnCount}%"""")
         if (css.isNotEmpty()) append(css.joinToString(separator = ";", prefix = " style=\"", postfix = "\""))
         append('>')
         append(RichTextHtmlWriter(cell.content).writeCell())

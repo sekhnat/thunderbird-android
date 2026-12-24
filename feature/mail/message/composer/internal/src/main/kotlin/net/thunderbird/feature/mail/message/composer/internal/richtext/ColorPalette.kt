@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import net.thunderbird.components.ui.bolt.atom.icon.Icon
 import net.thunderbird.components.ui.bolt.atom.icon.Icons
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
@@ -32,7 +34,7 @@ private val SELECTED_BORDER_WIDTH = 3.dp
 internal class PaletteColor(val css: String, @param:StringRes val label: Int)
 
 /** Colors that can be read on a white background. There is no black, because it can't be read in a dark theme. */
-internal val TEXT_COLORS = listOf(
+internal val TEXT_COLORS = persistentListOf(
     PaletteColor("#c00000", R.string.rich_text_color_dark_red),
     PaletteColor("#ff0000", R.string.rich_text_color_red),
     PaletteColor("#ed7d31", R.string.rich_text_color_orange),
@@ -51,7 +53,7 @@ internal val TEXT_COLORS = listOf(
 )
 
 /** Colors black text can be read on. */
-internal val HIGHLIGHT_COLORS = listOf(
+internal val HIGHLIGHT_COLORS = persistentListOf(
     PaletteColor("#ffff00", R.string.rich_text_color_yellow),
     PaletteColor("#ffe599", R.string.rich_text_color_light_yellow),
     PaletteColor("#ffc000", R.string.rich_text_color_orange),
@@ -77,7 +79,7 @@ internal val HIGHLIGHT_COLORS = listOf(
  */
 @Composable
 internal fun ColorPalette(
-    colors: List<PaletteColor>,
+    colors: ImmutableList<PaletteColor>,
     selectedColor: String?,
     @StringRes noColorLabel: Int,
     onColorClick: (String?) -> Unit,

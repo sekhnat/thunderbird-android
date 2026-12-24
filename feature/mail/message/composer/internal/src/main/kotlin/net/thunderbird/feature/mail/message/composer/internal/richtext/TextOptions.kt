@@ -89,7 +89,7 @@ private fun FontAndSize(state: RichTextToolbarState, actions: RichTextToolbarAct
         modifier = Modifier.padding(horizontal = BoltTheme.spacings.default),
     ) {
         val font = state.attributes[TextAttribute.FONT]?.let { fontOf(it) }
-        AttributeMenu(
+        MenuChip(
             text = font?.displayName ?: stringResource(R.string.rich_text_font_action),
             isSelected = font != null,
             options = (listOf(null) + TextFont.entries).toImmutableList(),
@@ -97,7 +97,7 @@ private fun FontAndSize(state: RichTextToolbarState, actions: RichTextToolbarAct
             optionToString = { it?.displayName ?: defaultLabel },
         )
         val size = state.attributes[TextAttribute.SIZE]
-        AttributeMenu(
+        MenuChip(
             text = size ?: stringResource(R.string.rich_text_size_action),
             isSelected = size != null,
             options = (listOf(null) + DefaultTextStyle.SIZES).toImmutableList(),
@@ -107,8 +107,11 @@ private fun FontAndSize(state: RichTextToolbarState, actions: RichTextToolbarAct
     }
 }
 
+/**
+ * A chip that opens a menu.
+ */
 @Composable
-private fun <T> AttributeMenu(
+internal fun <T> MenuChip(
     text: String,
     isSelected: Boolean,
     options: ImmutableList<T>,

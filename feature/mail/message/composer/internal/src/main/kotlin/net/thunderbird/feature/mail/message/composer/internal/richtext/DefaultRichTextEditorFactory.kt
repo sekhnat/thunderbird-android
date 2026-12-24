@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
+import net.thunderbird.feature.mail.message.composer.internal.table.ui.TableEditorScreen
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditor
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextEditorFactory
 import net.thunderbird.feature.mail.message.composer.richtext.RichTextHtmlConverter
@@ -26,6 +27,7 @@ internal class DefaultRichTextEditorFactory(
                 val state by editor.toolbarState.collectAsState()
                 themeProvider.WithTheme(darkTheme = isDarkTheme) {
                     RichTextToolbar(state = state, actions = editor)
+                    if (state.isTableSupported) TableEditorScreen(textEditor = editor)
                 }
             }
         }

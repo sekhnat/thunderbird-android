@@ -12,7 +12,7 @@ import com.fleeksoft.ksoup.Ksoup
 private const val TABLE_ANNOTATION_KEY = "net.thunderbird.richtext.table"
 
 internal fun SpannableStringBuilder.appendTable(table: Table) {
-    val annotation = Annotation(TABLE_ANNOTATION_KEY, table.toHtml(isCompact = true))
+    val annotation = createTableAnnotation(table.toHtml(isCompact = true))
     append(OBJECT_CHARACTER.toString(), annotation, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 }
 
@@ -29,11 +29,15 @@ internal fun Spanned.hasTables(): Boolean = tableAnnotations().isNotEmpty()
 
 internal fun Spanned.tableAt(position: Int): Table? = tableAnnotations(position, position + 1).firstOrNull()?.toTable()
 
+internal fun createTableAnnotation(html: String) = Annotation(TABLE_ANNOTATION_KEY, html)
+
+internal fun Annotation.toTable(): Table? = readTable(value)
+
 /**
- * Reads the table from its HTML. That also makes sure the content is safe, because it can come from other apps.
+ * Reads a table from its HTML. That also makes sure the content is safe, because it can come from other apps.
  */
-internal fun Annotation.toTable(): Table? {
-    val element = Ksoup.parseBodyFragment(value).getElementsByTag("table").firstOrNull() ?: return null
+internal fun readTable(html: String): Table? {
+    val element = Ksoup.parseBodyFragment(html).getElementsByTag("table").firstOrNull() ?: return null
     return TableHtmlReader(StyleSheet(), isPasting = false).read(element)
 }
 

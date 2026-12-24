@@ -1,5 +1,8 @@
 package net.thunderbird.feature.mail.message.composer.internal.richtext
 
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+
 /**
  * The formatting at the cursor or of the selected text.
  *
@@ -13,7 +16,8 @@ internal data class RichTextToolbarState(
     val alignment: TextAlignment? = TextAlignment.LEFT,
     val blockStyle: BlockStyle? = null,
     val linkUrl: String? = null,
-    val pictureSources: List<PictureSource> = emptyList(),
+    val pictureSources: ImmutableList<PictureSource> = persistentListOf(),
+    val isTableSupported: Boolean = false,
 )
 
 internal enum class PictureSource {

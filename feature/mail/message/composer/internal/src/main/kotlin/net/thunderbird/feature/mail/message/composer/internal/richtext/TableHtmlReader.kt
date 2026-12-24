@@ -36,10 +36,14 @@ internal class TableHtmlReader(
         val hiddenRows = rows.indices.filter { styleSheet.stylesOf(rows[it]).isHidden } +
             cells.findHiddenTracks { it.row }
         val hiddenColumns = findHiddenColumns(table) + cells.findHiddenTracks { it.column }
+        val css = styleSheet.stylesOf(table)
         return createTable(
             cells = cells,
             rows = VisibleTracks(rows.size, hiddenRows.toSet()),
             columns = VisibleTracks(columnCount, hiddenColumns),
+        )?.copy(
+            hasBorders = isPasting || css["border"] != NO_BORDER,
+            isFullWidth = !isPasting && css["width"] == FULL_WIDTH,
         )
     }
 

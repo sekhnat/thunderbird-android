@@ -12,6 +12,7 @@ private const val NON_BREAKING_SPACE = '\u00A0'
  *
  * @param defaultCss The font and size of text without its own formatting.
  */
+@Suppress("TooManyFunctions")
 internal class RichTextHtmlWriter(text: CharSequence, private val defaultCss: String = "") {
     private val text: Spanned = text as? Spanned ?: SpannedString(text)
     private val html = StringBuilder()

@@ -371,6 +371,19 @@ class DefaultRichTextEditorTest {
     }
 
     @Test
+    fun `should not use the formatting chosen for the previous content`() {
+        // Arrange
+        testSubject.toggleStyle(InlineStyle.BOLD)
+
+        // Act
+        testSubject.setHtml("")
+        type("one")
+
+        // Assert
+        assertThat(testSubject.html).isEqualTo("""<div dir="auto">one</div>""")
+    }
+
+    @Test
     fun `should change the color of a part of the text`() {
         // Arrange
         testSubject.setHtml("""<span style="color:#ff0000">one two three</span>""")

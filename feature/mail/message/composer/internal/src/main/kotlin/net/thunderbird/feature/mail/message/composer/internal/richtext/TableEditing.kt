@@ -25,11 +25,13 @@ internal fun Editable.replaceTableWithText(annotation: Annotation, cellToPlainTe
 }
 
 /**
- * Makes sure each table is on its own line and not part of a list or quote.
+ * Makes sure each table is on its own line, and not affected by the formatting of the text around it.
  */
 internal fun Editable.normalizeTables(textSize: Float) {
     val annotations = tableAnnotations()
     annotations.forEach { annotation ->
+        val range = rangeOf(annotation)
+        CharacterFormat.entries.forEach { setFormat(it, range.start, range.end, value = null) }
         insertLineBreakBefore(getSpanEnd(annotation))
         insertLineBreakBefore(getSpanStart(annotation))
     }

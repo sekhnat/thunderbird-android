@@ -120,11 +120,13 @@ class DefaultRichTextHtmlConverterTest {
             """<div dir="auto">a<br><br></div><ul dir="auto"><li>b</li><li></li></ul><div dir="auto">c</div>""",
             """<ol dir="auto"><li><b>a</b></li><li>b</li></ol>""",
             """<blockquote dir="auto" style="$QUOTE_CSS">a<br>b</blockquote><div dir="auto"><br></div>""",
-            """<div dir="auto">a<span style="$FONT_CSS;color:#ff0000">b<i>c</i></span><span style="font-size:20pt">d</span></div>""",
+            """<div dir="auto">a<span style="$FONT_CSS;color:#ff0000">b<i>c</i></span>""" +
+                """<span style="font-size:20pt">d</span></div>""",
             """<div dir="auto"><a href="https://domain.example/"><span style="color:#ff0000">a</span></a></div>""",
             """<div dir="auto"><span style="color:#000000;background-color:#ffff00">a</span></div>""",
             """<div dir="auto"><span style="color:#ff0000;background-color:#ffff00">a</span></div>""",
-            """<div dir="auto">a</div><div dir="auto" style="text-align:center">b<br><br></div><div dir="auto">c</div>""",
+            """<div dir="auto">a</div><div dir="auto" style="text-align:center">b<br><br></div>""" +
+                """<div dir="auto">c</div>""",
             """<ul dir="auto"><li>a</li><li style="text-align:right">b</li></ul>""",
             """<blockquote dir="auto" style="$QUOTE_CSS"><div dir="auto">a</div>""" +
                 """<div dir="auto" style="text-align:center">b</div></blockquote>""",

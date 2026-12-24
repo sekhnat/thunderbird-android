@@ -38,12 +38,14 @@ import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.FormatStrikethrough
 import androidx.compose.material.icons.outlined.FormatUnderlined
+import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Report
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Security
@@ -203,6 +205,7 @@ object Icons {
 
         val QrCode: ImageVector = OutlinedQrCode
 
+        val Remove: ImageVector = Icons.Outlined.Remove
         val Reply: ImageVector = OutlinedReply
         val ReplyAll: ImageVector = OutlinedReplyAll
         val Report: ImageVector = Icons.Outlined.Report
@@ -218,6 +221,7 @@ object Icons {
         val Star: ImageVector = OutlinedStarIcon
         val Sync: ImageVector = Icons.Outlined.Sync
 
+        val Table: ImageVector = Icons.Outlined.GridOn
         val Upload: ImageVector = OutlinedUploadIcon
 
         val Visibility: ImageVector = Icons.Outlined.Visibility

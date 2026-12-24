@@ -1,5 +1,6 @@
 package net.thunderbird.feature.mail.message.composer.internal
 
+import androidx.lifecycle.SavedStateHandle
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.core.ui.theme.api.ThemeManager
 import org.junit.Test
@@ -15,6 +16,7 @@ class FeatureMailMessageComposerDiModuleTest : KoinTest {
         featureMailMessageComposerDiModule.verify(
             extraTypes = listOf(
                 FeatureThemeProvider::class,
+                SavedStateHandle::class,
                 ThemeManager::class,
             ),
         )

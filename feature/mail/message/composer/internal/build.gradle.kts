@@ -11,6 +11,7 @@ dependencies {
 
     implementation(libs.ksoup)
     implementation(projects.core.common)
+    implementation(projects.core.ui.contract)
     implementation(projects.core.ui.theme.api)
 }
 
