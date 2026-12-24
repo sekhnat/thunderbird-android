@@ -263,6 +263,26 @@
     <string name="message_view_cc_label">Cc:</string>
     <string name="message_view_bcc_label">Bcc:</string>
     <string name="message_view_status_attachment_not_saved">Unable to save attachment.</string>
+    <!-- The public folder of the device for downloads -->
+    <string name="downloads_folder_name">Downloads</string>
+    <!-- Used in "Saved to ..." when the name of the folder is not known -->
+    <string name="chosen_folder_name">the chosen folder</string>
+    <string name="message_view_file_saved">Saved to <xliff:g id="folder" example="Downloads">%1$s</xliff:g>: <xliff:g id="file" example="invoice.pdf">%2$s</xliff:g></string>
+    <plurals name="message_view_files_saved">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> file saved to <xliff:g id="folder" example="Downloads">%2$s</xliff:g></item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> files saved to <xliff:g id="folder" example="Downloads">%2$s</xliff:g></item>
+    </plurals>
+    <plurals name="message_view_files_not_saved">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> file couldn\'t be saved</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> files couldn\'t be saved</item>
+    </plurals>
+    <!-- Shown when the folder chosen in settings was deleted or can't be accessed. After that, the user can choose a location. -->
+    <string name="message_view_save_folder_unavailable">The folder for saved files isn\'t available. Choose where to save.</string>
+    <!-- Setting for the folder to save attachments and exported messages in -->
+    <string name="general_settings_download_location_title">Save files to</string>
+    <string name="general_settings_download_location_folder">Another folder\u2026</string>
+    <string name="general_settings_download_location_ask">Ask every time</string>
+    <string name="general_settings_download_location_folder_unavailable">Folder not available</string>
 
     <!-- Used to display the recipient list in the message view screen. -->
     <string name="message_view_recipients_format">to <xliff:g id="recipients">%s</xliff:g></string>

@@ -9,6 +9,7 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceScreen
@@ -30,6 +31,7 @@ import java.util.Locale
 import net.thunderbird.core.android.common.lifecycle.observe
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
+import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -39,6 +41,17 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
     private val telemetryManager: TelemetryManager by inject()
     private val featureFlagProvider: FeatureFlagProvider by inject()
     private val jobManager: K9JobManager by inject()
+
+    private val downloadLocationPreferenceBinder = DownloadLocationPreferenceBinder(
+        fragment = this,
+        createSetting = {
+            DownloadLocationSetting(
+                contentResolver = requireContext().contentResolver,
+                preferenceManager = get(),
+                fileSaver = get(),
+            )
+        },
+    )
 
     private var rootKey: String? = null
     private var currentUiState: GeneralSettingsUiState? = null
@@ -90,6 +103,7 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
         launchOnClick("remote_feature_flag", FeatureLauncherTarget.RemoteFeatureFlag)
         launchOnClick("privacy_address_suggestions", FeatureLauncherTarget.AddressList)
         launchOnClick("search_index", FeatureLauncherTarget.SearchIndex)
+        findPreference<ListPreference>("download_location")?.let(downloadLocationPreferenceBinder::bind)
 
         val listener = Preference.OnPreferenceChangeListener { _, newValue ->
             if (!(newValue as Boolean)) {

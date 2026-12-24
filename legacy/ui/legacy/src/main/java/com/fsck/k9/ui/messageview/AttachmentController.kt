@@ -4,10 +4,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.annotation.WorkerThread
 import app.k9mail.legacy.message.controller.SimpleMessagingListener
+import com.eygraber.uri.toAndroidUri
+import com.fsck.k9.helper.MimeTypeUtil
 import com.fsck.k9.mail.Message
 import com.fsck.k9.mail.Part
 import com.fsck.k9.mailstore.AttachmentViewInfo
@@ -22,6 +23,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.outcome.Outcome
+import net.thunderbird.core.file.FileSaveError
+import net.thunderbird.core.file.FileSaver
+import net.thunderbird.core.file.SaveLocation
+import net.thunderbird.core.file.SavedFile
 import net.thunderbird.feature.account.AccountId
 import org.apache.commons.io.IOUtils
 
@@ -67,18 +73,26 @@ class AttachmentController internal constructor(
         }
     }
 
-    fun saveAttachmentToDirectory(scope: CoroutineScope, directoryUri: Uri?) {
-        if (directoryUri == null) return
-        scope.launch {
-            if (!attachment.isContentAvailable) {
-                val success = downloadAttachment()
-                if (success) {
-                    attachmentDisplayController.refreshAttachmentThumbnail(attachment)
-                    saveLocalAttachmentToDirectory(directoryUri)
-                }
-            } else {
-                saveLocalAttachmentToDirectory(directoryUri)
-            }
+    /**
+     * Saves the attachment as a new file.
+     */
+    suspend fun saveAttachment(
+        fileSaver: FileSaver,
+        location: SaveLocation,
+        fileName: String,
+    ): Outcome<SavedFile, FileSaveError> {
+        if (!attachment.isContentAvailable) {
+            if (!downloadAttachment()) return Outcome.Failure(FileSaveError.WriteFailed)
+            attachmentDisplayController.refreshAttachmentThumbnail(attachment)
+        }
+
+        val mimeType = attachment.mimeType ?: MimeTypeUtil.DEFAULT_ATTACHMENT_MIME_TYPE
+        return fileSaver.save(
+            location = location,
+            fileName = fileName,
+            mimeType = getSaveAttachmentMimeType(attachment.displayName, mimeType),
+        ) { destinationUri ->
+            writeAttachment(destinationUri.toAndroidUri())
         }
     }
 
@@ -86,36 +100,8 @@ class AttachmentController internal constructor(
         val success = withContext(ioDispatcher) {
             try {
                 writeAttachment(documentUri)
-                true
             } catch (e: IOException) {
                 logger.error(tag = TAG, throwable = e) { "Error saving attachment" }
-                false
-            }
-        }
-        if (!success) displayAttachmentNotSavedMessage()
-    }
-
-    private suspend fun saveLocalAttachmentToDirectory(directoryUri: Uri) {
-        val success = withContext(ioDispatcher) {
-            try {
-                val contentResolver = context.contentResolver
-                val treeId = DocumentsContract.getTreeDocumentId(directoryUri)
-                val rootDocUri = DocumentsContract.buildDocumentUriUsingTree(directoryUri, treeId)
-
-                val documentUri = attachment.mimeType?.let {
-                    attachment.displayName?.let { displayName ->
-                        DocumentsContract.createDocument(
-                            contentResolver,
-                            rootDocUri,
-                            it,
-                            displayName
-                        )
-                    }
-                } ?: return@withContext false
-                writeAttachment(documentUri)
-                true
-            } catch (e: IOException) {
-                logger.error(tag = TAG, throwable = e) { "Error saving attachment to directory" }
                 false
             }
         }
@@ -162,14 +148,20 @@ class AttachmentController internal constructor(
         }
     }
 
+    /**
+     * @return `false` if the attachment or the document couldn't be opened.
+     */
     @Throws(IOException::class)
-    private fun writeAttachment(documentUri: Uri) {
+    private fun writeAttachment(documentUri: Uri): Boolean {
         val contentResolver = context.contentResolver
-        contentResolver.openInputStream(attachment.internalUri).use { inputStream ->
+        return contentResolver.openInputStream(attachment.internalUri).use { inputStream ->
             contentResolver.openOutputStream(documentUri, "wt").use { outputStream ->
                 if (inputStream != null && outputStream != null) {
                     IOUtils.copy(inputStream, outputStream)
                     outputStream.flush()
+                    true
+                } else {
+                    false
                 }
             }
         }

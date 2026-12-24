@@ -8,6 +8,8 @@ import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import app.k9mail.legacy.message.controller.MessagingListener
 import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
@@ -29,6 +31,10 @@ import net.thunderbird.core.android.testing.RobolectricTest
 import net.thunderbird.core.common.appConfig.PlatformConfigProvider
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.logging.testing.TestLogger
+import net.thunderbird.components.core.outcome.Outcome
+import net.thunderbird.core.file.FileSaveError
+import net.thunderbird.core.file.SaveLocation
+import net.thunderbird.core.file.SavedFile
 import net.thunderbird.core.preference.GeneralSettings
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountIdFactory
@@ -149,6 +155,67 @@ class AttachmentControllerTest : RobolectricTest() {
         val writtenBytes = outputStream.toByteArray()
         assertThat(writtenBytes).isEqualTo(fileContent)
     }
+
+    @Test
+    fun `saveAttachment should download and write the attachment`() = runTest {
+        // Arrange
+        val attachment = createAttachment(isContentAvailable = false)
+        val fileContent = "This is test data".toByteArray()
+        val outputStream = ByteArrayOutputStream()
+        val contentResolverShadow = shadowOf(context.contentResolver)
+        contentResolverShadow.registerInputStream(attachment.internalUri, ByteArrayInputStream(fileContent))
+        contentResolverShadow.registerOutputStream("content://document/path".toUri(), outputStream)
+        val fileSaver = FakeFileSaver()
+
+        // Act
+        val result = createAttachmentController(attachment, FakeAttachmentLoadingController())
+            .saveAttachment(fileSaver, SaveLocation.Downloads, displayName)
+
+        // Assert
+        assertThat(result).isEqualTo(Outcome.Success(SavedFile(displayName)))
+        assertThat(outputStream.toByteArray()).isEqualTo(fileContent)
+        assertThat(fileSaver.mimeTypes).containsExactly("application/pdf")
+    }
+
+    @Test
+    fun `saveAttachment should not create a file if the download fails`() = runTest {
+        // Arrange
+        val fileSaver = FakeFileSaver()
+        val loadingController = object : AttachmentLoadingController {
+            override fun loadAttachment(part: Part?, listener: MessagingListener) {
+                listener.loadAttachmentFailed(AccountIdFactory.create(), MimeMessage(), checkNotNull(part), "")
+            }
+        }
+
+        // Act
+        val result = createAttachmentController(createAttachment(isContentAvailable = false), loadingController)
+            .saveAttachment(fileSaver, SaveLocation.Downloads, displayName)
+
+        // Assert
+        assertThat(result).isEqualTo(Outcome.Failure(FileSaveError.WriteFailed))
+        assertThat(fileSaver.mimeTypes).isEmpty()
+    }
+
+    private fun createAttachment(isContentAvailable: Boolean) = AttachmentViewInfo(
+        mimeType = "application/octet-stream",
+        displayName = displayName,
+        size = 42L,
+        internalUri = "content://internal/path".toUri(),
+        inlineAttachment = false,
+        part = part,
+        isContentAvailable = isContentAvailable,
+    )
+
+    private fun createAttachmentController(
+        attachment: AttachmentViewInfo,
+        loadingController: AttachmentLoadingController,
+    ) = AttachmentController(
+        context = context,
+        controller = loadingController,
+        attachmentDisplayController = FakeAttachmentDisplayController(),
+        attachment = attachment,
+        logger = logger,
+    )
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test

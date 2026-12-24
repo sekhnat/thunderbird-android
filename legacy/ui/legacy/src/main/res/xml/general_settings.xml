@@ -421,6 +421,13 @@
             android:title="@string/global_settings_confirm_actions_title"
             />
 
+        <ListPreference
+            android:dialogTitle="@string/general_settings_download_location_title"
+            android:key="download_location"
+            android:persistent="false"
+            android:title="@string/general_settings_download_location_title"
+            />
+
         <PreferenceScreen
             android:key="swipe_actions"
             android:title="@string/general_settings_swipe_actions_title"
