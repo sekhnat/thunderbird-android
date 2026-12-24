@@ -20,6 +20,7 @@ import net.thunderbird.components.ui.bolt.atom.DropdownMenuBox
 import net.thunderbird.components.ui.bolt.atom.RadioGroup
 import net.thunderbird.components.ui.bolt.atom.Switch
 import net.thunderbird.components.ui.bolt.atom.chip.ChipFilter
+import net.thunderbird.components.ui.bolt.atom.icon.Icons
 import net.thunderbird.components.ui.bolt.atom.text.TextBodySmall
 import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import kotlinx.collections.immutable.persistentListOf
@@ -152,6 +153,9 @@ private fun LazyGridScope.chipFilterItems() {
     }
     captionItem(caption = "Disabled") {
         ChipFilter(text = "Filter", selected = false, onClick = {}, enabled = false)
+    }
+    captionItem(caption = "Trailing Icon") {
+        ChipFilter(text = "Filter", selected = false, onClick = {}, trailingIcon = Icons.Outlined.ExpandMore)
     }
 }
 
