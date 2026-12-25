@@ -11,10 +11,8 @@ private const val VALUE_OFFSET = 4
 
 /**
  * The properties of an object. See [MS-PST] section 2.3.3.
- *
- * Properties that have an unexpected type are treated as if they didn't exist.
  */
-internal class PropertyList(database: NodeDatabase, node: Node) {
+internal class PropertyList(database: NodeDatabase, node: Node) : ObjectProperties {
     val subnodes: Map<Int, Node> = database.readSubnodes(node)
     private val heap = Heap(database.openData(node), CLIENT_SIGNATURE)
     private val values = PropertyValues(database, heap, subnodes)
@@ -24,9 +22,9 @@ internal class PropertyList(database: NodeDatabase, node: Node) {
         }
     }
 
-    fun getType(id: Int): Int? = properties[id]?.type
+    override fun getType(id: Int): Int? = properties[id]?.type
 
-    fun getInt(id: Int): Int? = properties[id]?.let { property ->
+    override fun getInt(id: Int): Int? = properties[id]?.let { property ->
         when (property.type) {
             TYPE_INT32 -> property.value
             TYPE_INT16 -> property.value.toShort().toInt()
@@ -36,12 +34,12 @@ internal class PropertyList(database: NodeDatabase, node: Node) {
 
     fun getBoolean(id: Int): Boolean = getValue(id, TYPE_BOOLEAN)?.let { it and 1 != 0 } ?: false
 
-    fun getTime(id: Int): Long? = getValue(id, TYPE_TIME)
+    override fun getTime(id: Int): Long? = getValue(id, TYPE_TIME)
         ?.let { values.read(it).long(0) }
         ?.takeIf { it > 0 }
         ?.toEpochMilliseconds()
 
-    fun getBinary(id: Int): ByteArray? = getValue(id, TYPE_BINARY)?.let { values.read(it).toByteArray() }
+    override fun getBinary(id: Int): ByteArray? = getValue(id, TYPE_BINARY)?.let { values.read(it).toByteArray() }
 
     fun getBinaryList(id: Int): List<Bytes> {
         val list = getValue(id, TYPE_MULTIPLE_BINARY)?.let(values::read) ?: return emptyList()
@@ -51,7 +49,7 @@ internal class PropertyList(database: NodeDatabase, node: Node) {
         return offsets.zipWithNext { start, end -> list.slice(start, end - start) }
     }
 
-    fun getString(id: Int, charset: Charset): String? = properties[id]?.let { property ->
+    override fun getString(id: Int, charset: Charset): String? = properties[id]?.let { property ->
         when (property.type) {
             TYPE_STRING, TYPE_STRING8 -> values.read(property.value).decodeString(property.type, charset)
             else -> null
@@ -60,7 +58,7 @@ internal class PropertyList(database: NodeDatabase, node: Node) {
 
     fun getSize(id: Int): Long = getValue(id, TYPE_BINARY)?.let(values::getSize) ?: 0
 
-    fun openStream(id: Int): InputStream? = getValue(id, TYPE_BINARY)?.let(values::openStream)
+    override fun openStream(id: Int): InputStream? = getValue(id, TYPE_BINARY)?.let(values::openStream)
 
     /**
      * Returns the subnode containing an object. See [MS-PST] section 2.3.3.5.

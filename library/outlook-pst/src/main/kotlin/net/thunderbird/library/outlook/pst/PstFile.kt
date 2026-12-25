@@ -6,11 +6,12 @@ import net.thunderbird.library.outlook.pst.internal.DefaultPstMessage
 import net.thunderbird.library.outlook.pst.internal.FolderReader
 import net.thunderbird.library.outlook.pst.internal.NodeDatabase
 import net.thunderbird.library.outlook.pst.internal.PropertyList
+import net.thunderbird.library.outlook.pst.internal.PstMessageStorage
 
 private const val MESSAGE_STORE_NODE_ID = 0x21
 private const val PROPERTY_RECORD_KEY = 0x0FF9
 
-private val DEFAULT_CHARSET = Charset.forName("windows-1252")
+internal val DEFAULT_CHARSET: Charset = Charset.forName("windows-1252")
 
 /**
  * A file containing the messages of Microsoft Outlook. This class can only be used by one thread at a time.
@@ -36,7 +37,10 @@ class PstFile private constructor(
         return FolderReader(database, store, DEFAULT_CHARSET, onDamagedFolder).readFolders()
     }
 
-    fun readMessage(id: Int): PstMessage = DefaultPstMessage(database, database.getNode(id), DEFAULT_CHARSET)
+    fun readMessage(id: Int): PstMessage = DefaultPstMessage(
+        PstMessageStorage(database, database.getNode(id)),
+        DEFAULT_CHARSET,
+    )
 
     override fun close() = source.close()
 

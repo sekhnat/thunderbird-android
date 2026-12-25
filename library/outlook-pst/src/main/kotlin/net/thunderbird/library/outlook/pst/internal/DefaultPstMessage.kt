@@ -8,8 +8,6 @@ import net.thunderbird.library.outlook.pst.PstMessage
 import net.thunderbird.library.outlook.pst.PstRecipient
 import net.thunderbird.library.outlook.pst.createAddress
 
-private const val RECIPIENT_TABLE_NODE_ID = 0x692
-private const val ATTACHMENT_TABLE_NODE_ID = 0x671
 private const val MAX_DEPTH = 20
 
 private const val PROPERTY_MESSAGE_CLASS = 0x001A
@@ -58,12 +56,11 @@ private const val SUBJECT_PREFIX_MARKER = '\u0001'
 private const val SUBJECT_PREFIX_LENGTH = 2
 
 internal class DefaultPstMessage(
-    private val database: NodeDatabase,
-    node: Node,
+    private val storage: MessageStorage,
     defaultCharset: Charset,
     private val depth: Int = 0,
 ) : PstMessage {
-    private val properties = PropertyList(database, node)
+    private val properties = storage.properties
     private val charset: Charset = getCharset(PROPERTY_CODEPAGE)
         ?: getCharset(PROPERTY_INTERNET_CODEPAGE)
         ?: defaultCharset
@@ -117,34 +114,28 @@ internal class DefaultPstMessage(
 
     override fun readBody(): PstBody = BodyReader(properties, charset).read()
 
-    override fun readRecipients(): List<PstRecipient> {
-        val node = properties.subnodes[RECIPIENT_TABLE_NODE_ID] ?: return emptyList()
-        return buildList {
-            Table(database, node).forEachRow { row ->
-                val address = createAddress(
-                    name = row.getString(COLUMN_NAME, charset),
-                    type = row.getString(COLUMN_ADDRESS_TYPE, charset),
-                    address = row.getString(COLUMN_ADDRESS, charset),
-                    smtpAddress = row.getString(COLUMN_SMTP_ADDRESS, charset),
-                )
-                val type = when ((row.getInt(COLUMN_RECIPIENT_TYPE) ?: RECIPIENT_TO) and RECIPIENT_TYPE_MASK) {
-                    RECIPIENT_TO -> PstRecipient.Type.TO
-                    RECIPIENT_CC -> PstRecipient.Type.CC
-                    RECIPIENT_BCC -> PstRecipient.Type.BCC
-                    else -> null
-                }
-                if (address != null && type != null) add(PstRecipient(type, address))
+    override fun readRecipients(): List<PstRecipient> = buildList {
+        storage.forEachRecipient { row ->
+            val address = createAddress(
+                name = row.getString(COLUMN_NAME, charset),
+                type = row.getString(COLUMN_ADDRESS_TYPE, charset),
+                address = row.getString(COLUMN_ADDRESS, charset),
+                smtpAddress = row.getString(COLUMN_SMTP_ADDRESS, charset),
+            )
+            val type = when ((row.getInt(COLUMN_RECIPIENT_TYPE) ?: RECIPIENT_TO) and RECIPIENT_TYPE_MASK) {
+                RECIPIENT_TO -> PstRecipient.Type.TO
+                RECIPIENT_CC -> PstRecipient.Type.CC
+                RECIPIENT_BCC -> PstRecipient.Type.BCC
+                else -> null
             }
+            if (address != null && type != null) add(PstRecipient(type, address))
         }
     }
 
     override fun readAttachments(): List<PstAttachment> {
-        val tableNode = properties.subnodes[ATTACHMENT_TABLE_NODE_ID] ?: return emptyList()
-        checkData(depth < MAX_DEPTH) { "Too many nested messages" }
-        return Table(database, tableNode).rowIds.map { id ->
-            val node = properties.subnodes[id] ?: damaged("Attachment doesn't exist")
-            DefaultPstAttachment(database, node, charset, depth)
-        }
+        val attachments = storage.readAttachments()
+        checkData(attachments.isEmpty() || depth < MAX_DEPTH) { "Too many nested messages" }
+        return attachments.map { DefaultPstAttachment(it, charset, depth) }
     }
 
     private fun getCharset(propertyId: Int): Charset? = properties.getInt(propertyId)?.let(::charsetForCodepage)

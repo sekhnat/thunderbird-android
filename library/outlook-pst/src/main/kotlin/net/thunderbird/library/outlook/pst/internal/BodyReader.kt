@@ -11,7 +11,7 @@ private const val PROPERTY_INTERNET_CODEPAGE = 0x3FDE
 /**
  * Outlook stores the text as it was received, or converted to RTF.
  */
-internal class BodyReader(private val properties: PropertyList, private val charset: Charset) {
+internal class BodyReader(private val properties: ObjectProperties, private val charset: Charset) {
     fun read(): PstBody {
         val text = properties.getString(PROPERTY_TEXT, charset)?.ifBlank { null }
         val html = readHtml()?.ifBlank { null }

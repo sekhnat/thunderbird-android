@@ -87,11 +87,11 @@ internal class Table(private val database: NodeDatabase, node: Node) {
 
     private fun Bytes.readRowNumber(): Int = if (size < 2 * ROW_ID_SIZE) uShort(ROW_ID_SIZE) else int(ROW_ID_SIZE)
 
-    inner class Row(val id: Int, private val bytes: Bytes) {
-        fun getInt(columnId: Int): Int? = getColumn(columnId, TYPE_INT32)?.let { bytes.int(it.offset) }
+    inner class Row(val id: Int, private val bytes: Bytes) : PropertyRow {
+        override fun getInt(id: Int): Int? = getColumn(id, TYPE_INT32)?.let { bytes.int(it.offset) }
 
-        fun getString(columnId: Int, charset: Charset): String? {
-            val column = getColumn(columnId, TYPE_STRING) ?: getColumn(columnId, TYPE_STRING8)
+        override fun getString(id: Int, charset: Charset): String? {
+            val column = getColumn(id, TYPE_STRING) ?: getColumn(id, TYPE_STRING8)
             return column?.let { values.read(bytes.int(it.offset)).decodeString(it.type, charset) }
         }
 
