@@ -66,4 +66,13 @@ internal enum class BlockEncoding(val id: Int) {
     }, ;
 
     abstract fun decode(data: ByteArray, length: Int, blockId: Long)
+
+    companion object {
+        /** The opposite of decoding [PERMUTE]. */
+        fun encodePermute(data: ByteArray, offset: Int, length: Int) {
+            for (index in offset until offset + length) {
+                data[index] = ENCODE_TABLE[data[index].toInt() and BYTE_MASK].toByte()
+            }
+        }
+    }
 }

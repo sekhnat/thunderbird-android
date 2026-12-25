@@ -52,3 +52,8 @@ internal fun Bytes.decodeString(type: Int, charset: Charset): String {
  * January 1, 1970.
  */
 internal fun Long.toEpochMilliseconds(): Long = this / TICKS_PER_MILLISECOND - MILLISECONDS_FROM_1601_TO_1970
+
+/**
+ * The opposite of [toEpochMilliseconds].
+ */
+internal fun Long.toFileTime(): Long = (this + MILLISECONDS_FROM_1601_TO_1970) * TICKS_PER_MILLISECOND
