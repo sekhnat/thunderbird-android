@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.onEach
 import net.thunderbird.app.common.feature.LoggerLifecycleObserver
 import net.thunderbird.app.common.feature.mail.addresslist.AddressListUpdater
 import net.thunderbird.app.common.feature.mail.download.MessageCompletionStarter
+import net.thunderbird.app.common.feature.mail.messagefile.MessageFileStorage
 import net.thunderbird.app.common.feature.search.index.SearchIndexStarter
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.logging.file.FileLogSink
@@ -49,6 +50,7 @@ abstract class BaseApplication : Application(), WorkManagerConfiguration.Provide
     private val messageCompletionStarter: MessageCompletionStarter by inject()
     private val searchIndexStarter: SearchIndexStarter by inject()
     private val messageSender: MessageSender by inject()
+    private val messageFileStorage: MessageFileStorage by inject()
     private val workManagerConfigurationProvider: WorkManagerConfigurationProvider by inject()
     protected val logger: Logger by inject()
     private val syncDebugFileLogSink: FileLogSink by inject(named("syncDebug"))
@@ -78,6 +80,7 @@ abstract class BaseApplication : Application(), WorkManagerConfiguration.Provide
         messageCompletionStarter.init()
         searchIndexStarter.init()
         messageSender.init()
+        messageFileStorage.init()
 
         messagingListenerProvider.listeners.forEach { listener ->
             messagingController.addListener(listener)

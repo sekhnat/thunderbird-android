@@ -15,6 +15,7 @@ import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.widget.TextViewCompat;
@@ -68,6 +69,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
     private MaterialTextView dateView;
     private MaterialTextView importanceView;
     private ImageView menuPrimaryActionView;
+    private View menuOverflowView;
     private View attachmentSummaryContainer;
     private MaterialTextView attachmentSummaryText;
     private MaterialTextView viewAllAttachmentsButton;
@@ -116,7 +118,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         menuPrimaryActionView = findViewById(R.id.menu_primary_action);
         menuPrimaryActionView.setOnClickListener(this);
 
-        View menuOverflowView = findViewById(R.id.menu_overflow);
+        menuOverflowView = findViewById(R.id.menu_overflow);
         menuOverflowView.setOnClickListener(this);
         String menuOverflowDescription =
             getContext().getString(androidx.appcompat.R.string.abc_action_menu_overflow_description);
@@ -213,7 +215,11 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         starView.setOnClickListener(listener);
     }
 
-    public void populate(final Message message, final LegacyAccount account, boolean showStar,
+    /**
+     * @param account The account the message belongs to, or {@code null} if it was opened from a file. There are no
+     *     actions for such a message.
+     */
+    public void populate(final Message message, @Nullable final LegacyAccount account, boolean showStar,
         boolean showAccountIndicator) {
         if (showAccountIndicator) {
             accountNameView.setVisibility(View.VISIBLE);
@@ -289,7 +295,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         importanceView.setVisibility(View.VISIBLE);
     }
 
-    private void setRecipientNames(Message message, LegacyAccount account) {
+    private void setRecipientNames(Message message, @Nullable LegacyAccount account) {
         DisplayRecipientsExtractor displayRecipientsExtractor = new DisplayRecipientsExtractor(recipientFormatter,
             recipientNamesView.getMaxNumberOfRecipientNames());
 
@@ -299,14 +305,20 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
             displayRecipients.getNumberOfRecipients());
     }
 
-    private void setReplyActions(Message message, LegacyAccount account) {
+    private void setReplyActions(Message message, @Nullable LegacyAccount account) {
+        menuOverflowView.setVisibility(account == null ? View.GONE : View.VISIBLE);
+        if (account == null) {
+            setDefaultReplyAction(null);
+            return;
+        }
+
         ReplyActions replyActions = replyActionStrategy.getReplyActions(account, message);
         this.replyActions = replyActions;
 
         setDefaultReplyAction(replyActions.getDefaultAction());
     }
 
-    private void setDefaultReplyAction(ReplyAction defaultAction) {
+    private void setDefaultReplyAction(@Nullable ReplyAction defaultAction) {
         if (defaultAction == null) {
             menuPrimaryActionView.setVisibility(View.GONE);
         } else {

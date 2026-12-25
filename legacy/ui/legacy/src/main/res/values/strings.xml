@@ -76,6 +76,8 @@
     <string name="compose_action">Compose</string>
     <string name="search_action">Search</string>
     <string name="search_everywhere_action">Search everywhere</string>
+    <!-- Lets the user choose a file containing an email -->
+    <string name="open_message_file_action">Open email file</string>
     <string name="search_results">Search results</string>
     <!-- Button above the search results to choose in which folder to search. Is displayed while all folders are searched. -->
     <string name="search_folder_all">All folders</string>

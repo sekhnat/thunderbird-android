@@ -95,6 +95,7 @@ class AttachmentControllerTest : RobolectricTest() {
             context = context,
             controller = FakeAttachmentLoadingController(),
             attachmentDisplayController = FakeAttachmentDisplayController(),
+            messageFileLauncher = FakeMessageFileLauncher(),
             attachment = fakeAttachment,
             ioDispatcher = UnconfinedTestDispatcher(),
             logger = logger,
@@ -134,6 +135,7 @@ class AttachmentControllerTest : RobolectricTest() {
             context = context,
             controller = FakeAttachmentLoadingController(),
             attachmentDisplayController = FakeAttachmentDisplayController(),
+            messageFileLauncher = FakeMessageFileLauncher(),
             attachment = thisAttachment,
             ioDispatcher = UnconfinedTestDispatcher(),
             logger = logger,
@@ -213,6 +215,7 @@ class AttachmentControllerTest : RobolectricTest() {
         context = context,
         controller = loadingController,
         attachmentDisplayController = FakeAttachmentDisplayController(),
+        messageFileLauncher = FakeMessageFileLauncher(),
         attachment = attachment,
         logger = logger,
     )
@@ -240,6 +243,7 @@ class AttachmentControllerTest : RobolectricTest() {
             context = context,
             controller = FakeAttachmentLoadingController(),
             attachmentDisplayController = FakeAttachmentDisplayController(),
+            messageFileLauncher = FakeMessageFileLauncher(),
             attachment = thisAttachment,
             ioDispatcher = UnconfinedTestDispatcher(),
             logger = logger,
@@ -258,6 +262,43 @@ class AttachmentControllerTest : RobolectricTest() {
         assertThat(intent).isNotNull()
         assertThat(intent.action).isEqualTo(Intent.ACTION_VIEW)
         assertThat(intent.type).isEqualTo("application/octet-stream")
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `viewing an attached email should open it in this app`() = runTest {
+        // Arrange
+        val application = ApplicationProvider.getApplicationContext<Application>()
+        val internalUri = "content://internal/email".toUri()
+        val emailAttachment = AttachmentViewInfo(
+            mimeType = "application/octet-stream",
+            displayName = "message.eml",
+            size = 42L,
+            internalUri = internalUri,
+            inlineAttachment = false,
+            part = part,
+            isContentAvailable = true,
+        )
+        val testSubject = AttachmentController(
+            context = context,
+            controller = FakeAttachmentLoadingController(),
+            attachmentDisplayController = FakeAttachmentDisplayController(),
+            messageFileLauncher = FakeMessageFileLauncher(),
+            attachment = emailAttachment,
+            ioDispatcher = UnconfinedTestDispatcher(),
+            logger = logger,
+        )
+        shadowOf(context.contentResolver)
+            .registerInputStream(internalUri, ByteArrayInputStream("Subject: Test".toByteArray()))
+
+        // Act
+        testSubject.viewAttachment(this)
+        advanceUntilIdle()
+
+        // Assert
+        val intent = shadowOf(application).nextStartedActivity
+        assertThat(intent.action).isEqualTo(ACTION_OPEN_MESSAGE_FILE)
+        assertThat(intent.data?.authority).isEqualTo("${context.packageName}.tempfileprovider")
     }
 
     private fun initializeAttachmentTempFileProvider() {

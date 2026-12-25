@@ -29,6 +29,7 @@ import net.thunderbird.core.file.FileSaver
 import net.thunderbird.core.file.SaveLocation
 import net.thunderbird.core.file.SavedFile
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.messagefile.MessageFileLauncher
 import org.apache.commons.io.IOUtils
 
 private const val TAG = "AttachmentController"
@@ -38,6 +39,7 @@ class AttachmentController internal constructor(
     private val controller: AttachmentLoadingController,
     private val attachmentDisplayController: AttachmentDisplayController,
     private val attachment: AttachmentViewInfo,
+    private val messageFileLauncher: MessageFileLauncher,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val logger: Logger
 ) {
@@ -175,7 +177,12 @@ class AttachmentController internal constructor(
                 attachment.internalUri,
                 attachment.displayName,
             )
-            attachment.mimeType?.let { viewIntentFinder.getBestViewIntent(intentDataUri, attachment.displayName, it) }
+            if (messageFileLauncher.isMessageFile(attachment.displayName, attachment.mimeType)) {
+                messageFileLauncher.createIntent(intentDataUri)
+            } else {
+                attachment.mimeType
+                    ?.let { viewIntentFinder.getBestViewIntent(intentDataUri, attachment.displayName, it) }
+            }
         } catch (e: IOException) {
             logger.error(tag = TAG, throwable = e) { "Error creating temp file for attachment!" }
             return null

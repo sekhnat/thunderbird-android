@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The title of a screen displaying an email that is stored in a file -->
+    <string name="message_file_title">Email file</string>
+    <string name="message_file_copy_action">Copy to folder</string>
+    <string name="message_file_account_dialog_title">Copy to which account?</string>
+    <string name="message_file_upload_dialog_title">Upload this email?</string>
+    <!-- The name of a folder -->
+    <string name="message_file_upload_dialog_text">“%s” is on your mail server. Copying the email to this folder uploads it there.</string>
+    <string name="message_file_upload_action">Copy and upload</string>
+    <string name="message_file_cancel_action">Cancel</string>
+    <!-- The name of a folder -->
+    <string name="message_file_copied">Copied to “%s”</string>
+    <!-- The name of a folder -->
+    <string name="message_file_copy_failed">The email couldn’t be copied to “%s”.</string>
+    <string name="message_file_encrypted_notice">This email is encrypted, and can’t be opened from a file.</string>
+    <string name="message_file_error_unavailable">The file couldn’t be opened.</string>
+    <string name="message_file_error_not_a_message">This file isn’t an email. Only .eml and .msg files with emails can be opened.</string>
+    <string name="message_file_error_damaged">This file is damaged, and can’t be opened.</string>
+    <string name="message_file_error_too_large">This file is too large to be opened.</string>
+    <string name="message_file_error_storage_full">There is not enough storage space to open this file.</string>
+</resources>

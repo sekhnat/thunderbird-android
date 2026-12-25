@@ -83,7 +83,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import net.thunderbird.components.core.logging.Logger
-import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.common.activity.CreateDocumentResultContract
@@ -91,10 +90,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.common.provider.AppNameProvider
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
-import net.thunderbird.core.file.FileSaveError
 import net.thunderbird.core.file.FileSaver
-import net.thunderbird.core.file.SaveLocation
-import net.thunderbird.core.file.SavedFile
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.download.DownloadSettingsPreferenceManager
 import net.thunderbird.core.preference.interaction.InteractionSettings
@@ -107,6 +103,7 @@ import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.export.MessageExporter
 import net.thunderbird.feature.mail.message.export.MessageFileNameSuggester
+import net.thunderbird.feature.mail.messagefile.MessageFileLauncher
 import net.thunderbird.feature.mail.message.reader.api.domain.ReplyAction
 import net.thunderbird.feature.mail.message.reader.api.strategy.ReplyActionStrategy
 import net.thunderbird.feature.mail.message.reader.api.ui.MessageReaderViewContract
@@ -117,7 +114,6 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.compose.koinInject
 import org.openintents.openpgp.util.OpenPgpIntentStarter
-import net.thunderbird.feature.mail.message.reader.api.R as MessageReaderR
 
 private const val TAG = "MessageViewFragment"
 
@@ -185,6 +181,21 @@ class MessageViewFragment :
     private val fileNameSuggester: MessageFileNameSuggester by inject()
     private val fileSaver: FileSaver by inject()
     private val downloadSettingsPreferenceManager: DownloadSettingsPreferenceManager by inject()
+    private val messageFileLauncher: MessageFileLauncher by inject()
+    private val attachmentSaver by lazy {
+        AttachmentSaver(
+            context = requireContext(),
+            scope = lifecycleScope,
+            fileSaver = fileSaver,
+            downloadSettingsPreferenceManager = downloadSettingsPreferenceManager,
+            createController = ::createAttachmentController,
+            chooseFile = { input ->
+                pendingEmlExport = false
+                createDocumentLauncher.launch(input)
+            },
+            chooseFolder = { openDocumentTreeLauncher.launch(null) },
+        )
+    }
 
     /**
      * Used to temporarily store the destination folder for refile operations if a confirmation
@@ -942,92 +953,13 @@ class MessageViewFragment :
             return
         }
 
-        currentAttachmentViewInfo?.let {
-            createAttachmentController(it).saveAttachmentTo(lifecycleScope, uri)
-        }
+        attachmentSaver.onFileChosen(uri)
     }
 
     private fun onOpenDocumentTreeResult(directoryUri: Uri?) {
         if (directoryUri == null) return
 
-        saveAllAttachments(SaveLocation.Folder(directoryUri.toKmpUri()))
-    }
-
-    private fun saveAllAttachments(location: SaveLocation) {
-        val messageView = mMessageViewInfo ?: return
-        val attachments = messageView.attachments.filter { !it.inlineAttachment }
-        lifecycleScope.launch {
-            val result = saveAll(attachments) { attachment ->
-                currentAttachmentViewInfo = attachment
-                createAttachmentController(attachment)
-                    .saveAttachment(fileSaver, location, getAttachmentFileName(attachment))
-            }
-
-            if (result.isFolderUnavailable) {
-                showToast(getString(R.string.message_view_save_folder_unavailable))
-                chooseFolderForAllAttachments()
-            } else {
-                showToast(getSaveAllMessage(result, getFolderName(location)))
-            }
-        }
-    }
-
-    private fun getSaveAllMessage(result: SaveAllResult, folderName: String): String {
-        val savedMessage = resources.getQuantityString(
-            R.plurals.message_view_files_saved,
-            result.savedCount,
-            result.savedCount,
-            folderName,
-        )
-        return if (result.failedCount == 0) {
-            savedMessage
-        } else {
-            val failedMessage = resources.getQuantityString(
-                R.plurals.message_view_files_not_saved,
-                result.failedCount,
-                result.failedCount,
-            )
-            if (result.savedCount == 0) failedMessage else "$savedMessage\n$failedMessage"
-        }
-    }
-
-    private fun getDefaultSaveLocation(): SaveLocation? {
-        return downloadSettingsPreferenceManager.getConfig().toSaveLocation(fileSaver)
-    }
-
-    private suspend fun getFolderName(location: SaveLocation): String = when (location) {
-        SaveLocation.Downloads -> getString(R.string.downloads_folder_name)
-        is SaveLocation.Folder -> fileSaver.getFolderName(location) ?: getString(R.string.chosen_folder_name)
-    }
-
-    /**
-     * @param chooseFile Lets the user choose where to save the file if the folder isn't available.
-     */
-    private suspend fun showSaveResult(
-        outcome: Outcome<SavedFile, FileSaveError>,
-        location: SaveLocation,
-        chooseFile: () -> Unit,
-    ) {
-        when (outcome) {
-            is Outcome.Success -> {
-                showToast(getString(R.string.message_view_file_saved, getFolderName(location), outcome.data.name))
-            }
-
-            is Outcome.Failure -> when (outcome.error) {
-                FileSaveError.FolderUnavailable -> {
-                    showToast(getString(R.string.message_view_save_folder_unavailable))
-                    chooseFile()
-                }
-
-                FileSaveError.WriteFailed -> {
-                    showToast(getString(R.string.message_view_status_attachment_not_saved))
-                }
-            }
-        }
-    }
-
-    private fun showToast(message: String) {
-        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+        mMessageViewInfo?.let { attachmentSaver.onFolderChosen(directoryUri, it.attachments) }
     }
 
     private fun onChooseFolderMoveResult(result: ChooseFolderResultContract.Result?) {
@@ -1074,7 +1006,7 @@ class MessageViewFragment :
                 .toLocalDateTime(TimeZone.currentSystemDefault())
         }
         val suggestedName = fileNameSuggester.suggestFileName(subject, localDateTime, "eml")
-        val location = getDefaultSaveLocation()
+        val location = attachmentSaver.defaultLocation
         if (location == null) {
             chooseFileForEmlExport(suggestedName)
             return
@@ -1085,7 +1017,7 @@ class MessageViewFragment :
             val outcome = fileSaver.save(location, suggestedName, EML_MIME_TYPE) { destinationUri ->
                 messageExporter.export(sourceUri, destinationUri).isSuccess
             }
-            showSaveResult(outcome, location, chooseFile = { chooseFileForEmlExport(suggestedName) })
+            attachmentSaver.showResult(outcome, location, chooseFile = { chooseFileForEmlExport(suggestedName) })
         }
     }
 
@@ -1436,69 +1368,23 @@ class MessageViewFragment :
     }
 
     override fun onViewAttachment(attachment: AttachmentViewInfo) {
-        currentAttachmentViewInfo = attachment
-
         createAttachmentController(attachment).viewAttachment(lifecycleScope)
     }
 
     fun onSaveAllAttachments() {
-        val location = getDefaultSaveLocation()
-        if (location == null) chooseFolderForAllAttachments() else saveAllAttachments(location)
+        mMessageViewInfo?.let { attachmentSaver.saveAll(it.attachments) }
     }
 
-    private fun chooseFolderForAllAttachments() {
-        try {
-            openDocumentTreeLauncher.launch(null)
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(requireContext(), R.string.error_activity_not_found, Toast.LENGTH_LONG).show()
-        }
-    }
-
-    override fun onSaveAttachment(attachment: AttachmentViewInfo) {
-        val location = getDefaultSaveLocation()
-        if (location == null) {
-            chooseFileForAttachment(attachment)
-            return
-        }
-
-        currentAttachmentViewInfo = attachment
-        lifecycleScope.launch {
-            val outcome = createAttachmentController(attachment)
-                .saveAttachment(fileSaver, location, getAttachmentFileName(attachment))
-            showSaveResult(outcome, location, chooseFile = { chooseFileForAttachment(attachment) })
-        }
-    }
-
-    private fun getAttachmentFileName(attachment: AttachmentViewInfo): String {
-        return attachment.displayName ?: getString(MessageReaderR.string.unnamed_attachment_title)
-    }
-
-    private fun chooseFileForAttachment(attachment: AttachmentViewInfo) {
-        currentAttachmentViewInfo = attachment
-        pendingEmlExport = false
-
-        val mimeType = requireNotNull(attachment.mimeType) {
-            "Invalid attachment type. The mimeType is null. Attachment = $attachment"
-        }
-
-        try {
-            createDocumentLauncher.launch(
-                input = CreateDocumentResultContract.Input(
-                    title = getAttachmentFileName(attachment),
-                    mimeType = getSaveAttachmentMimeType(attachment.displayName, mimeType),
-                ),
-            )
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(requireContext(), R.string.error_activity_not_found, Toast.LENGTH_LONG).show()
-        }
-    }
+    override fun onSaveAttachment(attachment: AttachmentViewInfo) = attachmentSaver.save(attachment)
 
     private fun createAttachmentController(attachment: AttachmentViewInfo): AttachmentController {
+        currentAttachmentViewInfo = attachment
         return AttachmentController(
             context = requireContext(),
             controller = attachmentLoadingController,
             attachmentDisplayController = this,
             attachment = attachment,
+            messageFileLauncher = messageFileLauncher,
             logger = logger,
         )
     }

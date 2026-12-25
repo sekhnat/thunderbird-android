@@ -254,6 +254,7 @@ class MessageListFragment :
                 move(messages, folderId)
             }
         }
+    private val messageFileChooser = MessageFileChooser(this)
     private val chooseFolderForCopyLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
         registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.COPY)) { result ->
             handleChooseFolderResult(result) { folderId, messages ->
@@ -1151,6 +1152,7 @@ class MessageListFragment :
             R.id.empty_trash -> onEmptyTrash()
             R.id.expunge -> onExpunge()
             R.id.search_everywhere -> onSearchEverywhere()
+            R.id.open_message_file -> messageFileChooser.chooseFile()
             R.id.debug_invalidate_access_token_local -> onDebugInvalidateAccessTokenLocal()
             R.id.debug_invalidate_access_token_server -> onDebugInvalidateAccessTokenServer()
             R.id.debug_force_auth_failure -> onDebugForceAuthFailure()

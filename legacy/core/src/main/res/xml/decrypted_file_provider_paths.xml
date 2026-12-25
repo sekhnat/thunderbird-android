@@ -3,4 +3,8 @@
         name="decrypted"
         path="decrypted"
         />
+    <cache-path
+        name="message_file"
+        path="message_file"
+        />
 </paths>

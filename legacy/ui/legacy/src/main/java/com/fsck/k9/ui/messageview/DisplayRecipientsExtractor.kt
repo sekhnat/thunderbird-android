@@ -13,7 +13,10 @@ internal class DisplayRecipientsExtractor(
     private val recipientFormatter: MessageViewRecipientFormatter,
     private val maxNumberOfDisplayRecipients: Int,
 ) {
-    fun extractDisplayRecipients(message: Message, account: LegacyAccount): DisplayRecipients {
+    /**
+     * @param account The account the message belongs to, or `null` if it was opened from a file.
+     */
+    fun extractDisplayRecipients(message: Message, account: LegacyAccount?): DisplayRecipients {
         val toRecipients = message.getRecipients(Message.RecipientType.TO)
         val ccRecipients = message.getRecipients(Message.RecipientType.CC)
         val bccRecipients = message.getRecipients(Message.RecipientType.BCC)
@@ -22,7 +25,7 @@ internal class DisplayRecipientsExtractor(
 
         val identityAddress = sequenceOf(toRecipients, ccRecipients, bccRecipients)
             .flatMap { addressArray -> addressArray.asSequence() }
-            .filter { address -> account.isAnIdentity(address) }
+            .filter { address -> account?.isAnIdentity(address) == true }
             .firstOrNull()
 
         val maxAdditionalRecipients = if (identityAddress != null) {

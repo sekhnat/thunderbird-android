@@ -30,4 +30,6 @@
         <item quantity="one">%1$d of %2$d email (%3$d%%)</item>
         <item quantity="other">%1$d of %2$d emails (%3$d%%)</item>
     </plurals>
+    <!-- Displayed by Android when choosing an app to open an email file with -->
+    <string name="message_file_open_label">Open email</string>
 </resources>

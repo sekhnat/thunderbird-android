@@ -124,12 +124,27 @@ class MessageTopView(
         setShowDownloadButton(messageViewInfo)
     }
 
-    fun showMessage(account: LegacyAccount, messageViewInfo: MessageViewInfo) {
-        resetAndPrepareMessageView(messageViewInfo)
+    fun showMessage(account: LegacyAccount, messageViewInfo: MessageViewInfo) = showMessage(
+        messageViewInfo = messageViewInfo,
+        isLoadingPictures = shouldAutomaticallyLoadPictures(account.showPictures, messageViewInfo.message),
+        hideUnsignedTextDivider = account.isOpenPgpHideSignOnly,
+    )
 
-        val showPicturesSetting = account.showPictures
-        val loadPictures = shouldAutomaticallyLoadPictures(showPicturesSetting, messageViewInfo.message) ||
-            showPicturesButtonClicked
+    /**
+     * Displays a message that doesn't belong to an account. Pictures from the internet aren't loaded automatically.
+     */
+    fun showMessageFromFile(messageViewInfo: MessageViewInfo) = showMessage(
+        messageViewInfo = messageViewInfo,
+        isLoadingPictures = false,
+        hideUnsignedTextDivider = false,
+    )
+
+    private fun showMessage(
+        messageViewInfo: MessageViewInfo,
+        isLoadingPictures: Boolean,
+        hideUnsignedTextDivider: Boolean,
+    ) {
+        resetAndPrepareMessageView(messageViewInfo)
 
         val view = layoutInflater.inflate(
             R.layout.message_container,
@@ -138,19 +153,18 @@ class MessageTopView(
         ) as MessageContainerView
         containerView.addView(view)
 
-        val hideUnsignedTextDivider = account.isOpenPgpHideSignOnly
         view.displayMessageViewContainer(
-            messageViewInfo,
-            renderPlainFormat,
-            object : OnRenderingFinishedListener {
+            messageViewInfo = messageViewInfo,
+            renderPlainFormat = renderPlainFormat,
+            onRenderingFinishedListener = object : OnRenderingFinishedListener {
                 override fun onLoadFinished() {
                     displayViewOnLoadFinished(true)
                 }
             },
-            loadPictures,
-            hideUnsignedTextDivider,
-            attachmentCallback,
-            messageReaderViewModel,
+            loadPictures = isLoadingPictures || showPicturesButtonClicked,
+            hideUnsignedTextDivider = hideUnsignedTextDivider,
+            attachmentCallback = attachmentCallback,
+            messageReaderViewModel = messageReaderViewModel,
         )
 
         if (view.hasHiddenExternalImages && !showPicturesButtonClicked) {

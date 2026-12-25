@@ -15,7 +15,10 @@ import net.thunderbird.core.preference.display.visualSettings.message.list.Messa
  * Get the display name for a recipient to be shown in the message view screen.
  */
 internal interface MessageViewRecipientFormatter {
-    fun getDisplayName(address: Address, account: LegacyAccount): CharSequence
+    /**
+     * @param account The account the message belongs to, or `null` if it was opened from a file.
+     */
+    fun getDisplayName(address: Address, account: LegacyAccount?): CharSequence
 }
 
 internal class RealMessageViewRecipientFormatter(
@@ -25,8 +28,8 @@ internal class RealMessageViewRecipientFormatter(
     private val contactNameColor: Int?,
     private val meText: String,
 ) : MessageViewRecipientFormatter {
-    override fun getDisplayName(address: Address, account: LegacyAccount): CharSequence {
-        val identity = account.findIdentity(address)
+    override fun getDisplayName(address: Address, account: LegacyAccount?): CharSequence {
+        val identity = account?.findIdentity(address)
         if (identity != null) {
             return getIdentityName(identity, account)
         }

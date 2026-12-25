@@ -39,6 +39,7 @@ dependencies {
     implementation(projects.feature.mail.addressList.api)
     implementation(projects.feature.mail.message.list.api)
     implementation(projects.feature.mail.message.composer.api)
+    implementation(projects.feature.mail.messageFile.api)
     implementation(projects.core.file)
     implementation(projects.feature.mail.message.export.api)
     implementation(projects.feature.mail.message.reader.api)

@@ -19,8 +19,8 @@ class DisplayRecipientsExtractorTest {
     )
 
     private val recipientFormatter = object : MessageViewRecipientFormatter {
-        override fun getDisplayName(address: Address, account: LegacyAccount): CharSequence {
-            return if (account.isAnIdentity(address)) {
+        override fun getDisplayName(address: Address, account: LegacyAccount?): CharSequence {
+            return if (account?.isAnIdentity(address) == true) {
                 "me"
             } else {
                 when (address.address) {
@@ -38,6 +38,19 @@ class DisplayRecipientsExtractorTest {
         recipientFormatter,
         maxNumberOfDisplayRecipients = 5,
     )
+
+    @Test
+    fun `message without account`() {
+        val message = buildMessage {
+            header("To", "User 1 <user1@domain.example>, Test User <$IDENTITY_ADDRESS>")
+        }
+
+        val displayRecipients = displayRecipientsExtractor.extractDisplayRecipients(message, account = null)
+
+        assertThat(displayRecipients).isEqualTo(
+            DisplayRecipients(recipientNames = listOf("Contact One", "Test User"), numberOfRecipients = 2),
+        )
+    }
 
     @Test
     fun `single recipient is identity address`() {
@@ -173,7 +186,7 @@ class DisplayRecipientsExtractorTest {
         }
         var numberOfTimesCalled = 0
         val recipientFormatter = object : MessageViewRecipientFormatter {
-            override fun getDisplayName(address: Address, account: LegacyAccount): CharSequence {
+            override fun getDisplayName(address: Address, account: LegacyAccount?): CharSequence {
                 numberOfTimesCalled++
                 return address.address
             }

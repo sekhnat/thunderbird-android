@@ -31,19 +31,6 @@ import net.thunderbird.library.outlook.pst.PstMessage
 private const val TAG = "OutlookImportSource"
 private const val DEFAULT_FILE_NAME = "Outlook"
 
-/** Types of items that aren't emails. Unknown types are imported, so that nothing gets lost unnoticed. */
-private val IGNORED_CLASSES = listOf(
-    "IPM.AbchPerson",
-    "IPM.Activity",
-    "IPM.Appointment",
-    "IPM.Configuration",
-    "IPM.Contact",
-    "IPM.DistList",
-    "IPM.Microsoft",
-    "IPM.StickyNote",
-    "IPM.Task",
-)
-
 private val FATAL_EXCEPTIONS = listOf(
     CancellationException::class,
     OutlookImportException::class,
@@ -171,12 +158,6 @@ internal class LegacyOutlookImportSource(
     override fun getFreeSpace(): Long = context.filesDir.usableSpace
 
     private val PstFile.stringId: String get() = id.toHex()
-
-    private val PstMessage.isEmail: Boolean
-        get() = IGNORED_CLASSES.none { ignoredClass ->
-            messageClass.equals(ignoredClass, ignoreCase = true) ||
-                messageClass.startsWith("$ignoredClass.", ignoreCase = true)
-        }
 
     private fun PstFolder.toOutlookFolder() = OutlookFile.Folder(
         id = id,
