@@ -117,7 +117,11 @@ internal class GeneralSettingsBuilderTest {
             isInstanceOf<SettingValue.ActionText>()
             prop(Setting::id).isEqualTo(GeneralSettingId.IMPORT_OUTLOOK_FILE)
         }
-        assertThat(settings[5]).isInstanceOf<SettingValue.ActionText>().all {
+        assertThat(settings[5]).all {
+            isInstanceOf<SettingValue.ActionText>()
+            prop(Setting::id).isEqualTo(GeneralSettingId.EXPORT_OUTLOOK_FILE)
+        }
+        assertThat(settings[6]).isInstanceOf<SettingValue.ActionText>().all {
             prop(Setting::id).isEqualTo(GeneralSettingId.ACCOUNT_ID)
             prop(SettingValue.ActionText::value).isEqualTo(accountId.toString())
         }

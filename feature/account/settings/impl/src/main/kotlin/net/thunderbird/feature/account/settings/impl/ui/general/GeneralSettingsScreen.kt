@@ -65,6 +65,11 @@ internal fun GeneralSettingsScreen(
                 target = FeatureLauncherTarget.OutlookImport(accountId),
             )
 
+            is Effect.OpenOutlookExport -> FeatureLauncherActivity.launch(
+                context = context,
+                target = FeatureLauncherTarget.OutlookExport(accountId),
+            )
+
             is Effect.CopyAccountId -> copyAccountId(context, effect.accountId)
         }
     }

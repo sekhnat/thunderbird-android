@@ -27,6 +27,7 @@ import net.openid.appauth.AppAuthConfiguration
 import net.thunderbird.app.common.feature.account.AccountRemoverWorker
 import net.thunderbird.app.common.feature.mail.download.MailDownloadWorker
 import net.thunderbird.app.common.feature.mail.download.MessageCompletionWorker
+import net.thunderbird.app.common.feature.mail.outlookexport.OutlookExportWorker
 import net.thunderbird.app.common.feature.mail.outlookimport.OutlookImportWorker
 import net.thunderbird.app.common.feature.mail.sending.SendWorker
 import net.thunderbird.app.common.feature.search.index.SearchIndexWorker
@@ -79,6 +80,7 @@ class ThunderbirdDiModuleTest {
                 definition<K9WebViewClient>(AttachmentResolver::class, MessageWebView.OnPageFinishedListener::class),
                 definition<MailDownloadWorker>(WorkerParameters::class),
                 definition<MessageCompletionWorker>(WorkerParameters::class),
+                definition<OutlookExportWorker>(WorkerParameters::class),
                 definition<OutlookImportWorker>(WorkerParameters::class),
                 definition<SearchIndexWorker>(WorkerParameters::class),
                 definition<SendWorker>(WorkerParameters::class),

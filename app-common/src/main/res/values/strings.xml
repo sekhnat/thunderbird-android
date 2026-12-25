@@ -23,6 +23,13 @@
     <string name="outlook_import_notification_cancel_action">Cancel</string>
     <!-- The name of a folder. It contains a folder for each Outlook file that was imported. -->
     <string name="outlook_import_root_folder_name">Outlook import</string>
+    <string name="outlook_export_notification_title">Exporting emails</string>
+    <string name="outlook_export_notification_progress">%1$d of %2$d messages</string>
+    <string name="outlook_export_notification_finished">Emails exported to Outlook file</string>
+    <string name="outlook_export_notification_failed">Email export stopped</string>
+    <string name="outlook_export_notification_cancel_action">Cancel</string>
+    <!-- The name of a folder in an exported file -->
+    <string name="outlook_export_inbox_name">Inbox</string>
 
     <string name="search_index_notification_title">Indexing emails for search</string>
     <!-- %1$d is the number of emails that are done, %2$d is the number of all emails, %3$d is the percentage -->

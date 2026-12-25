@@ -153,6 +153,8 @@ include(
     ":feature:mail:message:reader:impl",
     ":feature:mail:message-file:api",
     ":feature:mail:message-file:internal",
+    ":feature:mail:outlook-export:api",
+    ":feature:mail:outlook-export:internal",
     ":feature:mail:outlook-import:api",
     ":feature:mail:outlook-import:internal",
     ":feature:mail:storage:global-db-migration:api",

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outlook_export_title">Export to Outlook file</string>
+    <string name="outlook_export_description">Saves the emails of the selected folders in an Outlook data file (.pst), including attachments. The emails in this app don’t change.</string>
+    <string name="outlook_export_only_on_device_notice">Only emails that are on this device are exported. Older emails might only be on your mail server.</string>
+    <string name="outlook_export_download_all_action">Download all emails first</string>
+    <!-- The name of a folder, the number of messages, and the size. Example: Inbox (12 messages, 3 MB) -->
+    <string name="outlook_export_folder_label">%1$s (%2$s, %3$s)</string>
+    <!-- The number of messages, and the size. Example: 12 messages, about 3 MB -->
+    <string name="outlook_export_summary">%1$s, about %2$s</string>
+    <plurals name="outlook_export_messages">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+    <plurals name="outlook_export_complete_messages_label">
+        <item quantity="one">Download missing parts of %d message first, like attachments</item>
+        <item quantity="other">Download missing parts of %d messages first, like attachments</item>
+    </plurals>
+    <string name="outlook_export_mobile_data_notice">This also uses mobile data if there is no Wi-Fi.</string>
+    <string name="outlook_export_password_warning">The file has no password. Anyone who gets it can read your emails.</string>
+    <string name="outlook_export_too_large_warning">Outlook usually doesn’t open files with more than 50 GB. Select fewer folders, and export the others to a second file.</string>
+    <string name="outlook_export_start_action">Choose location and export</string>
+    <string name="outlook_export_no_file_manager">There is no app for choosing the location of the file.</string>
+    <string name="outlook_export_status_waiting">Preparing export</string>
+    <string name="outlook_export_status_downloading">Downloading missing parts</string>
+    <string name="outlook_export_status_running">Exporting emails</string>
+    <string name="outlook_export_status_finished">Export finished</string>
+    <string name="outlook_export_status_failed">Export stopped</string>
+    <string name="outlook_export_progress">%1$d of %2$d messages</string>
+    <string name="outlook_export_current_folder">Folder: %s</string>
+    <string name="outlook_export_background_notice">This continues in the background. If Android closes the app, the export starts from the beginning.</string>
+    <plurals name="outlook_export_exported_messages">
+        <item quantity="one">%d message was exported.</item>
+        <item quantity="other">%d messages were exported.</item>
+    </plurals>
+    <plurals name="outlook_export_incomplete_messages">
+        <item quantity="one">Parts of %d message are missing, because they couldn’t be downloaded or read.</item>
+        <item quantity="other">Parts of %d messages are missing, because they couldn’t be downloaded or read.</item>
+    </plurals>
+    <plurals name="outlook_export_failed_messages">
+        <item quantity="one">%d message couldn’t be exported.</item>
+        <item quantity="other">%d messages couldn’t be exported.</item>
+    </plurals>
+    <string name="outlook_export_how_to_open">To open the file on a Windows PC with Outlook, select File, Open &amp; Export, Open Outlook Data File.</string>
+    <string name="outlook_export_error_storage_full">There is not enough storage space for the file. Some memory cards also don’t allow files with more than 4 GB. The incomplete file was deleted.</string>
+    <string name="outlook_export_error_file_unavailable">The file couldn’t be written. Choose a location on this device or its memory card, not in a cloud storage.</string>
+    <string name="outlook_export_error_interrupted">Android stopped the export too often. Start it again, and keep the app open until it is finished.</string>
+    <string name="outlook_export_cancel_action">Cancel</string>
+    <string name="outlook_export_done_action">Done</string>
+</resources>

@@ -10,12 +10,15 @@ import androidx.navigation.compose.NavHost
 import app.k9mail.feature.account.edit.navigation.AccountEditNavigation
 import app.k9mail.feature.account.setup.navigation.AccountSetupNavigation
 import app.k9mail.feature.account.setup.navigation.AccountSetupRoute
+import app.k9mail.feature.launcher.FeatureLauncherActivity
 import app.k9mail.feature.launcher.FeatureLauncherExternalContract.AccountManageIdentitiesLauncher
 import app.k9mail.feature.launcher.FeatureLauncherExternalContract.AccountSetupCompositionLauncher
 import app.k9mail.feature.launcher.FeatureLauncherExternalContract.MessageListLauncher
+import app.k9mail.feature.launcher.FeatureLauncherTarget
 import app.k9mail.feature.onboarding.main.navigation.OnboardingNavigation
 import app.k9mail.feature.onboarding.main.navigation.OnboardingRoute
 import net.thunderbird.core.featureflag.navigation.RemoteFeatureFlagNavigation
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.settings.api.AccountSettingsNavigation
 import net.thunderbird.feature.account.settings.api.AccountSettingsRoute
 import net.thunderbird.feature.debug.settings.navigation.SecretDebugSettingsNavigation
@@ -24,6 +27,7 @@ import net.thunderbird.feature.funding.api.FundingNavigation
 import net.thunderbird.feature.mail.addresslist.AddressListNavigation
 import net.thunderbird.feature.mail.download.MailDownloadNavigation
 import net.thunderbird.feature.mail.message.list.color.MessageColorRulesNavigation
+import net.thunderbird.feature.mail.outlookexport.OutlookExportNavigation
 import net.thunderbird.feature.mail.outlookimport.OutlookImportNavigation
 import net.thunderbird.feature.navigation.changelog.api.ChangelogNavigation
 import net.thunderbird.feature.search.index.SearchIndexNavigation
@@ -50,6 +54,7 @@ fun FeatureLauncherNavHost(
     changelogNavigation: ChangelogNavigation = koinInject(),
     remoteFeatureFlagNavigation: RemoteFeatureFlagNavigation = koinInject(),
     mailDownloadNavigation: MailDownloadNavigation = koinInject(),
+    outlookExportNavigation: OutlookExportNavigation = koinInject(),
     outlookImportNavigation: OutlookImportNavigation = koinInject(),
     addressListNavigation: AddressListNavigation = koinInject(),
     messageColorRulesNavigation: MessageColorRulesNavigation = koinInject(),
@@ -150,6 +155,15 @@ fun FeatureLauncherNavHost(
             navGraphBuilder = this,
             onBack = onBack,
             onFinish = { onBack() },
+        )
+
+        outlookExportNavigation.registerRoutes(
+            navGraphBuilder = this,
+            onBack = onBack,
+            onFinish = { route ->
+                val accountId = AccountIdFactory.of(route.accountId)
+                FeatureLauncherActivity.launch(activity, FeatureLauncherTarget.MailDownload(accountId))
+            },
         )
 
         outlookImportNavigation.registerRoutes(

@@ -14,6 +14,7 @@ import net.thunderbird.feature.funding.api.FundingRoute
 import net.thunderbird.feature.mail.addresslist.AddressListRoute
 import net.thunderbird.feature.mail.download.MailDownloadRoute
 import net.thunderbird.feature.mail.message.list.color.MessageColorRulesRoute
+import net.thunderbird.feature.mail.outlookexport.OutlookExportRoute
 import net.thunderbird.feature.mail.outlookimport.OutlookImportRoute
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
 import net.thunderbird.feature.navigation.changelog.api.ChangelogRoute
@@ -77,6 +78,10 @@ sealed class FeatureLauncherTarget(
 
     data object MessageColorRules : FeatureLauncherTarget(
         deepLinkUri = MessageColorRulesRoute.route().toUri(),
+    )
+
+    data class OutlookExport(val accountId: AccountId) : FeatureLauncherTarget(
+        deepLinkUri = OutlookExportRoute(accountId.toString()).route().toUri(),
     )
 
     data class OutlookImport(val accountId: AccountId) : FeatureLauncherTarget(

@@ -10,5 +10,6 @@ internal object GeneralSettingId {
     const val AVATAR_ICON = "account_avatar_icon"
     const val FOLDER_VISIBILITY_AND_SORT = "folder_visibility_and_sort"
     const val IMPORT_OUTLOOK_FILE = "import_outlook_file"
+    const val EXPORT_OUTLOOK_FILE = "export_outlook_file"
     const val ACCOUNT_ID = "account_id"
 }

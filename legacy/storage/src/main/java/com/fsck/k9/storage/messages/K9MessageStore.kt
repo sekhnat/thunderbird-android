@@ -2,6 +2,7 @@ package com.fsck.k9.storage.messages
 
 import app.k9mail.legacy.mailstore.CreateFolderInfo
 import app.k9mail.legacy.mailstore.FolderMapper
+import app.k9mail.legacy.mailstore.FolderContent
 import app.k9mail.legacy.mailstore.IncompleteMessage
 import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.mailstore.MessageStore
@@ -64,6 +65,7 @@ class K9MessageStore(
     private val flagMessageOperations = FlagMessageOperations(database)
     private val updateMessageOperations = UpdateMessageOperations(database)
     private val retrieveMessageOperations = RetrieveMessageOperations(database, localMessageUidPrefixProvider)
+    private val folderContentOperations = FolderContentOperations(database)
     private val retrieveMessageListOperations = RetrieveMessageListOperations(database, accountId)
     private val deleteMessageOperations = DeleteMessageOperations(database, attachmentFileManager)
     private val createFolderOperations = CreateFolderOperations(database, accountId)
@@ -139,6 +141,17 @@ class K9MessageStore(
 
     override fun getMessageServerIds(folderId: FolderId): Set<String> {
         return retrieveMessageOperations.getMessageServerIds(folderId.toLegacyId())
+    }
+
+    override fun getAllMessageServerIds(folderId: FolderId): List<String> {
+        return folderContentOperations.getAllMessageServerIds(folderId.toLegacyId())
+    }
+
+    override fun getFolderContents(): List<FolderContent> {
+        val folderIds = getFolders(excludeLocalOnly = false) { it.id }.associateBy { it.toLegacyId() }
+        return folderContentOperations.getFolderContents { folderId, messageCount, size ->
+            folderIds[folderId]?.let { FolderContent(it, messageCount, size) }
+        }.filterNotNull()
     }
 
     override fun getIncompleteMessages(folderIds: Collection<FolderId>): List<IncompleteMessage> {

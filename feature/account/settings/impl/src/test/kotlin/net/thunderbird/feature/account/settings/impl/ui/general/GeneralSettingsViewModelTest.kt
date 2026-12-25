@@ -172,6 +172,19 @@ class GeneralSettingsViewModelTest {
     }
 
     @Test
+    fun `should emit OpenOutlookExport when exporting to an Outlook file clicked`() = runMviTest {
+        val accountId = AccountIdFactory.create()
+        val initialState = State(
+            subtitle = "Subtitle",
+        )
+
+        generalSettingsRobot(accountId, initialState) {
+            clickExportOutlookFile()
+            verifyOpenOutlookExport()
+        }
+    }
+
+    @Test
     fun `should update avatar after image picked successfully`() = runMviTest {
         val accountId = AccountIdFactory.create()
         val initialState = State(
@@ -311,6 +324,14 @@ private class GeneralSettingsRobot(
 
     suspend fun verifyOpenOutlookImport() {
         assertThat(turbines.awaitEffectItem()).isEqualTo(Effect.OpenOutlookImport)
+    }
+
+    fun clickExportOutlookFile() {
+        viewModel.event(GeneralSettingsContract.Event.OnExportOutlookFileClick)
+    }
+
+    suspend fun verifyOpenOutlookExport() {
+        assertThat(turbines.awaitEffectItem()).isEqualTo(Effect.OpenOutlookExport)
     }
 
     fun clickAccountId() {

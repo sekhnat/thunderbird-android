@@ -84,6 +84,7 @@ internal class GeneralSettingsBuilder(
 
         settings += manageFolderVisibilityAndSort(onEvent)
         settings += importOutlookFile(onEvent)
+        settings += exportOutlookFile(onEvent)
         settings += accountId(accountId, onEvent)
 
         return settings.toImmutableList()
@@ -279,6 +280,14 @@ internal class GeneralSettingsBuilder(
             title = { resources.stringResource(R.string.account_settings_import_outlook_file_label) },
             value = resources.stringResource(R.string.account_settings_import_outlook_file_summary),
             onClick = { onEvent(Event.OnImportOutlookFileClick) },
+        )
+
+    private fun exportOutlookFile(onEvent: (Event) -> Unit): Setting =
+        SettingValue.ActionText(
+            id = GeneralSettingId.EXPORT_OUTLOOK_FILE,
+            title = { resources.stringResource(R.string.account_settings_export_outlook_file_label) },
+            value = resources.stringResource(R.string.account_settings_export_outlook_file_summary),
+            onClick = { onEvent(Event.OnExportOutlookFileClick) },
         )
 
     private fun accountId(accountId: AccountId, onEvent: (Event) -> Unit): Setting =

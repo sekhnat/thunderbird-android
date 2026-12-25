@@ -44,6 +44,7 @@ internal class GeneralSettingsViewModel(
             is Event.OnAvatarImagePicked -> onAvatarImagePicked(event)
             is Event.OnManageFoldersSelected -> emitEffect(Effect.OpenManageFolders)
             is Event.OnImportOutlookFileClick -> emitEffect(Effect.OpenOutlookImport)
+            is Event.OnExportOutlookFileClick -> emitEffect(Effect.OpenOutlookExport)
             is Event.OnAccountIdClick -> emitEffect(Effect.CopyAccountId(accountId.toString()))
         }
     }

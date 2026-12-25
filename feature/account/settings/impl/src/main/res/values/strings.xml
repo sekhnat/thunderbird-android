@@ -212,6 +212,8 @@
     <string name="account_settings_folder_sync_and_push_description">Enable poll/push, per folder</string>
     <string name="account_settings_import_outlook_file_label">Import Outlook file (.pst)</string>
     <string name="account_settings_import_outlook_file_summary">Add emails from an Outlook data file to this device</string>
+    <string name="account_settings_export_outlook_file_label">Export to Outlook file (.pst)</string>
+    <string name="account_settings_export_outlook_file_summary">Save the emails of this account in an Outlook data file</string>
     <string name="account_settings_manage_folders">Manage folders</string>
     <string name="account_settings_folder_visibility_and_sort_description">Change default folders and folder visibility</string>
     <string name="account_settings_fetching_and_data_limits">Fetching &amp; data limits</string>

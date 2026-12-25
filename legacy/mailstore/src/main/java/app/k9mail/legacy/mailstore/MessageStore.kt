@@ -123,6 +123,17 @@ interface MessageStore {
     fun getMessageServerIds(folderId: FolderId): Set<String>
 
     /**
+     * Retrieve server IDs for all messages in the given folder, including those that only exist on this device. The
+     * oldest message comes first.
+     */
+    fun getAllMessageServerIds(folderId: FolderId): List<String>
+
+    /**
+     * Retrieve the number and the size of the messages of all folders that aren't empty.
+     */
+    fun getFolderContents(): List<FolderContent>
+
+    /**
      * Retrieve all remote messages in the given folders whose content is not completely available, newest first.
      */
     fun getIncompleteMessages(folderIds: Collection<FolderId>): List<IncompleteMessage>

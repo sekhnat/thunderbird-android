@@ -53,6 +53,8 @@ dependencies {
     implementation(projects.feature.mail.message.composer.internal)
     implementation(projects.feature.mail.messageFile.api)
     implementation(projects.feature.mail.messageFile.internal)
+    implementation(projects.feature.mail.outlookExport.api)
+    implementation(projects.feature.mail.outlookExport.internal)
     implementation(projects.feature.mail.outlookImport.api)
     implementation(projects.feature.mail.outlookImport.internal)
     implementation(projects.feature.migration.provider)
