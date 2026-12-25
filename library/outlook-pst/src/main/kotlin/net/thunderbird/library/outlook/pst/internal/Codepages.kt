@@ -70,6 +70,49 @@ private val FONT_CODEPAGES = mapOf(
     238 to 1250,
 )
 
+/** The lower part of the number of a locale. */
+private const val LANGUAGE_MASK = 0x3FF
+
+/** Chinese is written differently, depending on the region. */
+private val LOCALE_CODEPAGES = mapOf(0x0404 to 950, 0x0C04 to 950, 0x1404 to 950, 0x0804 to 936, 0x1004 to 936)
+
+/** Languages that are missing use the codepage for Western Europe. */
+private val LANGUAGE_CODEPAGES = mapOf(
+    0x01 to 1256, // Arabic
+    0x02 to 1251, // Bulgarian
+    0x05 to 1250, // Czech
+    0x08 to 1253, // Greek
+    0x0D to 1255, // Hebrew
+    0x0E to 1250, // Hungarian
+    0x11 to 932, // Japanese
+    0x12 to 949, // Korean
+    0x15 to 1250, // Polish
+    0x18 to 1250, // Romanian
+    0x19 to 1251, // Russian
+    0x1A to 1250, // Croatian
+    0x1B to 1250, // Slovak
+    0x1C to 1250, // Albanian
+    0x1E to 874, // Thai
+    0x1F to 1254, // Turkish
+    0x20 to 1256, // Urdu
+    0x22 to 1251, // Ukrainian
+    0x23 to 1251, // Belarusian
+    0x24 to 1250, // Slovenian
+    0x25 to 1257, // Estonian
+    0x26 to 1257, // Latvian
+    0x27 to 1257, // Lithuanian
+    0x29 to 1256, // Persian
+    0x2A to 1258, // Vietnamese
+    0x2F to 1251, // Macedonian
+)
+
+/**
+ * Returns the codepage Windows uses for a language, or `null` if it is the one for Western Europe.
+ */
+internal fun codepageForLocale(localeId: Int): Int? {
+    return LOCALE_CODEPAGES[localeId] ?: LANGUAGE_CODEPAGES[localeId and LANGUAGE_MASK]
+}
+
 /**
  * Returns the charset belonging to the number of a Windows codepage, or `null` if it's unknown.
  */

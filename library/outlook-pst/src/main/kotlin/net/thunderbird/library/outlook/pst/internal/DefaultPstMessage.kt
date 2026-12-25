@@ -33,6 +33,7 @@ private const val PROPERTY_IN_REPLY_TO = 0x1042
 private const val PROPERTY_LAST_VERB = 0x1081
 private const val PROPERTY_FLAG_STATUS = 0x1090
 private const val PROPERTY_INTERNET_CODEPAGE = 0x3FDE
+private const val PROPERTY_LOCALE = 0x3FF1
 private const val PROPERTY_CODEPAGE = 0x3FFD
 
 private const val COLUMN_ADDRESS_TYPE = 0x3002
@@ -62,6 +63,7 @@ internal class DefaultPstMessage(
 ) : PstMessage {
     private val properties = storage.properties
     private val charset: Charset = getCharset(PROPERTY_CODEPAGE)
+        ?: properties.getInt(PROPERTY_LOCALE)?.let(::codepageForLocale)?.let(::charsetForCodepage)
         ?: getCharset(PROPERTY_INTERNET_CODEPAGE)
         ?: defaultCharset
     private val flags = properties.getInt(PROPERTY_MESSAGE_FLAGS) ?: 0

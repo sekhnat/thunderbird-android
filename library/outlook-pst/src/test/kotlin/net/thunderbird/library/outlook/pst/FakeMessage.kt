@@ -91,19 +91,5 @@ internal class InMemoryPstTarget : PstTarget {
 
     fun toByteArray(): ByteArray = content.copyOf(size)
 
-    fun open(): PstFile {
-        val bytes = toByteArray()
-        val source = object : PstSource {
-            override val size: Long = bytes.size.toLong()
-
-            override fun read(position: Long, buffer: ByteArray, length: Int): Int {
-                val count = minOf(length, bytes.size - position.toInt()).coerceAtLeast(0)
-                bytes.copyInto(buffer, 0, position.toInt(), position.toInt() + count)
-                return count
-            }
-
-            override fun close() = Unit
-        }
-        return PstFile.open(source)
-    }
+    fun open(): PstFile = PstFile.open(toByteArray().toSource())
 }
