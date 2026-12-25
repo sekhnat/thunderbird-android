@@ -1,4 +1,73 @@
-# Thunderbird for Android
+# Thunderbird for Android (personal fork)
+
+This is a personal fork of [Thunderbird for Android](https://github.com/thunderbird/thunderbird-android), based on the
+development version of 28.0. It is not an official Thunderbird app, and is not supported by the Thunderbird team. Please
+don't report problems with this fork to them.
+
+The rest of this page, starting with [About Thunderbird for Android](#about-thunderbird-for-android), is the description
+of the original project.
+
+## What this fork adds
+
+**Outlook files**
+
+- Import emails from `.pst` files into folders that only exist on the device.
+- Export the emails of an account to a `.pst` file.
+- Open emails that are saved as `.eml` or `.msg` files, and copy them to a folder.
+
+**Writing emails**
+
+- Format text with fonts, sizes, colors and alignment, and set a default font for new messages.
+- Add pictures and tables to the text, including tables copied from Excel.
+- Edit HTML signatures as formatted text.
+- Get address suggestions from the emails on the device. The collected addresses never leave the device.
+- Always send yourself a Bcc, mark messages as important, and get asked when a mentioned attachment is missing.
+- Undo sending for a few seconds.
+
+**Reading and organizing**
+
+- Group messages by date, filter them by state, date and size, and color them by your own conditions.
+- Undo deleting, moving and archiving.
+- Sweep all messages of a sender at once.
+- Save attachments to a default folder without being asked each time.
+
+**Searching**
+
+- Search all accounts and folders at once, except for Spam and Trash, with an index on the device. The search can be
+  limited to one folder or one part of the messages.
+- Save searches and open them from the side menu.
+
+**Downloading**
+
+- Download attachments and other missing parts of new messages in the background.
+- Download all emails of an IMAP account to the device.
+- New accounts keep deleted messages on the server by default.
+
+## Good to know about this fork
+
+- There is no app to download yet. The [releases of this fork](https://github.com/sekhnat/thunderbird-android/releases)
+  contain source code only, and don't cover the newest features.
+- Formatting text, signatures, pictures and tables needs the feature flag `use_rich_text_composer`. On the `main`
+  branch it is only turned on in debug builds.
+- Imported Outlook emails only exist on the device. They are deleted together with the account or the app, so keep the
+  `.pst` file.
+- Exported `.pst` files can be read by `readpst` and `pffexport`. Opening them in Outlook itself hasn't been confirmed
+  yet. The files have no password.
+- Only emails are imported and exported, no contacts, calendars, tasks or notes.
+- The new features were tested on an emulator with test servers.
+
+## Building this fork
+
+You need JDK 21 or newer and the Android SDK.
+
+```bash
+./gradlew :app-thunderbird:assembleFossDebug
+```
+
+The debug app can be installed next to the official one. Before you share your own builds, replace the OAuth client setup
+as described in [Forking](#forking).
+
+## About Thunderbird for Android
 
 <a href="https://play.google.com/store/apps/details?id=net.thunderbird.android&referrer=utm_campaign%3Dandroid_metadata%26utm_medium%3Dweb%26utm_source%3Dgithub.com%26utm_content%3Dbadge" target="_blank"><img src="./docs/assets/get-it-on-play.png" alt="Get it on Google Play" height="28"></a>
 <a href="https://f-droid.org/packages/net.thunderbird.android"><img src="./docs/assets/get-it-on-fdroid.png" alt="Get it on F-Droid" height="28"></a>
@@ -12,7 +81,7 @@ Thunderbird for Android is based on K-9 Mail, which comes with a rich history of
 
 ## Download
 
-Thunderbird for Android can be downloaded from a couple of sources:
+The official app, without the changes of this fork, can be downloaded from a couple of sources:
 
 - Thunderbird on [Google Play](https://play.google.com/store/apps/details?id=net.thunderbird.android&referrer=utm_campaign%3Dandroid_metadata%26utm_medium%3Dweb%26utm_source%3Dgithub.com%26utm_content%3Dlink) or [F-Droid](https://f-droid.org/packages/net.thunderbird.android)
 - Thunderbird Beta on [Google Play](https://play.google.com/store/apps/details?id=net.thunderbird.android.beta&referrer=utm_campaign%3Dandroid_metadata%26utm_medium%3Dweb%26utm_source%3Dgithub.com%26utm_content%3Dlink) or [F-Droid](https://f-droid.org/packages/net.thunderbird.android.beta)
