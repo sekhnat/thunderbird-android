@@ -1,6 +1,6 @@
 {
   "$schema": "thunderbird_mobile_featureflag.schema.json",
-  "version": "2026-12-22.1",
+  "version": "2026-12-26.1",
   "flags": [
     {
       "key": "archive_marks_as_read",
@@ -34,8 +34,8 @@
     },
     {
       "key": "message_view_action_export_eml",
-      "default": false,
-      "description": "Adds the 'Export EML' message action."
+      "default": true,
+      "description": "Adds the 'Export as EML' action for the open message and for selected messages."
     },
     {
       "key": "enable_avatar_customization",
@@ -80,12 +80,10 @@
       "debug": {
         "display_in_app_notifications": true,
         "use_notification_sender_for_system_notifications": true,
-        "message_view_action_export_eml": true,
         "use_rich_text_composer": true
       },
       "daily": {
-        "display_in_app_notifications": true,
-        "message_view_action_export_eml": true
+        "display_in_app_notifications": true
       },
       "beta": {
         "display_in_app_notifications": true
@@ -96,7 +94,6 @@
       "debug": {
         "display_in_app_notifications": true,
         "use_notification_sender_for_system_notifications": true,
-        "message_view_action_export_eml": true,
         "use_rich_text_composer": true
       },
       "release": {}
