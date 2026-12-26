@@ -7,11 +7,12 @@ import org.koin.dsl.module
 internal val messageViewUiDiModule = module {
     single { LastSelectedFolderStore() }
     single<EmlMessageSource> {
-        LocalEmlMessageSource(localStoreProvider = get(), logger = get())
+        LocalEmlMessageSource(localStoreProvider = get(), localMessageUidPrefixProvider = get(), logger = get())
     }
     factory {
         EmlExporter(
             messageSource = get(),
+            messageCompletionSource = get(),
             messageExporter = get(),
             fileNameSuggester = get(),
             fileSaver = get(),

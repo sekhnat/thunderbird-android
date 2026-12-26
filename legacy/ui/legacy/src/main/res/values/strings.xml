@@ -306,6 +306,13 @@
     </plurals>
     <!-- Shown when the folder chosen in settings was deleted or can't be accessed. After that, the user can choose a location. -->
     <string name="message_view_save_folder_unavailable">The folder for saved files isn\'t available. Choose where to save.</string>
+    <!-- Shown before emails are saved as files, when some of their content is only on the server -->
+    <string name="eml_export_downloading">Downloading missing parts of emails\u2026</string>
+    <!-- Shown after emails were saved as files -->
+    <plurals name="eml_export_incomplete">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> email is incomplete, because missing parts couldn\'t be downloaded</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> emails are incomplete, because missing parts couldn\'t be downloaded</item>
+    </plurals>
     <!-- Setting for the folder to save attachments and exported messages in -->
     <string name="general_settings_download_location_title">Save files to</string>
     <string name="general_settings_download_location_folder">Another folder\u2026</string>

@@ -30,6 +30,7 @@ of the original project.
 - Undo deleting, moving and archiving.
 - Sweep all messages of a sender at once.
 - Save attachments to a default folder without being asked each time.
+- Export several selected emails as `.eml` files at once. Missing parts are downloaded first.
 
 **Searching**
 

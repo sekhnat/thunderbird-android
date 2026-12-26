@@ -63,6 +63,11 @@
         android:icon="@drawable/ic_report"
         />
     <item
+        android:id="@+id/export_eml"
+        android:title="@string/message_view_menu_action_export_eml"
+        app:showAsAction="never"
+        />
+    <item
         android:id="@+id/select_all"
         android:icon="@drawable/ic_select_all"
         app:showAsAction="never"

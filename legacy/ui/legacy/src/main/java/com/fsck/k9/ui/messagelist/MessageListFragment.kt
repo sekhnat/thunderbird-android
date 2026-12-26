@@ -109,7 +109,9 @@ import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListF
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener.Companion.MAX_PROGRESS
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import com.fsck.k9.ui.messagelist.item.toMessageItemUi
+import com.fsck.k9.ui.messageview.EmlExportLauncher
 import com.fsck.k9.ui.messageview.LastSelectedFolderStore
+import com.fsck.k9.ui.messageview.isEmlExportEnabled
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -147,6 +149,7 @@ import net.thunderbird.core.android.common.lifecycle.observe
 import net.thunderbird.core.android.network.ConnectivityManager
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.common.mail.Flag
+import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.interaction.InteractionSettings
 import net.thunderbird.core.ui.contract.mvi.observeWithoutEffect
@@ -236,6 +239,7 @@ class MessageListFragment :
     private val connectivityManager: ConnectivityManager by inject()
     private val localStoreProvider: LocalStoreProvider by inject()
 
+    private val featureFlagProvider: FeatureFlagProvider by inject()
     private val featureThemeProvider: FeatureThemeProvider by inject()
     private val logger: Logger by inject()
     private val outboxFolderManager: OutboxFolderManager by inject()
@@ -255,6 +259,7 @@ class MessageListFragment :
             }
         }
     private val messageFileChooser = MessageFileChooser(this)
+    private val emlExportLauncher = EmlExportLauncher(this)
     private val chooseFolderForCopyLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
         registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.COPY)) { result ->
             handleChooseFolderResult(result) { folderId, messages ->
@@ -2183,6 +2188,7 @@ class MessageListFragment :
 
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
             mode.menuInflater.inflate(R.menu.message_list_context_menu, menu)
+            menu.findItem(R.id.export_eml).isVisible = featureFlagProvider.isEmlExportEnabled()
 
             setContextCapabilities(account, menu)
             return true
@@ -2316,6 +2322,11 @@ class MessageListFragment :
 
                 R.id.copy -> {
                     onCopy(selectedMessages)
+                    true
+                }
+
+                R.id.export_eml -> {
+                    emlExportLauncher.exportMessages(selectedMessages, isThreads = showingThreadedList)
                     true
                 }
 

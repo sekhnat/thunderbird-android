@@ -81,7 +81,9 @@ import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListF
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener.Companion.MAX_PROGRESS
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
+import com.fsck.k9.ui.messageview.EmlExportLauncher
 import com.fsck.k9.ui.messageview.LastSelectedFolderStore
+import com.fsck.k9.ui.messageview.isEmlExportEnabled
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
@@ -241,6 +243,7 @@ class LegacyMessageListFragment :
             if (result != null) replaceSearch(folder = SearchFolder(result.accountId, result.folderId))
         }
     private val messageFileChooser = MessageFileChooser(this)
+    private val emlExportLauncher = EmlExportLauncher(this)
     private val chooseFolderForCopyLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
         registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.COPY)) { result ->
             handleChooseFolderResult(result) { folderId, messages ->
@@ -2912,6 +2915,7 @@ class LegacyMessageListFragment :
 
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
             mode.menuInflater.inflate(R.menu.message_list_context_menu, menu)
+            menu.findItem(R.id.export_eml).isVisible = featureFlagProvider.isEmlExportEnabled()
 
             setContextCapabilities(account, menu)
             return true
@@ -3045,6 +3049,11 @@ class LegacyMessageListFragment :
 
                 R.id.copy -> {
                     onCopy(selectedMessages)
+                    true
+                }
+
+                R.id.export_eml -> {
+                    emlExportLauncher.exportMessages(selectedMessages, isThreads = showingThreadedList)
                     true
                 }
 

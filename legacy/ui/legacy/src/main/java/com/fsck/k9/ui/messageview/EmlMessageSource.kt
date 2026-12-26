@@ -12,6 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.exception.MessagingException
+import net.thunderbird.core.common.mail.Flag
+import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 
 private const val TAG = "EmlMessageSource"
 
@@ -20,44 +22,61 @@ private const val TAG = "EmlMessageSource"
  */
 internal interface EmlMessageSource {
     /**
-     * @return `null` if the email no longer exists.
+     * @param isThread Whether to return all emails of the conversation in this folder.
+     * @return An empty list if the email no longer exists.
      */
-    suspend fun getMessage(reference: MessageReference): EmlMessage?
+    suspend fun getMessages(reference: MessageReference, isThread: Boolean): List<EmlMessage>
 }
 
 /**
  * @property contentUri Provides the content of the `.eml` file.
+ * @property isIncomplete Whether some parts of the email are only on the server.
  */
 internal data class EmlMessage(
     val reference: MessageReference,
     val contentUri: Uri,
     val subject: String,
     val date: Instant?,
+    val isIncomplete: Boolean,
 )
 
 internal class LocalEmlMessageSource(
     private val localStoreProvider: LocalStoreProvider,
+    private val localMessageUidPrefixProvider: LocalMessageUidPrefixProvider,
     private val logger: Logger,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : EmlMessageSource {
-    override suspend fun getMessage(reference: MessageReference): EmlMessage? = withContext(ioDispatcher) {
+    override suspend fun getMessages(
+        reference: MessageReference,
+        isThread: Boolean,
+    ): List<EmlMessage> = withContext(ioDispatcher) {
         try {
             val localStore = localStoreProvider.getInstance(reference.accountId)
             val folder = localStore.getFolder(reference.folderId).apply { open() }
-            folder.getMessage(reference.uid)?.toEmlMessage()
+            val message = folder.getMessage(reference.uid)
+            when {
+                message == null -> emptyList()
+                isThread -> localStore.getMessagesInThread(message.threadRootId).map { it.toEmlMessage() }
+                else -> listOf(message.toEmlMessage())
+            }
         } catch (e: MessagingException) {
             logger.warn(TAG, e) { "Failed to load an email for the export" }
-            null
+            emptyList()
         }
     }
 
+    private val LocalMessage.threadRootId: Long
+        get() = if (rootId == -1L) threadId else rootId
+
     private fun LocalMessage.toEmlMessage(): EmlMessage {
         val reference = makeMessageReference()
+        val isOnServer = !reference.uid.startsWith(localMessageUidPrefixProvider.get())
         return EmlMessage(
             reference = reference,
             contentUri = RawMessageProvider.getRawMessageUri(reference).toKmpUri(),
             subject = subject.orEmpty(),
             date = (sentDate ?: internalDate)?.let { Instant.fromEpochMilliseconds(it.time) },
+            isIncomplete = isOnServer && !isSet(Flag.X_DOWNLOADED_FULL),
         )
     }
 }

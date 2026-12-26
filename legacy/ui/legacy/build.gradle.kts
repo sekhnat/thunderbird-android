@@ -37,6 +37,7 @@ dependencies {
     implementation(projects.feature.settings.import)
     implementation(projects.feature.telemetry.api)
     implementation(projects.feature.mail.addressList.api)
+    implementation(projects.feature.mail.download.api)
     implementation(projects.feature.mail.message.list.api)
     implementation(projects.feature.mail.message.composer.api)
     implementation(projects.feature.mail.messageFile.api)
