@@ -11,7 +11,6 @@
 # 4. Run the app and check for any issues.
 
 [versions]
-androidBilling = "9.1.0"
 androidDesugar = "2.1.5"
 androidMaterial = "1.14.0"
 # AGP and tools should be updated together.
@@ -165,8 +164,6 @@ tb-quality-detekt = { id = "net.thunderbird.gradle.plugin.quality.detekt" }
 tb-quality-spotless = { id = "net.thunderbird.gradle.plugin.quality.spotless" }
 
 [libraries]
-android-billing = { module = "com.android.billingclient:billing", version.ref = "androidBilling" }
-android-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "androidBilling" }
 android-desugar = { module = "com.android.tools:desugar_jdk_libs", version.ref = "androidDesugar" }
 android-desugar-nio = { module = "com.android.tools:desugar_jdk_libs_nio", version.ref = "androidDesugar" }
 android-material = { module = "com.google.android.material:material", version.ref = "androidMaterial" }

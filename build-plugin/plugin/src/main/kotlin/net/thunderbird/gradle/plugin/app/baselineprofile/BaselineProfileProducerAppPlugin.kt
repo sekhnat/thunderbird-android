@@ -71,7 +71,6 @@ abstract class BaselineProfileProducerAppPlugin : Plugin<Project> {
             flavorDimensions += listOf("app")
             productFlavors {
                 create("foss") { dimension = "app" }
-                create("full") { dimension = "app" }
             }
 
             packaging {

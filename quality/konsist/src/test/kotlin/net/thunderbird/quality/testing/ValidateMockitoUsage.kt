@@ -35,11 +35,6 @@ class ValidateMockitoUsage {
             feature/changelog/internal/src/test/kotlin/net/thunderbird/feature/changelog/internal/ChangelogProviderTest.kt
             feature/changelog/internal/src/test/kotlin/net/thunderbird/feature/changelog/internal/ChangelogVersionHistoryTest.kt
             feature/changelog/internal/src/test/kotlin/net/thunderbird/feature/changelog/internal/ui/RecentChangesViewModelTest.kt
-            feature/funding/googleplay/src/test/kotlin/net/thunderbird/feature/funding/googleplay/data/mapper/ProductDetailsMapperTest.kt
-            feature/funding/googleplay/src/test/kotlin/net/thunderbird/feature/funding/googleplay/data/remote/bilingclient/BillingClientTest.kt
-            feature/funding/googleplay/src/test/kotlin/net/thunderbird/feature/funding/googleplay/data/remote/bilingclient/BillingConnectorTest.kt
-            feature/funding/googleplay/src/test/kotlin/net/thunderbird/feature/funding/googleplay/ui/reminder/FragmentLifecycleObserverTest.kt
-            feature/funding/googleplay/src/test/kotlin/net/thunderbird/feature/funding/googleplay/ui/reminder/FundingReminderTest.kt
             feature/navigation/drawer/dropdown/src/test/kotlin/net/thunderbird/feature/navigation/drawer/dropdown/domain/usecase/GetDrawerConfigTest.kt
             feature/notification/impl/src/androidHostTest/kotlin/net/thunderbird/feature/notification/impl/intent/action/DefaultNotificationActionIntentCreatorTest.kt
             feature/settings/import/src/test/kotlin/app/k9mail/feature/settings/import/ui/SettingsImportViewModelTest.kt

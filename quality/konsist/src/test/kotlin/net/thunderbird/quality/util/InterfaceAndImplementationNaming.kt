@@ -161,7 +161,7 @@ private fun KoInterfaceDeclaration.isInsideContract(): Boolean =
  * Returns the group name for an interface nested inside a contract group.
  *
  * Example:
- * FundingDataContract.Mapper.ContributionPurchase
+ * MailDataContract.Mapper.MessageHeader
  *
  * Group name: Mapper
  */

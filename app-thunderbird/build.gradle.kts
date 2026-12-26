@@ -187,11 +187,6 @@ android {
             buildConfigField("String", "PRODUCT_FLAVOR_APP", "\"foss\"")
             proguardFiles(isolated.rootProject.projectDirectory.file("config/proguard/proguard-rules-foss.pro").asFile)
         }
-
-        create("full") {
-            dimension = "app"
-            buildConfigField("String", "PRODUCT_FLAVOR_APP", "\"full\"")
-        }
     }
 
     bundle {
@@ -223,13 +218,6 @@ androidComponents {
         )
     }
 }
-
-// Initialize placeholders for the product flavor and build type combinations needed for dependency declarations.
-// They are required to avoid "Unresolved configuration" errors.
-val fullDebugImplementation = configurations.create("fullDebugImplementation")
-val fullDailyImplementation = configurations.create("fullDailyImplementation")
-val fullBetaImplementation = configurations.create("fullBetaImplementation")
-val fullReleaseImplementation = configurations.create("fullReleaseImplementation")
 
 dependencies {
     implementation(projects.appCommon)
@@ -267,11 +255,6 @@ dependencies {
 
     "fossImplementation"(projects.feature.funding.link)
 
-    fullDebugImplementation(projects.feature.funding.googleplay)
-    fullDailyImplementation(projects.feature.funding.googleplay)
-    fullBetaImplementation(projects.feature.funding.googleplay)
-    fullReleaseImplementation(projects.feature.funding.googleplay)
-
     implementation(projects.feature.onboarding.migration.thunderbird)
     implementation(projects.feature.migration.launcher.thunderbird)
 
@@ -295,10 +278,6 @@ dependencyGuard {
     configuration("fossDailyRuntimeClasspath")
     configuration("fossBetaRuntimeClasspath")
     configuration("fossReleaseRuntimeClasspath")
-
-    configuration("fullDailyRuntimeClasspath")
-    configuration("fullBetaRuntimeClasspath")
-    configuration("fullReleaseRuntimeClasspath")
 }
 
 tasks.register("printConfigurations") {
