@@ -37,12 +37,6 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
-        maven(url = "https://maven.mozilla.org/maven2") {
-            mavenContent {
-                includeGroup("org.mozilla.components")
-                includeGroup("org.mozilla.telemetry")
-            }
-        }
         maven(url = "https://jitpack.io") {
             mavenContent {
                 includeGroup("com.github.ByteHamster")
@@ -148,8 +142,6 @@ include(
     ":feature:mail:outlook-export:internal",
     ":feature:mail:outlook-import:api",
     ":feature:mail:outlook-import:internal",
-    ":feature:mail:storage:global-db-migration:api",
-    ":feature:mail:storage:global-db-migration:internal",
 )
 
 include(
@@ -190,7 +182,6 @@ include(
 include(
     ":feature:telemetry:api",
     ":feature:telemetry:noop",
-    ":feature:telemetry:glean",
 )
 
 include(
@@ -261,7 +252,6 @@ include(
     ":backend:testing",
     ":backend:imap",
     ":backend:pop3",
-    ":backend:jmap",
     ":backend:demo",
 )
 
@@ -285,14 +275,6 @@ include(
 )
 
 include(":plugins:openpgp-api-lib:openpgp-api")
-
-include(
-    ":cli:autodiscovery-cli",
-    ":cli:html-cleaner-cli",
-    ":cli:resource-mover-cli",
-    ":cli:translation-cli",
-    ":cli:weblate-cli",
-)
 
 include(
     ":library:html-cleaner",

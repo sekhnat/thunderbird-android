@@ -34,18 +34,6 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-tasks.register("buildCliTools") {
-    description = "Builds all CLI tools"
-    // Keep this list up to date with the CLI tools in the project. This is used by the CI to build all CLI tools.
-    dependsOn(
-        ":cli:autodiscovery-cli:build",
-        ":cli:html-cleaner-cli:build",
-        ":cli:resource-mover-cli:build",
-        ":cli:translation-cli:build",
-        ":cli:weblate-cli:build",
-    )
-}
-
 tasks.named<Wrapper>("wrapper") {
     gradleVersion = libs.versions.gradle.get()
     distributionType = Wrapper.DistributionType.ALL
