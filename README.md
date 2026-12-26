@@ -44,6 +44,14 @@ of the original project.
 - Download all emails of an IMAP account to the device.
 - New accounts keep deleted messages on the server by default.
 
+## What this fork leaves out
+
+- Donation requests, in-app purchases and the sign-in with Thundermail. A Thundermail account that is already in the app
+  may not be able to sign in again.
+- K-9 Mail, the Google Play version and the files that only the Thunderbird team needs.
+
+Updates and security fixes of the original project are not merged automatically.
+
 ## Good to know about this fork
 
 - There is no app to download yet. The [releases of this fork](https://github.com/sekhnat/thunderbird-android/releases)
@@ -131,7 +139,6 @@ We welcome contributions from everyone.
 - Development: Have you done a little bit of Kotlin? The [CONTRIBUTING](docs/CONTRIBUTING.md) guide will help you get started
 - Translations: Do you speak a language aside from English? [Translating is easy](https://hosted.weblate.org/projects/thunderbird/thunderbird-android/) and just takes a few minutes for your first success.
 - We have [a number of other contribution opportunities](https://blog.thunderbird.net/2024/09/contribute-to-thunderbird-for-android/) available.
-- Thunderbird is supported solely by financial contributions from users like you. [Make a financial contribution today](https://www.thunderbird.net/donate/mobile/?form=tfa)!
 - Make sure to check out the [Mozilla Community Participation Guidelines](https://www.mozilla.org/about/governance/policies/participation/).
 
 ### Engineering Process
@@ -146,24 +153,9 @@ You can find more information in the [`docs/engineering`](docs/engineering) dire
 We encourage team members and contributors to read through our engineering documentation to understand the
 processes and decisions that have shaped this project so far.
 
-## K-9 Mail
-
-In June 2022, [K-9 Mail joined the Thunderbird family](https://k9mail.app/2022/06/13/K-9-Mail-and-Thunderbird.html)
-as the foundation for Thunderbird on Android. Since then, we’ve been updating both apps to give
-users the same solid experience, so it’s normal to notice that K-9 Mail and Thunderbird look and
-feel nearly identical. They’re built on the same code, and that’s intentional. You'll notice some
-features are selectively enabled for Thunderbird as opposed to K-9 Mail, usually when they are
-simply a better fit for Thunderbird (like the import from K-9 functionality).
-
-If you prefer the robot dog and would like to keep K-9 Mail around, you can find it here:
-
-- [K-9 Mail on Google Play](https://play.google.com/store/apps/details?id=com.fsck.k9&utm_source=thunderbird-android-github&utm_campaign=download-section)
-- [K-9 Mail on F-Droid](https://f-droid.org/packages/com.fsck.k9/)
-- [K-9 Mail on Obtainium](https://obtainium.imranr.dev/) (use `K-9 Mail` as filter, see [notes](#download) above)
-
 ## Forking
 
-If you want to use a fork of this project please ensure that you replace the OAuth client setup in the `app-k9mail/src/{debug,release}/kotlin/app/k9mail/auth/K9OAuthConfigurationFactory.kt` and `app-thunderbird/src/{debug,daily,beta,release}/kotlin/net/thunderbird/android/auth/TbOAuthConfigurationFactory.kt` with your own OAuth client setup and ensure that the `redirectUri` is different to the one used in the main project. This is to prevent conflicts with the main app when both are installed on the same device.
+If you want to use a fork of this project please ensure that you replace the OAuth client setup in the `app-thunderbird/src/{debug,daily,beta,release}/kotlin/net/thunderbird/android/auth/TbOAuthConfigurationFactory.kt` with your own OAuth client setup and ensure that the `redirectUri` is different to the one used in the main project. This is to prevent conflicts with the main app when both are installed on the same device.
 
 ## License
 

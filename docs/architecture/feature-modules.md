@@ -382,17 +382,6 @@ The Autodiscovery module automatically detects email server settings.
 - **Service** (`feature:autodiscovery:service`): Service implementation
 - **Demo** (`feature:autodiscovery:demo`): Demonstration implementation
 
-### 💰 Funding Module
-
-The Funding module handles in-app financial contributions and funding options.
-
-#### Subfeatures:
-
-- **API** (`feature:funding:api`): Public interfaces
-- **Google Play** (`feature:funding:googleplay`): Google Play billing integration
-- **Link** (`feature:funding:link`): External funding link handling
-- **Noop** (`feature:funding:noop`): No-operation implementation
-
 ### 🔄 Migration Module
 
 The Migration module handles data migration between different email clients.
@@ -403,7 +392,6 @@ The Migration module handles data migration between different email clients.
 - **QR Code** (`feature:migration:qrcode`): QR code-based migration
 - **Launcher** (`feature:migration:launcher`): Migration launcher
   - **API** (`feature:migration:launcher:api`): Launcher interfaces
-  - **Noop** (`feature:migration:launcher:noop`): No-operation implementation
   - **Thunderbird** (`feature:migration:launcher:thunderbird`): Thunderbird-specific implementation
 
 ### 📊 Telemetry Module
@@ -414,7 +402,6 @@ The Telemetry module handles usage analytics and reporting.
 
 - **API** (`feature:telemetry:api`): Public interfaces
 - **Noop** (`feature:telemetry:noop`): No-operation implementation
-- **Glean** (`feature:telemetry:glean`): Mozilla Glean integration
 
 ## 🔌 Extending with Additional Features
 

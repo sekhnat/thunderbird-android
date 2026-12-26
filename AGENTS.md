@@ -17,10 +17,9 @@ These requirements apply to:
 
 Thunderbird for Android is a privacy-focused email client.
 
-The repository implements a white-label architecture producing:
+The repository is a fork that produces one app:
 
 - `app-thunderbird`: Thunderbird for Android
-- `app-k9mail`: K-9 Mail
 
 Project documentation resides in the `docs/` directory.
 Architectural Decision Records (ADRs) are located in `docs/engineering/adr/`.
@@ -44,7 +43,7 @@ Before making changes, agents MUST:
 - Read `README.md`, `docs/CONTRIBUTING.md`, and relevant documentation in `docs/`
 - Review existing implementations in affected modules
 - Check for related ADRs in `docs/engineering/adr/`
-- Understand the module's role in the white-label architecture
+- Understand the module's role in the architecture
 
 ### 3. Make Changes
 
@@ -61,7 +60,7 @@ Before making changes, agents MUST:
 
 ### Module Types
 
-- `app-*` — Application entry points (`app-thunderbird`, `app-k9mail`)
+- `app-thunderbird` — Application entry point
 - `app-common` — Wiring layer for features and dependency injection
 - `feature:*` — User-facing features (split into `:api` and `:internal` modules per ADR-0009)
 - `core:*` — Shared infrastructure and utilities (split into `:api` and `:internal` modules per ADR-0009)
@@ -74,7 +73,7 @@ Agents MUST:
 
 - Depend only on other modules' `:api` modules
 - Never depend on another module's `:internal` or `:internal-*` modules
-- Only `app-common`, `app-thunderbird`, and `app-k9mail` may depend on `:internal` modules (for DI wiring)
+- Only `app-common` and `app-thunderbird` may depend on `:internal` modules (for DI wiring)
 - Keep implementation details internal using the `internal` modifier
 - Bind implementations in `app-common` or app modules only
 
@@ -165,7 +164,6 @@ Before proposing changes, agents MUST run the narrowest relevant Gradle tasks an
 - `./gradlew assemble`
 - `./gradlew build`
 - `./gradlew :app-thunderbird:assembleDebug`
-- `./gradlew :app-k9mail:assembleDebug`
 
 ### Tests
 

@@ -15,7 +15,7 @@ in handy if you want to work on a larger project than one single PR could create
 #### When Should You Add a Feature Flag?
 
 We use feature flags to close off parts of the app that aren’t for public consumption yet. We put our feature flags in
-our code, not using remote services, and if you build a debug version of the Thunderbird or K9 app, you can choose which
+our code, not using remote services, and if you build a debug version of the Thunderbird app, you can choose which
 feature flags to test for yourself. This comes at some risk. These are in-development features, features that were too
 large to put into the app in one commit, or could potentially break the app and need further testing before we can
 enable them for our production users. However, our contributors know what they’re doing, and understand that these
@@ -128,11 +128,6 @@ Inside the JSON Catalog, you must first add the flag definition inside the `flag
             "debug": {
                 "my_new_flag": true
             }
-        },
-        "k9": {
-            "debug": {
-                "my_new_flag": true
-            }
         }
     }
 }
@@ -154,16 +149,16 @@ build type.
 #### Overriding a Feature Flag for in an App or a Build Type
 
 The ideal is to always create the new Feature Flag as disabled by default, as shown in the example in the previous
-section. However, how do you may want to enable it by default on `debug` for both TfA and K9.
+section. However, how do you may want to enable it by default on `debug`.
 
 To enabled—or disable—a feature flag, it is just a matter of adding its key inside the `override.<app>.<build_type>`,
 with the value you want to use.
 
-For example, in the previous section catalog snippet, the `my_new_flag` is defined as `false` by default, but both TfA
-and K9 overrides it for `debug`.
+For example, in the previous section catalog snippet, the `my_new_flag` is defined as `false` by default, but
+overridden for `debug`.
 
 This means the flag, once running the app on a debuggable app, will be enabled, but when running in the others (TfA
-Daily, TfA Beta, TfA and K9-Mail) it will be Disabled.
+Daily, TfA Beta and TfA) it will be Disabled.
 
 The order of evaluation is:
 
