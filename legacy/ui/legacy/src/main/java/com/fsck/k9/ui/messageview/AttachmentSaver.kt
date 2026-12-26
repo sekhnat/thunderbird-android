@@ -2,7 +2,6 @@ package com.fsck.k9.ui.messageview
 
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.res.Resources
 import android.net.Uri
 import android.widget.Toast
 import com.eygraber.uri.toKmpUri
@@ -34,10 +33,11 @@ internal class AttachmentSaver(
     private val chooseFile: (CreateDocumentResultContract.Input) -> Unit,
     private val chooseFolder: () -> Unit,
 ) {
+    private val messages = SaveResultMessages(context.resources, fileSaver)
     private var currentAttachment: AttachmentViewInfo? = null
 
     /** The folder from the settings, or `null` if the user should be asked. */
-    val defaultLocation: SaveLocation?
+    private val defaultLocation: SaveLocation?
         get() = downloadSettingsPreferenceManager.getConfig().toSaveLocation(fileSaver)
 
     fun save(attachment: AttachmentViewInfo) {
@@ -77,7 +77,7 @@ internal class AttachmentSaver(
                 showToast(context.getString(R.string.message_view_save_folder_unavailable))
                 startActivitySafely(chooseFolder)
             } else {
-                showToast(context.resources.getSaveAllMessage(result, getFolderName(location)))
+                showToast(messages.getMessage(result, location))
             }
         }
     }
@@ -85,15 +85,13 @@ internal class AttachmentSaver(
     /**
      * @param chooseFile Lets the user choose where to save the file if the folder isn't available.
      */
-    suspend fun showResult(
+    private suspend fun showResult(
         outcome: Outcome<SavedFile, FileSaveError>,
         location: SaveLocation,
         chooseFile: () -> Unit,
     ) {
         when (outcome) {
-            is Outcome.Success -> showToast(
-                context.getString(R.string.message_view_file_saved, getFolderName(location), outcome.data.name),
-            )
+            is Outcome.Success -> showToast(messages.getMessage(outcome.data, location))
 
             is Outcome.Failure -> when (outcome.error) {
                 FileSaveError.FolderUnavailable -> {
@@ -128,32 +126,5 @@ internal class AttachmentSaver(
         return attachment.displayName ?: context.getString(MessageReaderR.string.unnamed_attachment_title)
     }
 
-    private suspend fun getFolderName(location: SaveLocation): String = when (location) {
-        SaveLocation.Downloads -> context.getString(R.string.downloads_folder_name)
-
-        is SaveLocation.Folder -> {
-            fileSaver.getFolderName(location) ?: context.getString(R.string.chosen_folder_name)
-        }
-    }
-
     private fun showToast(message: String) = Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-}
-
-private fun Resources.getSaveAllMessage(result: SaveAllResult, folderName: String): String {
-    val savedMessage = getQuantityString(
-        R.plurals.message_view_files_saved,
-        result.savedCount,
-        result.savedCount,
-        folderName,
-    )
-    return if (result.failedCount == 0) {
-        savedMessage
-    } else {
-        val failedMessage = getQuantityString(
-            R.plurals.message_view_files_not_saved,
-            result.failedCount,
-            result.failedCount,
-        )
-        if (result.savedCount == 0) failedMessage else "$savedMessage\n$failedMessage"
-    }
 }

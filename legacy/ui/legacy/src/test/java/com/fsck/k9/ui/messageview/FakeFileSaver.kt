@@ -15,6 +15,8 @@ internal class FakeFileSaver(
     private val destinationUri: Uri = Uri.parse("content://document/path"),
 ) : FileSaver {
     val mimeTypes = mutableListOf<String>()
+    val fileNames = mutableListOf<String>()
+    var isFolderAvailable = true
 
     override suspend fun save(
         location: SaveLocation,
@@ -22,7 +24,10 @@ internal class FakeFileSaver(
         mimeType: String,
         writeContent: suspend (destinationUri: Uri) -> Boolean,
     ): Outcome<SavedFile, FileSaveError> {
+        if (!isFolderAvailable) return Outcome.Failure(FileSaveError.FolderUnavailable)
+
         mimeTypes.add(mimeType)
+        fileNames.add(fileName)
         return if (writeContent(destinationUri)) {
             Outcome.Success(SavedFile(fileName))
         } else {
@@ -30,5 +35,5 @@ internal class FakeFileSaver(
         }
     }
 
-    override suspend fun getFolderName(folder: SaveLocation.Folder): String = "Folder"
+    override suspend fun getFolderName(folder: SaveLocation.Folder): String? = "Folder".takeIf { isFolderAvailable }
 }

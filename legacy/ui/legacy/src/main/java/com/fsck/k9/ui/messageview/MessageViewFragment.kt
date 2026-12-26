@@ -1,6 +1,5 @@
 package com.fsck.k9.ui.messageview
 
-import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -39,7 +38,6 @@ import androidx.lifecycle.lifecycleScope
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
 import app.k9mail.legacy.message.controller.MessageReference
 import app.k9mail.legacy.message.controller.SimpleMessagingListener
-import com.eygraber.uri.toKmpUri
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.MessageLoaderHelper
 import com.fsck.k9.activity.MessageLoaderHelper.MessageLoaderCallbacks
@@ -59,7 +57,6 @@ import com.fsck.k9.mail.Part
 import com.fsck.k9.mailstore.AttachmentViewInfo
 import com.fsck.k9.mailstore.LocalMessage
 import com.fsck.k9.mailstore.MessageViewInfo
-import com.fsck.k9.provider.RawMessageProvider
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.extensions.withArguments
 import com.fsck.k9.ui.choosefolder.ChooseFolderActivity
@@ -74,14 +71,11 @@ import com.fsck.k9.ui.messageview.sweep.ui.SweepViewModel
 import com.fsck.k9.ui.settings.account.AccountSettingsActivity
 import com.fsck.k9.ui.share.ShareIntentBuilder
 import java.util.Locale
-import kotlin.time.Instant
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -89,7 +83,6 @@ import net.thunderbird.core.android.common.activity.CreateDocumentResultContract
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.common.provider.AppNameProvider
 import net.thunderbird.core.featureflag.FeatureFlagProvider
-import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.file.FileSaver
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.download.DownloadSettingsPreferenceManager
@@ -101,8 +94,6 @@ import net.thunderbird.core.ui.theme.manager.ThemeManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
-import net.thunderbird.feature.mail.message.export.MessageExporter
-import net.thunderbird.feature.mail.message.export.MessageFileNameSuggester
 import net.thunderbird.feature.mail.messagefile.MessageFileLauncher
 import net.thunderbird.feature.mail.message.reader.api.domain.ReplyAction
 import net.thunderbird.feature.mail.message.reader.api.strategy.ReplyActionStrategy
@@ -167,6 +158,8 @@ class MessageViewFragment :
             }
         }
 
+    private val emlExportLauncher = EmlExportLauncher(this)
+
     private lateinit var messageTopView: MessageTopView
 
     private var message: LocalMessage? = null
@@ -176,9 +169,6 @@ class MessageViewFragment :
     private var mMessageViewInfo: MessageViewInfo? = null
     private var preferredUnsubscribeUri: UnsubscribeUri? = null
 
-    private val messageExporter: MessageExporter by inject()
-
-    private val fileNameSuggester: MessageFileNameSuggester by inject()
     private val fileSaver: FileSaver by inject()
     private val downloadSettingsPreferenceManager: DownloadSettingsPreferenceManager by inject()
     private val messageFileLauncher: MessageFileLauncher by inject()
@@ -189,10 +179,7 @@ class MessageViewFragment :
             fileSaver = fileSaver,
             downloadSettingsPreferenceManager = downloadSettingsPreferenceManager,
             createController = ::createAttachmentController,
-            chooseFile = { input ->
-                pendingEmlExport = false
-                createDocumentLauncher.launch(input)
-            },
+            chooseFile = createDocumentLauncher::launch,
             chooseFolder = { openDocumentTreeLauncher.launch(null) },
         )
     }
@@ -213,9 +200,6 @@ class MessageViewFragment :
     private var wasMessageMarkedAsOpened: Boolean = false
     private var isDownloadRequested: Boolean = false
     private var isRefreshing: Boolean = false
-
-    // Tracks whether the current Create Document flow is for exporting EML (and not for attachments)
-    private var pendingEmlExport: Boolean = false
 
     private var isActive: Boolean = false
 
@@ -501,8 +485,7 @@ class MessageViewFragment :
         menu.findItem(R.id.unsubscribe).isVisible = canMessageBeUnsubscribed()
         menu.findItem(R.id.sweep).isVisible = isSweepSupported
         menu.findItem(R.id.show_headers).isVisible = true
-        menu.findItem(R.id.export_eml).isVisible =
-            featureFlagProvider.provide(GeneratedFeatureFlagKey.MESSAGE_VIEW_ACTION_EXPORT_EML).isEnabled()
+        menu.findItem(R.id.export_eml).isVisible = featureFlagProvider.isEmlExportEnabled()
         menu.findItem(R.id.print)?.isVisible = true
         menu.findItem(R.id.view_compose).isVisible = true
 
@@ -547,13 +530,7 @@ class MessageViewFragment :
                 return true
             }
 
-            R.id.export_eml -> if (
-                featureFlagProvider.provide(GeneratedFeatureFlagKey.MESSAGE_VIEW_ACTION_EXPORT_EML).isEnabled()
-            ) {
-                onExportEml()
-            } else {
-                return true
-            }
+            R.id.export_eml -> emlExportLauncher.exportMessage(messageReference)
 
             R.id.set_format_plain -> onDisplayPlainText()
             R.id.set_format_html -> onDisplayHTML()
@@ -935,24 +912,6 @@ class MessageViewFragment :
         if (uri == null) return
         require(uri.scheme == ContentResolver.SCHEME_CONTENT) { "content: URI required" }
 
-        if (pendingEmlExport) {
-            // Handle EML export via exporter and reset flag regardless of outcome
-            val exportUri = uri
-            pendingEmlExport = false
-            viewLifecycleOwner.lifecycleScope.launch {
-                val ctx = requireContext()
-                val rawUri = RawMessageProvider.getRawMessageUri(messageReference)
-                val result = messageExporter.export(
-                    sourceUri = rawUri.toKmpUri(),
-                    destinationUri = exportUri.toKmpUri(),
-                )
-                if (result.isFailure) {
-                    Toast.makeText(ctx, R.string.message_view_status_attachment_not_saved, Toast.LENGTH_LONG).show()
-                }
-            }
-            return
-        }
-
         attachmentSaver.onFileChosen(uri)
     }
 
@@ -992,48 +951,6 @@ class MessageViewFragment :
 
     private fun setLastSelectedFolderId(folderId: FolderId) {
         lastSelectedFolderStore.set(account.id, folderId)
-    }
-
-    private fun onExportEml() {
-        val subject = message?.subject ?: ""
-        val dateMillis = (message?.sentDate ?: message?.internalDate)?.time
-        val localDateTime = if (dateMillis != null) {
-            Instant.fromEpochMilliseconds(dateMillis)
-                .toLocalDateTime(TimeZone.UTC)
-        } else {
-            // Fallback to current local time if message has no dates
-            Instant.fromEpochMilliseconds(System.currentTimeMillis())
-                .toLocalDateTime(TimeZone.currentSystemDefault())
-        }
-        val suggestedName = fileNameSuggester.suggestFileName(subject, localDateTime, "eml")
-        val location = attachmentSaver.defaultLocation
-        if (location == null) {
-            chooseFileForEmlExport(suggestedName)
-            return
-        }
-
-        lifecycleScope.launch {
-            val sourceUri = RawMessageProvider.getRawMessageUri(messageReference).toKmpUri()
-            val outcome = fileSaver.save(location, suggestedName, EML_MIME_TYPE) { destinationUri ->
-                messageExporter.export(sourceUri, destinationUri).isSuccess
-            }
-            attachmentSaver.showResult(outcome, location, chooseFile = { chooseFileForEmlExport(suggestedName) })
-        }
-    }
-
-    private fun chooseFileForEmlExport(suggestedName: String) {
-        // Mark this flow as an EML export so the result handler doesn't touch attachment logic
-        pendingEmlExport = true
-        try {
-            createDocumentLauncher.launch(
-                input = CreateDocumentResultContract.Input(
-                    title = suggestedName,
-                    mimeType = EML_MIME_TYPE,
-                ),
-            )
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(requireContext(), R.string.error_activity_not_found, Toast.LENGTH_LONG).show()
-        }
     }
 
     private fun onSendAlternate() {
@@ -1397,7 +1314,6 @@ class MessageViewFragment :
         const val REQUEST_MASK_LOADER_HELPER = 1 shl 8
         const val REQUEST_MASK_CRYPTO_PRESENTER = 1 shl 9
         const val PROGRESS_THRESHOLD_MILLIS = 500 * 1000
-        private const val EML_MIME_TYPE = "message/rfc822"
 
         private const val ARG_REFERENCE = "reference"
         private const val ARG_SHOW_ACCOUNT_INDICATOR = "showAccountIndicator"
