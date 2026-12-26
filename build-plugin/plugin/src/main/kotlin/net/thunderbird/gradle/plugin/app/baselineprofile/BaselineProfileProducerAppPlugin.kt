@@ -44,7 +44,6 @@ abstract class BaselineProfileProducerAppPlugin : Plugin<Project> {
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
                 // Account used by the benchmarks, see AccountSetup.kt in :library:baselineprofile-common.
-                // K-9 Mail has no build type with the demo backend, so a real account is required.
                 @Suppress("UnstableApiUsage")
                 val localPropertiesFile = isolated.rootProject.projectDirectory.file("local.properties").asFile
                 val localProperties = Properties().apply {

@@ -1,6 +1,6 @@
 {
   "$schema": "thunderbird_mobile_featureflag.schema.json",
-  "version": "2026-12-26.1",
+  "version": "2026-12-26.2",
   "flags": [
     {
       "key": "archive_marks_as_read",
@@ -87,14 +87,6 @@
       },
       "beta": {
         "display_in_app_notifications": true
-      },
-      "release": {}
-    },
-    "k9": {
-      "debug": {
-        "display_in_app_notifications": true,
-        "use_notification_sender_for_system_notifications": true,
-        "use_rich_text_composer": true
       },
       "release": {}
     }

@@ -88,10 +88,10 @@ class BundledCatalogFeatureFlagProviderTest {
             val testSubject = createTestSubject(
                 catalog = catalog(
                     flags = listOf(MESSAGE_VIEW_ACTION_EXPORT_EML.toFlagRegistry(default = true)),
-                    k9Overrides = mapOf(RELEASE to mapOf(MESSAGE_VIEW_ACTION_EXPORT_EML.key to false)),
+                    thunderbirdOverrides = mapOf(RELEASE to mapOf(MESSAGE_VIEW_ACTION_EXPORT_EML.key to false)),
                 ),
             )
-            testSubject.initialize(initialContext = context(app = K9, buildType = RELEASE))
+            testSubject.initialize(initialContext = context(app = THUNDERBIRD, buildType = RELEASE))
 
             // Act
             val result = testSubject.provide(MESSAGE_VIEW_ACTION_EXPORT_EML)
@@ -252,7 +252,6 @@ class BundledCatalogFeatureFlagProviderTest {
         const val CATALOG_VERSION = "2026-07-30.1"
         const val TARGETING_KEY = "targeting-key"
         const val THUNDERBIRD = "thunderbird"
-        const val K9 = "k9"
         const val DEBUG = "debug"
         const val BETA = "beta"
         const val RELEASE = "release"
@@ -262,12 +261,10 @@ class BundledCatalogFeatureFlagProviderTest {
         fun catalog(
             flags: List<FlagRegistry>,
             thunderbirdOverrides: Map<String, FlagOverrides> = emptyMap(),
-            k9Overrides: Map<String, FlagOverrides> = emptyMap(),
         ): FeatureFlagCatalog = FeatureFlagCatalog(
             version = CATALOG_VERSION,
             flags = flags,
             overrides = FlagRegistryOverride(
-                k9 = FakeAppVariantOverrides(k9Overrides),
                 thunderbird = FakeAppVariantOverrides(thunderbirdOverrides),
             ),
         )

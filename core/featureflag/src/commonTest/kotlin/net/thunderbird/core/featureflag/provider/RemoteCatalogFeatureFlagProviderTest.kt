@@ -185,7 +185,7 @@ class RemoteCatalogFeatureFlagProviderTest {
                 FlagRegistry(key = MESSAGE_VIEW_ACTION_EXPORT_EML.key, default = true),
                 FlagRegistry(key = ARCHIVE_MARKS_AS_READ.key, default = false),
             ),
-            overrides = FlagRegistryOverride(k9 = EmptyAppVariantOverride, thunderbird = EmptyAppVariantOverride),
+            overrides = FlagRegistryOverride(thunderbird = EmptyAppVariantOverride),
         )
 
         fun context(): FeatureFlagContext = ImmutableFeatureFlagContext(targetingKey = TARGETING_KEY)

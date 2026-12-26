@@ -41,8 +41,7 @@ class DefaultFeatureFlagCatalogJsonParserTest {
                 { "key": "second_flag", "default": false }
               ],
               "overrides": {
-                "thunderbird": { "debug": { "second_flag": true }, "release": {} },
-                "k9": { "debug": {}, "release": {} }
+                "thunderbird": { "debug": { "second_flag": true }, "release": {} }
               }
             }
         """.trimIndent()
@@ -58,14 +57,10 @@ class DefaultFeatureFlagCatalogJsonParserTest {
             key("debug").containsOnly("second_flag" to true)
             key("release").isEmpty()
         }
-        assertThat(catalog.overrides.k9).all {
-            key("debug").isEmpty()
-            key("release").isEmpty()
-        }
     }
 
     @Test
-    fun `decodeFromString should route each application override section to its own factory`() {
+    fun `decodeFromString should ignore the override section of another application`() {
         // Arrange
         // language=json
         val rawJson = """
@@ -85,9 +80,7 @@ class DefaultFeatureFlagCatalogJsonParserTest {
 
         // Assert
         assertThat(catalog.overrides.thunderbird).isInstanceOf<FakeThunderbirdAppVariantOverrides>()
-        assertThat(catalog.overrides.k9).isInstanceOf<FakeK9AppVariantOverrides>()
         assertThat(catalog.overrides.thunderbird).key("debug").containsOnly("thunderbird_only_flag" to true)
-        assertThat(catalog.overrides.k9).key("debug").containsOnly("k9_only_flag" to true)
     }
 
     @Test
@@ -100,7 +93,7 @@ class DefaultFeatureFlagCatalogJsonParserTest {
               "flags": [
                 { "key": "minimal_flag", "default": true }
               ],
-              "overrides": { "thunderbird": {}, "k9": {} }
+              "overrides": { "thunderbird": {} }
             }
         """.trimIndent()
         val testSubject = createTestSubject()
@@ -135,7 +128,7 @@ class DefaultFeatureFlagCatalogJsonParserTest {
                   "time_to_promote": "2026-12-31"
                 }
               ],
-              "overrides": { "thunderbird": {}, "k9": {} }
+              "overrides": { "thunderbird": {} }
             }
         """.trimIndent()
         val testSubject = createTestSubject()
@@ -164,7 +157,7 @@ class DefaultFeatureFlagCatalogJsonParserTest {
               "flags": [
                 { "key": "first_flag", "default": true }
               ],
-              "overrides": { "thunderbird": {}, "k9": {} }
+              "overrides": { "thunderbird": {} }
             }
         """.trimIndent()
         val testSubject = createTestSubject()
@@ -206,7 +199,7 @@ class DefaultFeatureFlagCatalogJsonParserTest {
               "flags": [
                 { "key": "flag_without_default" }
               ],
-              "overrides": { "thunderbird": {}, "k9": {} }
+              "overrides": { "thunderbird": {} }
             }
         """.trimIndent()
         val testSubject = createTestSubject()
@@ -226,7 +219,7 @@ class DefaultFeatureFlagCatalogJsonParserTest {
             {
               "version": "test-version",
               "flags": [],
-              "overrides": { "thunderbird": {} }
+              "overrides": {}
             }
         """.trimIndent()
         val testSubject = createTestSubject()
@@ -234,7 +227,7 @@ class DefaultFeatureFlagCatalogJsonParserTest {
         // Act & Assert
         assertFailure { testSubject.decodeFromString(rawJson) }
             .isInstanceOf<MissingFieldException>()
-            .messageContains("k9")
+            .messageContains("thunderbird")
     }
 }
 
@@ -244,7 +237,6 @@ private fun createTestSubject(): DefaultFeatureFlagCatalogJsonParser = DefaultFe
             contextual(
                 kClass = FlagRegistryOverride::class,
                 serializer = FlagRegistryOverrideSerializer(
-                    k9Factory = { wrapper -> FakeK9AppVariantOverrides(wrapper) },
                     thunderbirdFactory = { wrapper -> FakeThunderbirdAppVariantOverrides(wrapper) },
                 ),
             )
@@ -253,11 +245,5 @@ private fun createTestSubject(): DefaultFeatureFlagCatalogJsonParser = DefaultFe
         ignoreUnknownKeys = false
     },
 )
-
-/**
- * Distinct per-application fakes so the assertions can tell which factory the serializer handed each override
- * section to.
- */
-private class FakeK9AppVariantOverrides(wrapper: AppVariantOverridesRawType) : BaseAppVariantOverrides(wrapper)
 
 private class FakeThunderbirdAppVariantOverrides(wrapper: AppVariantOverridesRawType) : BaseAppVariantOverrides(wrapper)

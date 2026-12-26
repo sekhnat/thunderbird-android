@@ -9,7 +9,6 @@ import net.thunderbird.gradle.plugin.featureflag.FeatureFlagCatalog
 import net.thunderbird.gradle.plugin.featureflag.FlagOverrides
 import net.thunderbird.gradle.plugin.featureflag.FlagRegistry
 import net.thunderbird.gradle.plugin.featureflag.FlagRegistryOverrides
-import net.thunderbird.gradle.plugin.featureflag.K9Overrides
 import net.thunderbird.gradle.plugin.featureflag.ThunderbirdOverrides
 import org.junit.Test
 
@@ -50,10 +49,6 @@ internal class CatalogValidatorTest {
                 debug = mapOf("archive_marks_as_read" to true),
                 daily = mapOf("email_notifications" to true),
                 beta = mapOf("archive_marks_as_read" to true, "email_notifications" to true),
-                release = mapOf("email_notifications" to true),
-            ),
-            k9 = k9Overrides(
-                debug = mapOf("archive_marks_as_read" to true),
                 release = mapOf("email_notifications" to true),
             ),
         )
@@ -108,7 +103,7 @@ internal class CatalogValidatorTest {
         // Arrange
         val catalog = catalog(
             flags = flags("email_notifications"),
-            k9 = k9Overrides(release = mapOf("email_notifications" to false)),
+            thunderbird = thunderbirdOverrides(release = mapOf("email_notifications" to false)),
         )
         val testSubject = CatalogValidator()
 
@@ -118,7 +113,7 @@ internal class CatalogValidatorTest {
         // Assert
         assertThat(result).isValidationError(
             message = """
-                overrides.k9.release:
+                overrides.thunderbird.release:
                   - Key 'email_notifications' has the same value as the default defined at '$.flags'
             """.trimIndent(),
         )
@@ -129,7 +124,7 @@ internal class CatalogValidatorTest {
         // Arrange
         val catalog = catalog(
             flags = listOf(FlagRegistry(key = "archive_marks_as_read", default = true)),
-            k9 = k9Overrides(
+            thunderbird = thunderbirdOverrides(
                 debug = mapOf(
                     "archive_marks_as_read" to true,
                     "unknown_flag" to false,
@@ -144,7 +139,7 @@ internal class CatalogValidatorTest {
         // Assert
         assertThat(result).isValidationError(
             message = """
-                overrides.k9.debug:
+                overrides.thunderbird.debug:
                   - Key 'unknown_flag' missing definition at '$.flags'
                   - Key 'archive_marks_as_read' has the same value as the default defined at '$.flags'
             """.trimIndent(),
@@ -236,53 +231,11 @@ internal class CatalogValidatorTest {
     }
 
     @Test
-    fun `validate should return ValidationError when k9 debug override key is missing from flags`() {
-        // Arrange
-        val catalog = catalog(
-            flags = flags("archive_marks_as_read"),
-            k9 = k9Overrides(debug = mapOf("unknown_flag" to true)),
-        )
-        val testSubject = CatalogValidator()
-
-        // Act
-        val result = testSubject.validate(catalog = catalog)
-
-        // Assert
-        assertThat(result).isValidationError(
-            message = """
-                overrides.k9.debug:
-                  - Key 'unknown_flag' missing definition at '$.flags'
-            """.trimIndent(),
-        )
-    }
-
-    @Test
-    fun `validate should return ValidationError when k9 release override key is missing from flags`() {
-        // Arrange
-        val catalog = catalog(
-            flags = flags("archive_marks_as_read"),
-            k9 = k9Overrides(release = mapOf("unknown_flag" to true)),
-        )
-        val testSubject = CatalogValidator()
-
-        // Act
-        val result = testSubject.validate(catalog = catalog)
-
-        // Assert
-        assertThat(result).isValidationError(
-            message = """
-                overrides.k9.release:
-                  - Key 'unknown_flag' missing definition at '$.flags'
-            """.trimIndent(),
-        )
-    }
-
-    @Test
     fun `validate should report every missing key of an override in declaration order`() {
         // Arrange
         val catalog = catalog(
             flags = flags("archive_marks_as_read"),
-            k9 = k9Overrides(
+            thunderbird = thunderbirdOverrides(
                 debug = mapOf(
                     "unknown_flag" to true,
                     "another_unknown_flag" to false,
@@ -297,7 +250,7 @@ internal class CatalogValidatorTest {
         // Assert
         assertThat(result).isValidationError(
             message = """
-                overrides.k9.debug:
+                overrides.thunderbird.debug:
                   - Key 'unknown_flag' missing definition at '$.flags'
                   - Key 'another_unknown_flag' missing definition at '$.flags'
             """.trimIndent(),
@@ -367,31 +320,6 @@ internal class CatalogValidatorTest {
     }
 
     @Test
-    fun `validate should report k9 errors before thunderbird errors when both apps have missing keys`() {
-        // Arrange
-        val catalog = catalog(
-            flags = flags("archive_marks_as_read"),
-            thunderbird = thunderbirdOverrides(beta = mapOf("thunderbird_only_flag" to true)),
-            k9 = k9Overrides(release = mapOf("k9_only_flag" to false)),
-        )
-        val testSubject = CatalogValidator()
-
-        // Act
-        val result = testSubject.validate(catalog = catalog)
-
-        // Assert
-        assertThat(result).isValidationError(
-            message = """
-                overrides.k9.release:
-                  - Key 'k9_only_flag' missing definition at '$.flags'
-
-                overrides.thunderbird.beta:
-                  - Key 'thunderbird_only_flag' missing definition at '$.flags'
-            """.trimIndent(),
-        )
-    }
-
-    @Test
     fun `validate should report the same missing key once per override that declares it`() {
         // Arrange
         val catalog = catalog(
@@ -443,7 +371,7 @@ internal class CatalogValidatorTest {
         // Arrange
         val catalog = catalog(
             flags = flags("archive_marks_as_read"),
-            k9 = k9Overrides(debug = mapOf("Archive_Marks_As_Read" to true)),
+            thunderbird = thunderbirdOverrides(debug = mapOf("Archive_Marks_As_Read" to true)),
         )
         val testSubject = CatalogValidator()
 
@@ -453,7 +381,7 @@ internal class CatalogValidatorTest {
         // Assert
         assertThat(result).isValidationError(
             message = """
-                overrides.k9.debug:
+                overrides.thunderbird.debug:
                   - Key 'Archive_Marks_As_Read' missing definition at '$.flags'
             """.trimIndent(),
         )
@@ -492,11 +420,10 @@ private fun flags(vararg keys: String): List<FlagRegistry> =
 private fun catalog(
     flags: List<FlagRegistry> = emptyList(),
     thunderbird: ThunderbirdOverrides = thunderbirdOverrides(),
-    k9: K9Overrides = k9Overrides(),
 ): FeatureFlagCatalog = FeatureFlagCatalog(
     version = "2026-07-30.1",
     flags = flags,
-    overrides = FlagRegistryOverrides(thunderbird = thunderbird, k9 = k9),
+    overrides = FlagRegistryOverrides(thunderbird = thunderbird),
 )
 
 private fun thunderbirdOverrides(
@@ -505,8 +432,3 @@ private fun thunderbirdOverrides(
     beta: FlagOverrides = emptyMap(),
     release: FlagOverrides = emptyMap(),
 ): ThunderbirdOverrides = ThunderbirdOverrides(debug = debug, daily = daily, beta = beta, release = release)
-
-private fun k9Overrides(
-    debug: FlagOverrides = emptyMap(),
-    release: FlagOverrides = emptyMap(),
-): K9Overrides = K9Overrides(debug = debug, release = release)

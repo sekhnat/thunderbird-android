@@ -82,8 +82,6 @@ if (useLocalComponents || useLocalBolt) {
 }
 
 include(
-    ":app-k9mail",
-    ":app-k9mail:benchmarks",
     ":app-thunderbird",
     ":app-thunderbird:benchmarks",
 )
@@ -165,7 +163,6 @@ include(
     ":feature:migration:provider",
     ":feature:migration:qrcode",
     ":feature:migration:launcher:api",
-    ":feature:migration:launcher:noop",
     ":feature:migration:launcher:thunderbird",
 )
 
@@ -255,7 +252,6 @@ include(
     ":core:ui:compose:testing",
     ":core:ui:legacy:designsystem",
     ":core:ui:legacy:theme2:common",
-    ":core:ui:legacy:theme2:k9mail",
     ":core:ui:legacy:theme2:thunderbird",
     ":core:ui:navigation",
     ":core:ui:theme:api",

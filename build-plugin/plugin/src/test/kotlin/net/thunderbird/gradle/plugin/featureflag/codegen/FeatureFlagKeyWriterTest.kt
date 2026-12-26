@@ -8,7 +8,6 @@ import java.io.File
 import net.thunderbird.gradle.plugin.featureflag.FeatureFlagCatalog
 import net.thunderbird.gradle.plugin.featureflag.FlagRegistry
 import net.thunderbird.gradle.plugin.featureflag.FlagRegistryOverrides
-import net.thunderbird.gradle.plugin.featureflag.K9Overrides
 import net.thunderbird.gradle.plugin.featureflag.ThunderbirdOverrides
 import org.junit.Rule
 import org.junit.Test
@@ -240,7 +239,6 @@ internal class FeatureFlagKeyWriterTest {
                 beta = emptyMap(),
                 release = emptyMap(),
             ),
-            k9 = K9Overrides(debug = emptyMap(), release = emptyMap()),
         ),
     )
 

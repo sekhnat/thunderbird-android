@@ -86,7 +86,7 @@ object FakeData {
     """.trimIndent()
 
     /**
-     * Builds a full catalog, including every override of both apps.
+     * Builds a full catalog, including every override.
      *
      * @param timeToPromote The `time_to_promote` of the single declared flag.
      * @param thunderbirdDebugOverrides The `overrides.thunderbird.debug` object, as JSON.
@@ -112,10 +112,6 @@ object FakeData {
                   "debug": $thunderbirdDebugOverrides,
                   "daily": {},
                   "beta": {},
-                  "release": {}
-                },
-                "k9": {
-                  "debug": {},
                   "release": {}
                 }
               }

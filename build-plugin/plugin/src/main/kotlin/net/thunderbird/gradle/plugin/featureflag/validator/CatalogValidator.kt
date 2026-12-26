@@ -2,7 +2,6 @@ package net.thunderbird.gradle.plugin.featureflag.validator
 
 import net.thunderbird.gradle.plugin.featureflag.FeatureFlagCatalog
 import net.thunderbird.gradle.plugin.featureflag.FlagOverrides
-import net.thunderbird.gradle.plugin.featureflag.K9Overrides
 import net.thunderbird.gradle.plugin.featureflag.ThunderbirdOverrides
 
 /**
@@ -19,9 +18,8 @@ internal class CatalogValidator {
     /**
      * Validates a feature flag catalog for consistency and correctness.
      *
-     * Checks that all flag overrides for both Thunderbird and K-9 Mail reference existing flag keys
-     * and do not duplicate default values. Returns aggregated validation errors for both applications
-     * if any issues are found.
+     * Checks that all flag overrides reference existing flag keys and do not duplicate default values.
+     * Returns aggregated validation errors if any issues are found.
      *
      * @param catalog The feature flag catalog to validate
      * @return [Result.Success] if all overrides are valid, or [Result.Error.ValidationError] with details
@@ -31,19 +29,12 @@ internal class CatalogValidator {
         val keyRegistry = catalog.flags.associate { it.key to it.default }
         val tbOverrides = catalog.overrides.thunderbird
         val tbChecks = tbOverrides.checkOverrides(keyRegistry)
-        val k9Overrides = catalog.overrides.k9
-        val k9Checks = k9Overrides.checkOverrides(keyRegistry)
         val tbPlainErrors = tbChecks.toPlainError("thunderbird")
-        val k9PlainErrors = k9Checks.toPlainError("k9")
 
-        return if (tbPlainErrors.isEmpty() && k9PlainErrors.isEmpty()) {
+        return if (tbPlainErrors.isEmpty()) {
             Result.Success
         } else {
-            Result.Error.ValidationError(
-                message = listOf(k9PlainErrors, tbPlainErrors)
-                    .filter { it.isNotEmpty() }
-                    .joinToString(separator = BLOCK_SEPARATOR),
-            )
+            Result.Error.ValidationError(message = tbPlainErrors)
         }
     }
 
@@ -60,12 +51,6 @@ internal class CatalogValidator {
             debug.putIfInvalid(map = this, overrideName = "debug", keyRegistry = keyRegistry)
             daily.putIfInvalid(map = this, overrideName = "daily", keyRegistry = keyRegistry)
             beta.putIfInvalid(map = this, overrideName = "beta", keyRegistry = keyRegistry)
-            release.putIfInvalid(map = this, overrideName = "release", keyRegistry = keyRegistry)
-        }
-
-    private fun K9Overrides.checkOverrides(keyRegistry: KeyRegistry): Map<String, OverrideErrors> =
-        buildMap {
-            debug.putIfInvalid(map = this, overrideName = "debug", keyRegistry = keyRegistry)
             release.putIfInvalid(map = this, overrideName = "release", keyRegistry = keyRegistry)
         }
 

@@ -323,7 +323,7 @@ private class FakeResolvedCatalogFeatureFlagProvider(
             catalog = FeatureFlagCatalog(
                 version = "test-version",
                 flags = flags.map { (key, default) -> FlagRegistry(key = key, default = default) },
-                overrides = FlagRegistryOverride(k9 = EmptyAppVariantOverride, thunderbird = EmptyAppVariantOverride),
+                overrides = FlagRegistryOverride(thunderbird = EmptyAppVariantOverride),
             ),
         )
     }

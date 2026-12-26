@@ -67,7 +67,6 @@ data class FlagRegistry(
 @Serializable
 data class FlagRegistryOverrides(
     val thunderbird: ThunderbirdOverrides,
-    val k9: K9Overrides,
 )
 
 @Serializable
@@ -75,12 +74,6 @@ data class ThunderbirdOverrides(
     val debug: FlagOverrides,
     val daily: FlagOverrides,
     val beta: FlagOverrides,
-    val release: FlagOverrides,
-)
-
-@Serializable
-data class K9Overrides(
-    val debug: FlagOverrides,
     val release: FlagOverrides,
 )
 

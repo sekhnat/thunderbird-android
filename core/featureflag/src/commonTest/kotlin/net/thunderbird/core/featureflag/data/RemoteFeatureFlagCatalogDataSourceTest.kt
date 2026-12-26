@@ -275,7 +275,6 @@ class RemoteFeatureFlagCatalogDataSourceTest {
                 contextual(
                     kClass = FlagRegistryOverride::class,
                     serializer = FlagRegistryOverrideSerializer(
-                        k9Factory = { wrapper -> FakeRemoteAppVariantOverrides(wrapper) },
                         thunderbirdFactory = { wrapper -> FakeRemoteAppVariantOverrides(wrapper) },
                     ),
                 )

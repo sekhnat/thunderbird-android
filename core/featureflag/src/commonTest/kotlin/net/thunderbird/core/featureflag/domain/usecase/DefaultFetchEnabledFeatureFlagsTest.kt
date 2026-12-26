@@ -281,7 +281,7 @@ class DefaultFetchEnabledFeatureFlagsTest {
         val CATALOG = FeatureFlagCatalog(
             version = "2026-10-01.1",
             flags = emptyList(),
-            overrides = FlagRegistryOverride(k9 = EmptyAppVariantOverride, thunderbird = EmptyAppVariantOverride),
+            overrides = FlagRegistryOverride(thunderbird = EmptyAppVariantOverride),
         )
     }
 }

@@ -67,7 +67,7 @@ internal abstract class BaseLocalFeatureFlagCatalogDataSourceTest {
     }
 
     @Test
-    fun `load should deserialize the override section of both applications`() = runTest(UnconfinedTestDispatcher()) {
+    fun `load should deserialize the override section`() = runTest(UnconfinedTestDispatcher()) {
         // Arrange
         val testSubject = createTestSubject()
 
@@ -77,11 +77,10 @@ internal abstract class BaseLocalFeatureFlagCatalogDataSourceTest {
         // Assert
         assertThat(catalog.overrides.thunderbird.keys)
             .containsExactlyInAnyOrder("debug", "daily", "beta", "release")
-        assertThat(catalog.overrides.k9.keys).containsExactlyInAnyOrder("debug", "release")
     }
 
     @Test
-    fun `load should deserialize representative thunderbird and k9 overrides`() =
+    fun `load should deserialize representative overrides`() =
         runTest(UnconfinedTestDispatcher()) {
             // Arrange
             val testSubject = createTestSubject()
@@ -100,14 +99,6 @@ internal abstract class BaseLocalFeatureFlagCatalogDataSourceTest {
                     "display_in_app_notifications" to true,
                 )
                 key("beta").containsOnly("display_in_app_notifications" to true)
-                key("release").isEmpty()
-            }
-            assertThat(catalog.overrides.k9).all {
-                key("debug").containsOnly(
-                    "display_in_app_notifications" to true,
-                    "use_notification_sender_for_system_notifications" to true,
-                    "use_rich_text_composer" to true,
-                )
                 key("release").isEmpty()
             }
         }
@@ -155,7 +146,7 @@ internal abstract class BaseLocalFeatureFlagCatalogDataSourceTest {
     )
 
     private companion object {
-        const val CATALOG_VERSION = "2026-12-26.1"
+        const val CATALOG_VERSION = "2026-12-26.2"
         const val CATALOG_FLAG_COUNT = 14
         const val MALFORMED_CATALOG_ERROR_MESSAGE =
             "Unexpected JSON token at offset 42: Expected quotation mark '\"', but had '}' instead"
@@ -168,7 +159,6 @@ private fun createJsonParser(): FeatureFlagCatalogJsonParser = DefaultFeatureFla
             contextual(
                 kClass = FlagRegistryOverride::class,
                 serializer = FlagRegistryOverrideSerializer(
-                    k9Factory = { wrapper -> FakeAppVariantOverrides(wrapper) },
                     thunderbirdFactory = { wrapper -> FakeAppVariantOverrides(wrapper) },
                 ),
             )
