@@ -308,10 +308,14 @@
     <string name="message_view_save_folder_unavailable">The folder for saved files isn\'t available. Choose where to save.</string>
     <!-- Shown before emails are saved as files, when some of their content is only on the server -->
     <string name="eml_export_downloading">Downloading missing parts of emails\u2026</string>
+    <string name="eml_export_notification_title">Exporting emails</string>
+    <string name="eml_export_notification_progress"><xliff:g id="processed">%1$d</xliff:g> of <xliff:g id="total">%2$d</xliff:g> emails</string>
+    <string name="eml_export_notification_finished">Emails exported</string>
+    <string name="eml_export_notification_failed">Emails couldn\'t be exported</string>
     <!-- Shown after emails were saved as files -->
     <plurals name="eml_export_incomplete">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> email is incomplete, because missing parts couldn\'t be downloaded</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> emails are incomplete, because missing parts couldn\'t be downloaded</item>
+        <item quantity="one">Missing parts of <xliff:g id="count">%1$d</xliff:g> email couldn\'t be downloaded</item>
+        <item quantity="other">Missing parts of <xliff:g id="count">%1$d</xliff:g> emails couldn\'t be downloaded</item>
     </plurals>
     <!-- Setting for the folder to save attachments and exported messages in -->
     <string name="general_settings_download_location_title">Save files to</string>

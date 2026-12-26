@@ -1,11 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    >
 
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:supportsRtl="true"
         >
+
+        <receiver
+            android:name="com.fsck.k9.ui.messageview.EmlExportCancelReceiver"
+            android:exported="false"
+            />
+
+        <!-- Used to export emails. The reason for the special use is declared in app-common. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync|specialUse"
+            tools:node="merge"
+            />
 
     </application>
 

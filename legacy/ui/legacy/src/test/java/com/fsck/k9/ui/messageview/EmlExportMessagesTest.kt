@@ -4,9 +4,9 @@ import android.content.res.Resources
 import androidx.test.core.app.ApplicationProvider
 import android.content.Context
 import assertk.assertThat
-import assertk.assertions.isEqualTo
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import assertk.assertions.isFalse
-import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import kotlinx.coroutines.test.runTest
 import net.thunderbird.core.android.testing.RobolectricTest
@@ -14,7 +14,6 @@ import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.file.SaveLocation
-import net.thunderbird.core.file.SavedFile
 import org.junit.Test
 
 class EmlExportMessagesTest : RobolectricTest() {
@@ -23,32 +22,32 @@ class EmlExportMessagesTest : RobolectricTest() {
 
     @Test
     fun `should show the name of a single file`() = runTest {
-        val result = EmlExportResult(SaveAllResult(savedCount = 1), SavedFile("mail.eml"))
+        val result = EmlExportResult(savedCount = 1, savedFileName = "mail.eml")
 
-        assertThat(testSubject.getSummary(result, SaveLocation.Downloads)).isEqualTo("Saved to Downloads: mail.eml")
+        assertThat(testSubject.getSummary(result, SaveLocation.Downloads))
+            .containsExactly("Saved to Downloads: mail.eml")
     }
 
     @Test
     fun `should show how many emails were saved, incomplete and failed`() = runTest {
-        val result = EmlExportResult(SaveAllResult(savedCount = 5, failedCount = 1), incompleteCount = 2)
+        val result = EmlExportResult(savedCount = 5, failedCount = 1, incompleteCount = 2)
 
-        assertThat(testSubject.getSummary(result, SaveLocation.Downloads)).isEqualTo(
-            "5 files saved to Downloads\n" +
-                "1 file couldn't be saved\n" +
-                "2 emails are incomplete, because missing parts couldn't be downloaded",
+        assertThat(testSubject.getSummary(result, SaveLocation.Downloads)).containsExactly(
+            "5 files saved to Downloads\n1 file couldn't be saved",
+            "Missing parts of 2 emails couldn't be downloaded",
         )
     }
 
     @Test
     fun `should only show problems for a chosen file`() {
-        val saved = EmlExportResult(SaveAllResult(savedCount = 1))
+        val saved = EmlExportResult(savedCount = 1)
         val incomplete = saved.copy(incompleteCount = 1)
-        val failed = EmlExportResult(SaveAllResult(failedCount = 1))
+        val failed = EmlExportResult(failedCount = 1)
 
-        assertThat(testSubject.getProblems(saved)).isNull()
+        assertThat(testSubject.getProblems(saved)).isEmpty()
         assertThat(testSubject.getProblems(incomplete))
-            .isEqualTo("1 email is incomplete, because missing parts couldn't be downloaded")
-        assertThat(testSubject.getProblems(failed)).isEqualTo("1 file couldn't be saved")
+            .containsExactly("Missing parts of 1 email couldn't be downloaded")
+        assertThat(testSubject.getProblems(failed)).containsExactly("1 file couldn't be saved")
     }
 
     @Test

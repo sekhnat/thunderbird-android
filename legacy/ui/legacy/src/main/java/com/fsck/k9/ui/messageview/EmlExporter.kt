@@ -9,12 +9,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.Serializable
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.Outcome
-import net.thunderbird.core.file.FileSaveError
 import net.thunderbird.core.file.FileSaver
 import net.thunderbird.core.file.SaveLocation
-import net.thunderbird.core.file.SavedFile
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.download.MailDownloadException
 import net.thunderbird.feature.mail.download.MessageCompletionSource
@@ -31,19 +30,34 @@ internal const val EML_MIME_TYPE = "message/rfc822"
 internal const val MIN_FREE_SPACE = 500L * 1024 * 1024
 
 /**
- * @property savedFile The file if only one was saved.
  * @property incompleteCount The number of saved files with missing parts.
+ * @property savedFileName The name of the file if only one was saved.
  */
+@Serializable
 internal data class EmlExportResult(
-    val files: SaveAllResult,
-    val savedFile: SavedFile? = null,
+    val savedCount: Int = 0,
+    val failedCount: Int = 0,
     val incompleteCount: Int = 0,
-)
+    val savedFileName: String? = null,
+) {
+    val processedCount: Int
+        get() = savedCount + failedCount
+
+    operator fun plus(other: EmlExportResult): EmlExportResult {
+        val savedCount = savedCount + other.savedCount
+        return EmlExportResult(
+            savedCount = savedCount,
+            failedCount = failedCount + other.failedCount,
+            incompleteCount = incompleteCount + other.incompleteCount,
+            savedFileName = if (savedCount == 1) savedFileName ?: other.savedFileName else null,
+        )
+    }
+}
 
 /**
- * Saves emails as `.eml` files. Missing parts of the emails are downloaded first, if that's possible.
+ * Saves emails as `.eml` files.
  */
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "TooManyFunctions")
 internal class EmlExporter(
     private val messageSource: EmlMessageSource,
     private val messageCompletionSource: MessageCompletionSource,
@@ -63,61 +77,68 @@ internal class EmlExporter(
      * @return `null` if the email no longer exists.
      */
     suspend fun suggestFileName(reference: MessageReference): String? {
-        return messageSource.getMessages(reference, isThread = false).firstOrNull()?.let(::getFileName)
+        return getMessage(reference)?.let(::getFileName)
     }
 
     /**
-     * Saves each email in its own file.
-     *
-     * @param isThreads Whether to export all emails of the conversations that [references] belong to.
-     * @param onDownload Called before missing parts are downloaded.
+     * @return All emails of the conversations that [references] belong to, each of them once. Emails that no longer
+     *   exist are included, so they can be reported.
      */
-    suspend fun export(
-        references: List<MessageReference>,
-        isThreads: Boolean,
-        location: SaveLocation,
-        onDownload: () -> Unit,
-    ): EmlExportResult {
-        val messagesByReference = references.distinct().map { messageSource.getMessages(it, isThreads) }
-        val missingCount = messagesByReference.count { it.isEmpty() }
-        val messages = complete(messagesByReference.flatten().distinctBy { it.reference }, onDownload)
+    suspend fun findThreadMessages(references: List<MessageReference>): List<MessageReference> {
+        return references.flatMap { reference ->
+            messageSource.getMessages(reference, isThread = true).map { it.reference }.ifEmpty { listOf(reference) }
+        }.distinct()
+    }
 
-        var savedFile: SavedFile? = null
-        var incompleteCount = 0
-        val result = saveAll(messages) { message ->
-            val outcome = save(message, location)
-            if (outcome is Outcome.Success) {
-                savedFile = outcome.data
-                if (message.isIncomplete) incompleteCount++
-            }
-            outcome
+    /**
+     * Downloads missing parts, if that's possible. Use this before the export.
+     *
+     * @param onDownload Called if there is something to download.
+     */
+    suspend fun download(references: List<MessageReference>, onDownload: () -> Unit) {
+        val incompleteReferences = references.filter { getMessage(it)?.isIncomplete == true }
+        if (incompleteReferences.isEmpty()) return
+
+        onDownload()
+        incompleteReferences.groupBy { it.accountId }.forEach { (accountId, accountReferences) ->
+            download(accountId, accountReferences)
         }
-        val failedCount = missingCount + if (result.isFolderUnavailable) messages.size else result.failedCount
-        return EmlExportResult(
-            files = SaveAllResult(result.savedCount, failedCount),
-            savedFile = savedFile.takeIf { result.savedCount == 1 },
-            incompleteCount = incompleteCount,
-        )
+    }
+
+    /**
+     * Creates a file for an email.
+     */
+    suspend fun export(reference: MessageReference, location: SaveLocation): EmlExportResult {
+        val message = getMessage(reference) ?: return EmlExportResult(failedCount = 1)
+        val outcome = fileSaver.save(location, getFileName(message), EML_MIME_TYPE) { destinationUri ->
+            messageExporter.export(message.contentUri, destinationUri).isSuccess
+        }
+        return when (outcome) {
+            is Outcome.Success -> createSavedResult(message, outcome.data.name)
+            is Outcome.Failure -> EmlExportResult(failedCount = 1)
+        }
     }
 
     /**
      * Writes an email to a file the user has created.
-     *
-     * @param onDownload Called before missing parts are downloaded.
      */
-    suspend fun exportTo(destinationUri: Uri, reference: MessageReference, onDownload: () -> Unit): EmlExportResult {
-        val message = complete(messageSource.getMessages(reference, isThread = false), onDownload).firstOrNull()
-        val isSaved = message != null && write(message, destinationUri)
-        return EmlExportResult(
-            files = if (isSaved) SaveAllResult(savedCount = 1) else SaveAllResult(failedCount = 1),
-            incompleteCount = if (isSaved && message.isIncomplete) 1 else 0,
-        )
+    suspend fun exportTo(destinationUri: Uri, reference: MessageReference): EmlExportResult {
+        val message = getMessage(reference)
+        return if (message != null && write(message, destinationUri)) {
+            createSavedResult(message, fileName = null)
+        } else {
+            EmlExportResult(failedCount = 1)
+        }
     }
 
-    private suspend fun save(message: EmlMessage, location: SaveLocation): Outcome<SavedFile, FileSaveError> {
-        return fileSaver.save(location, getFileName(message), EML_MIME_TYPE) { destinationUri ->
-            messageExporter.export(message.contentUri, destinationUri).isSuccess
-        }
+    private fun createSavedResult(message: EmlMessage, fileName: String?) = EmlExportResult(
+        savedCount = 1,
+        incompleteCount = if (message.isIncomplete) 1 else 0,
+        savedFileName = fileName,
+    )
+
+    private suspend fun getMessage(reference: MessageReference): EmlMessage? {
+        return messageSource.getMessages(reference, isThread = false).firstOrNull()
     }
 
     private suspend fun write(message: EmlMessage, destinationUri: Uri): Boolean = withContext(ioDispatcher) {
@@ -136,27 +157,6 @@ internal class EmlExporter(
         val dateTime = message.date?.toLocalDateTime(TimeZone.UTC)
             ?: clock.now().toLocalDateTime(TimeZone.currentSystemDefault())
         return fileNameSuggester.suggestFileName(message.subject, dateTime, FILE_EXTENSION)
-    }
-
-    /**
-     * @return All [messages] with their current state. Those that couldn't be downloaded are still incomplete.
-     */
-    private suspend fun complete(messages: List<EmlMessage>, onDownload: () -> Unit): List<EmlMessage> {
-        val incompleteMessages = messages.filter { it.isIncomplete }
-        if (incompleteMessages.isEmpty()) return messages
-
-        onDownload()
-        incompleteMessages.map { it.reference }
-            .groupBy { it.accountId }
-            .forEach { (accountId, references) -> download(accountId, references) }
-
-        return messages.map { message ->
-            if (message.isIncomplete) {
-                messageSource.getMessages(message.reference, isThread = false).firstOrNull() ?: message
-            } else {
-                message
-            }
-        }
     }
 
     private suspend fun download(accountId: AccountId, references: List<MessageReference>) {

@@ -2,7 +2,6 @@ package com.fsck.k9.ui.messageview
 
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.res.Resources
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
@@ -29,6 +28,8 @@ import org.koin.core.qualifier.named
 private const val STATE_KEY = "emlExport"
 private const val STATE_REFERENCES = "references"
 private const val STATE_IS_THREADS = "isThreads"
+private const val STATE_IS_SINGLE_FILE = "isSingleFile"
+private const val DEFAULT_FILE_NAME = "message.eml"
 
 internal fun FeatureFlagProvider.isEmlExportEnabled(): Boolean {
     return provide(GeneratedFeatureFlagKey.MESSAGE_VIEW_ACTION_EXPORT_EML).isEnabled()
@@ -38,11 +39,12 @@ internal fun FeatureFlagProvider.isEmlExportEnabled(): Boolean {
  * Exports emails to the folder from the settings, or lets the user choose where to save them. Must be created together
  * with the fragment.
  *
- * The export continues when the user leaves the fragment.
+ * The export continues when the user leaves the fragment. Selected emails are exported in the background, so that also
+ * works if the app is closed.
  */
-@Suppress("TooManyFunctions")
 internal class EmlExportLauncher(private val fragment: Fragment) {
     private val exporter: EmlExporter by fragment.inject()
+    private val exportManager: EmlExportManager by fragment.inject()
     private val fileSaver: FileSaver by fragment.inject()
     private val downloadSettingsPreferenceManager: DownloadSettingsPreferenceManager by fragment.inject()
     private val appCoroutineScope: CoroutineScope by fragment.inject(named("AppCoroutineScope"))
@@ -76,7 +78,7 @@ internal class EmlExportLauncher(private val fragment: Fragment) {
 
     /** Exports the email the user is reading. */
     fun exportMessage(reference: MessageReference) {
-        export(Selection(listOf(reference), isThreads = false), ::chooseFile)
+        export(Selection(listOf(reference), isThreads = false, isSingleFile = true))
     }
 
     /**
@@ -85,10 +87,10 @@ internal class EmlExportLauncher(private val fragment: Fragment) {
      * @param isThreads Whether the list shows conversations. All of their emails are exported then.
      */
     fun exportMessages(references: List<MessageReference>, isThreads: Boolean) {
-        if (references.isNotEmpty()) export(Selection(references, isThreads), ::chooseFolder)
+        if (references.isNotEmpty()) export(Selection(references, isThreads, isSingleFile = false))
     }
 
-    private fun export(selection: Selection, chooseLocation: suspend (Selection) -> Unit) {
+    private fun export(selection: Selection) {
         val location = downloadSettingsPreferenceManager.getConfig().toSaveLocation(fileSaver)
         fragment.lifecycleScope.launch {
             when {
@@ -97,115 +99,84 @@ internal class EmlExportLauncher(private val fragment: Fragment) {
                 exporter.isAvailable(location) -> exportToFolder(selection, location)
 
                 else -> {
-                    showToast(fragment.getString(R.string.message_view_save_folder_unavailable))
+                    fragment.requireContext().showToast(R.string.message_view_save_folder_unavailable)
                     chooseLocation(selection)
                 }
             }
         }
     }
 
-    private suspend fun chooseFile(selection: Selection) {
-        val fileName = exporter.suggestFileName(selection.references.first())
-        if (fileName == null) {
-            showToast(SaveResultMessages(fragment.resources, fileSaver).getFailedMessage(failedCount = 1))
-        } else {
-            chooseLocation(selection) {
+    private suspend fun chooseLocation(selection: Selection) {
+        // The email could have been deleted in the meantime. Any name is fine then, because the export will fail.
+        val fileName = exporter.suggestFileName(selection.references.first()) ?: DEFAULT_FILE_NAME
+        try {
+            pendingSelection = selection
+            if (selection.isSingleFile) {
                 createDocumentLauncher.launch(CreateDocumentResultContract.Input(fileName, EML_MIME_TYPE))
+            } else {
+                openDocumentTreeLauncher.launch(null)
             }
+        } catch (_: ActivityNotFoundException) {
+            pendingSelection = null
+            fragment.requireContext().showToast(R.string.error_activity_not_found)
         }
-    }
-
-    private fun chooseFolder(selection: Selection) {
-        chooseLocation(selection) { openDocumentTreeLauncher.launch(null) }
-    }
-
-    private fun chooseLocation(selection: Selection, startActivity: () -> Unit) = try {
-        pendingSelection = selection
-        startActivity()
-    } catch (_: ActivityNotFoundException) {
-        pendingSelection = null
-        showToast(fragment.getString(R.string.error_activity_not_found))
     }
 
     private fun takePendingSelection() = pendingSelection.also { pendingSelection = null }
 
-    private fun exportToFile(reference: MessageReference, uri: Uri) = startExport { exporter, messages, showToast ->
-        val result = exporter.exportTo(uri.toKmpUri(), reference, onDownload = { showToast(messages.downloading) })
-        messages.getProblems(result)?.let(showToast)
+    private fun exportToFile(reference: MessageReference, uri: Uri) = exportNow(reference) { exporter, messages ->
+        messages.getProblems(exporter.exportTo(uri.toKmpUri(), reference))
     }
 
-    private fun exportToFolder(selection: Selection, location: SaveLocation) =
-        startExport { exporter, messages, showToast ->
-            val result = exporter.export(
-                references = selection.references,
-                isThreads = selection.isThreads,
-                location = location,
-                onDownload = { showToast(messages.downloading) },
-            )
-            showToast(messages.getSummary(result, location))
+    private fun exportToFolder(selection: Selection, location: SaveLocation) {
+        if (selection.isSingleFile) {
+            val reference = selection.references.first()
+            exportNow(reference) { exporter, messages ->
+                messages.getSummary(exporter.export(reference, location), location)
+            }
+        } else {
+            val exportManager = exportManager
+            appCoroutineScope.launch { exportManager.start(selection.references, selection.isThreads, location) }
         }
+    }
 
     /**
-     * @param export Must not use the fragment, because it can be destroyed before the export is finished.
+     * @param export Returns the messages to show. Must not use the fragment, because it can be destroyed before the
+     *   export is finished.
      */
-    private fun startExport(
-        export: suspend (EmlExporter, EmlExportMessages, showToast: (String) -> Unit) -> Unit,
+    private fun exportNow(
+        reference: MessageReference,
+        export: suspend (EmlExporter, EmlExportMessages) -> List<String>,
     ) {
         val applicationContext = fragment.requireContext().applicationContext
         val messages = EmlExportMessages(fragment.resources, SaveResultMessages(fragment.resources, fileSaver))
         val exporter = exporter
         appCoroutineScope.launch(Dispatchers.Main) {
-            export(exporter, messages) { applicationContext.showToast(it) }
+            exporter.download(listOf(reference)) { applicationContext.showToast(R.string.eml_export_downloading) }
+            export(exporter, messages).forEach { message ->
+                Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
-    private fun showToast(message: String) = fragment.requireContext().showToast(message)
+    private fun Context.showToast(messageResId: Int) = Toast.makeText(this, messageResId, Toast.LENGTH_LONG).show()
 
-    private fun Context.showToast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-
-    private class Selection(val references: List<MessageReference>, val isThreads: Boolean) {
+    private class Selection(
+        val references: List<MessageReference>,
+        val isThreads: Boolean,
+        val isSingleFile: Boolean,
+    ) {
         fun toBundle() = Bundle().apply {
             putStringArray(STATE_REFERENCES, references.map { it.toIdentityString() }.toTypedArray())
             putBoolean(STATE_IS_THREADS, isThreads)
+            putBoolean(STATE_IS_SINGLE_FILE, isSingleFile)
         }
     }
 
     private fun Bundle.toSelection(): Selection? {
         val references = getStringArray(STATE_REFERENCES)?.mapNotNull(MessageReference::parse)
-        return if (references.isNullOrEmpty()) null else Selection(references, getBoolean(STATE_IS_THREADS))
-    }
-}
+        if (references.isNullOrEmpty()) return null
 
-/**
- * Creates the messages that tell the user about the state of an export.
- */
-internal class EmlExportMessages(
-    private val resources: Resources,
-    private val saveResultMessages: SaveResultMessages,
-) {
-    val downloading: String
-        get() = resources.getString(R.string.eml_export_downloading)
-
-    suspend fun getSummary(result: EmlExportResult, location: SaveLocation): String {
-        val savedFile = result.savedFile
-        val savedMessage = if (savedFile != null && result.files.failedCount == 0) {
-            saveResultMessages.getMessage(savedFile, location)
-        } else {
-            saveResultMessages.getMessage(result.files, location)
-        }
-        return listOfNotNull(savedMessage, getIncompleteMessage(result)).joinToString("\n")
-    }
-
-    /**
-     * @return `null` if everything was exported.
-     */
-    fun getProblems(result: EmlExportResult): String? {
-        val failedCount = result.files.failedCount
-        return if (failedCount > 0) saveResultMessages.getFailedMessage(failedCount) else getIncompleteMessage(result)
-    }
-
-    private fun getIncompleteMessage(result: EmlExportResult): String? {
-        val count = result.incompleteCount
-        return if (count == 0) null else resources.getQuantityString(R.plurals.eml_export_incomplete, count, count)
+        return Selection(references, getBoolean(STATE_IS_THREADS), getBoolean(STATE_IS_SINGLE_FILE))
     }
 }
