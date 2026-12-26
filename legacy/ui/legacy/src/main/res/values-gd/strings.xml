@@ -781,7 +781,6 @@
     <string name="dialog_confirm_clear_local_folder_title">A bheil thu airson na teachdaireachdan ionadail fhalamhachadh?</string>
     <string name="dialog_confirm_empty_spam_title">Dearbh gu bheil thu airson an spama fhalamhachadh</string>
     <string name="dialog_confirm_empty_trash_message">A bheil thu airson pasgan an sgudail fhalamhachadh?</string>
-    <string name="settings_list_action_support">Taic <xliff:g id="app_name">%s</xliff:g></string>
     <string name="settings_export_title">Às-phortaich na roghainnean</string>
     <string name="webview_contextmenu_link_text_copy_action">Cuir lethbhreac de theacsa a’ cheangail air an stòr-bhòrd</string>
     <string name="webview_contextmenu_link_text_clipboard_label">Teacsa a’ cheangail</string>

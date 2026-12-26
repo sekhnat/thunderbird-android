@@ -864,7 +864,6 @@
     <string name="folder_settings_sync_label">Eşitlemeyi etkinleştir</string>
     <string name="folder_list_show_hidden_folders">Gizli klasörleri göster</string>
     <string name="folder_settings_visible_label">Klasörü göster</string>
-    <string name="settings_list_action_support"><xliff:g id="app_name">%s</xliff:g>\'ü destekleyin</string>
     <string name="volume_navigation_title_short">Ses seviyesi tuşuyla gezinti</string>
     <string name="volume_navigation_summary">İleti görünümünde ses seviyesi tuşlarını kullanarak iletiler arasında dolaş</string>
     <string name="save_attachment_action">Eki kaydet</string>

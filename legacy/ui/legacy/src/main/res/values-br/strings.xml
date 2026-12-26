@@ -859,7 +859,6 @@
     <string name="volume_navigation_summary">Merdeit er posteloù gant boutonoù an ampled e gwel ar posteloù</string>
     <string name="size_format_gigabytes">%.1f Ge</string>
     <string name="account_settings_mark_message_as_read_on_delete_label">Merkañ evel lennet pa vez diverket</string>
-    <string name="settings_list_action_support">Skoazellañ <xliff:g id="app_name">%s</xliff:g></string>
     <string name="search_everywhere_action">Klask e pep lec\'h</string>
     <string name="general_settings_left_swipe_title">Riklañ etrezek an tu kleiz</string>
     <string name="account_settings_autodownload_message_size_64">64 Kie</string>

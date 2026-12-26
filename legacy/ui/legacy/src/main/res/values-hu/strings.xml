@@ -865,7 +865,6 @@
     <string name="folder_settings_sync_label">Szinkronizálás engedélyezése</string>
     <string name="folder_list_show_hidden_folders">Rejtett mappák megjelenítése</string>
     <string name="folder_settings_visible_label">Mappa megjelenítése</string>
-    <string name="settings_list_action_support">A <xliff:g id="app_name">%s</xliff:g> támogatása</string>
     <string name="save_attachment_action">Melléklet mentése</string>
     <string name="volume_navigation_title_short">Hangerőszabályzó-gombos navigáció</string>
     <string name="volume_navigation_summary">Az üzenetnézetben a hangerőszabályzó gombokkal navigálhat az üzenetek között</string>

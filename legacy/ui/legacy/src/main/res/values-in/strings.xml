@@ -859,7 +859,6 @@
     <string name="folder_list_show_hidden_folders">Tampilkan folder tersembunyi</string>
     <string name="folder_settings_notifications_label">Notifikasi</string>
     <string name="folder_settings_push_label">Aktifkan Push</string>
-    <string name="settings_list_action_support">Mendukung <xliff:g id="app_name">%s</xliff:g></string>
     <string name="dialog_confirm_empty_spam_title">Konfirmasikan spam kosong</string>
     <string name="settings_ui_telemetry_title">Data penggunaan dan teknis</string>
     <string name="dialog_confirm_empty_spam_message">Apakah Anda ingin mengosongkan folder spam?</string>

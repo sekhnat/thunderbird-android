@@ -872,5 +872,4 @@
     <string name="debug_enable_sync_debug_logging_title">تمكين تسجيل تصحيح أخطاء المزامنة</string>
     <string name="debug_enable_sync_debug_logging_summary">تسجيل معلومات تشخيص المزامنة لمدة 24 ساعة</string>
     <string name="folder_settings_push_label">تمكين الدفع الفوري</string>
-    <string name="settings_list_action_support">ادعم <xliff:g id="app_name">%s</xliff:g></string>
 </resources>

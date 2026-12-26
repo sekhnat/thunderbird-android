@@ -48,7 +48,6 @@
     <string name="notification_notify_error_title">Erro de notificação</string>
     <string name="folder_list_show_hidden_folders">Mostrar pastas escondidas</string>
     <string name="dialog_confirm_empty_spam_title">Confirmar esvaziamento do spam</string>
-    <string name="settings_list_action_support">Apoie o <xliff:g id="app_name">%s</xliff:g></string>
     <string name="settings_ui_data_collection">Coleta de dados</string>
     <string name="settings_ui_telemetry_title">Dados de uso e técnicos</string>
     <string name="global_settings_messageview_fixedwidth_summary">Usa uma fonte de largura fixa ao exibir mensagens de texto simples</string>

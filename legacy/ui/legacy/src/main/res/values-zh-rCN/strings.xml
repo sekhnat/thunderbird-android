@@ -859,7 +859,6 @@
     <string name="folder_settings_sync_label">启用同步</string>
     <string name="folder_list_show_hidden_folders">显示隐藏的文件夹</string>
     <string name="folder_settings_visible_label">显示文件夹</string>
-    <string name="settings_list_action_support">支持 <xliff:g id="app_name">%s</xliff:g></string>
     <string name="save_attachment_action">保存附件</string>
     <string name="volume_navigation_title_short">音量键导航</string>
     <string name="volume_navigation_summary">在邮件视图中使用音量键在邮件之间导航</string>

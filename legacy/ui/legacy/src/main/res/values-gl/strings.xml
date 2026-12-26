@@ -940,7 +940,6 @@
     <string name="expand_folders">Expandir cartafoles</string>
     <string name="dialog_confirm_empty_spam_title">Confirmar o baleirado do correo lixo</string>
     <string name="dialog_confirm_empty_spam_message">Queres baleirar o cartafol de correo lixo?</string>
-    <string name="settings_list_action_support">Apoiar a <xliff:g id="app_name">%s</xliff:g></string>
     <string name="global_settings_splitview_when_unfolded">Cando o dispositivo está despregado</string>
     <string name="message_compose_encrypting_message">Cifrando a mensaxe…</string>
     <string name="expand_content_description">Expandir</string>

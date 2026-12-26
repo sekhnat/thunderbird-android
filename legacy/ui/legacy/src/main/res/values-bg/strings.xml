@@ -873,7 +873,6 @@
     <string name="volume_navigation_summary">Преминаване между съобщенията с помощта на клавишите за сила на звука в изгледа на съобщенията</string>
     <string name="dialog_confirm_empty_spam_title">Потвърждаване на изчистването на нежеланите съобщения</string>
     <string name="dialog_confirm_empty_spam_message">Искате ли да изчистите нежеланите съобщения?</string>
-    <string name="settings_list_action_support">Подкрепа на <xliff:g id="app_name">%s</xliff:g></string>
     <string name="expand_content_description">Разширяване</string>
     <string name="settings_ui_telemetry_description">Споделя данни за производителността, използването, хардуера и настройките на това приложение с Mozilla, за да ни помогне да направим Thunderbird по-добър</string>
     <string name="archiving_not_available_for_this_account">Архивирането не е достъпно за този профил.</string>

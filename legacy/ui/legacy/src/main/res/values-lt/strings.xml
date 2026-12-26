@@ -886,7 +886,6 @@
     <string name="settings_ui_data_collection">Duomenų rinkimas</string>
     <string name="settings_ui_telemetry_title">Naudojimas ir techniniai duomenys</string>
     <string name="folder_settings_push_label">Įjungti \"Push\"</string>
-    <string name="settings_list_action_support">Palaikyti <xliff:g id="app_name">%s</xliff:g></string>
     <string name="expand_content_description">Išplėsti</string>
     <string name="debug_enable_sync_debug_logging_title">Įjungti klaidų rašymo sinchronizavimą</string>
     <string name="archiving_not_available_for_this_account">Šiai paskyrai archyvavimas neprieinamas.</string>

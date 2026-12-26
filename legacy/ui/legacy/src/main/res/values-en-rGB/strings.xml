@@ -868,7 +868,6 @@
     <string name="volume_navigation_summary">Navigate between messages using the volume keys in message view</string>
     <string name="dialog_confirm_empty_spam_title">Confirm empty spam</string>
     <string name="dialog_confirm_empty_spam_message">Do you want to empty the spam folder?</string>
-    <string name="settings_list_action_support">Support <xliff:g id="app_name">%s</xliff:g></string>
     <string name="expand_content_description">Expand</string>
     <string name="settings_ui_telemetry_title">Usage and technical data</string>
     <string name="global_settings_privacy_hide_useragent_detail">Remove User-Agent from mail headers</string>

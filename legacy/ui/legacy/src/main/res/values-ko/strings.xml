@@ -814,7 +814,6 @@
     <string name="folder_settings_visible_label">폴더 표시</string>
     <string name="openpgp_inline_text">이메일은 PGP/INLINE 형식으로 전송됩니다.\n호환성을 위해서만 사용해야 합니다:</string>
     <string name="show_unified_inbox_title">통합 편지함 표시</string>
-    <string name="settings_list_action_support">지원 <xliff:g id="app_name">%s</xliff:g></string>
     <string name="openpgp_description_text3">모든 수신자가 호환되고 이전에 이메일을 보낸 적이 있는 경우에만 암호화가 표시됩니다.</string>
     <string name="dialog_autocrypt_mutual_description_1">보통 메시지는 지정한 경우, 혹은 암호화된 메시지에 답장할 때 암호화됩니다.</string>
     <string name="dialog_autocrypt_mutual_description_2">보낸 사람과 받는 사람이 모두 상호 모드를 활성화하면 암호화가 기본적으로 활성화됩니다.</string>

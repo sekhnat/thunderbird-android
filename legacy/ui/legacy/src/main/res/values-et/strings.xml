@@ -865,7 +865,6 @@
     <string name="folder_settings_sync_label">Kasuta sünkroniseerimist</string>
     <string name="folder_list_show_hidden_folders">Näita peidetud kaustu</string>
     <string name="folder_settings_visible_label">Näita kausta</string>
-    <string name="settings_list_action_support">Toeta <xliff:g id="app_name">%s</xliff:g></string>
     <string name="save_attachment_action">Salvesta manus</string>
     <string name="volume_navigation_title_short">Helivaljuse nupu kasutamine liikumiseks</string>
     <string name="volume_navigation_summary">Sõnumite vaates liigu helivaljuse nuppudega eri sõnumite vahel</string>

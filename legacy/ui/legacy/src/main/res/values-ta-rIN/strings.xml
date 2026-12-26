@@ -457,7 +457,6 @@
     </plurals>
     <string name="dialog_confirm_empty_trash_title">வெற்று குப்பைகளை உறுதிப்படுத்தவும்</string>
     <string name="dialog_confirm_mark_all_as_read_confirm_button">ஆம்</string>
-    <string name="settings_list_action_support">உதவி <xliff:g id="app_name">%s</xliff:g></string>
     <string name="enable_inline_pgp">பிசிபி/இன்லைன் இயக்கவும்</string>
     <string name="address_type_home">வீடு</string>
     <string name="address_type_work">வேலை</string>

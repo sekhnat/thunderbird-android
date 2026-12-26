@@ -865,7 +865,6 @@
     <string name="folder_settings_sync_label">Synchronisatie inschakelen</string>
     <string name="folder_list_show_hidden_folders">Verborgen mappen tonen</string>
     <string name="folder_settings_visible_label">Map tonen</string>
-    <string name="settings_list_action_support"><xliff:g id="app_name">%s</xliff:g> steunen</string>
     <string name="save_attachment_action">Bijlage opslaan</string>
     <string name="volume_navigation_title_short">Navigatie met volumeknoppen</string>
     <string name="volume_navigation_summary">Gebruik de volumeknoppen om te navigeren tussen berichten in het berichtenoverzicht</string>

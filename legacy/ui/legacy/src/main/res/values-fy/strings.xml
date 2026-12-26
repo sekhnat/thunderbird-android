@@ -865,7 +865,6 @@
     <string name="folder_list_show_hidden_folders">Ferstoppe mappen toane</string>
     <string name="folder_settings_sync_label">Syngronisaasje ynskeakelje</string>
     <string name="folder_settings_visible_label">Map toane</string>
-    <string name="settings_list_action_support"><xliff:g id="app_name">%s</xliff:g> stypje</string>
     <string name="save_attachment_action">Bylage bewarje</string>
     <string name="volume_navigation_title_short">Navigaasje mei folumeknoppen</string>
     <string name="volume_navigation_summary">Brûk de folumeknoppen om te navigearjen tusken berjochten yn it berjochteoersjoch</string>

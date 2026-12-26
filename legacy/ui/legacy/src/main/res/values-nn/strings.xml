@@ -729,7 +729,6 @@
     <string name="settings_list_backup_category">Sikkerheitskopi</string>
     <string name="webview_contextmenu_phone_call_action">Ring nummer</string>
     <string name="settings_export_success_generic">Velykka eksportering av innstillingar</string>
-    <string name="settings_list_action_support">Støtt <xliff:g id="app_name">%s</xliff:g></string>
     <string name="global_settings_background_as_unread_indicator_label">Byt farge etter lese</string>
     <string name="global_settings_background_as_unread_indicator_summary">Ein annan bakgrunn vil vise at meldinga er lesen</string>
     <string name="crypto_msg_title_encrypted_unknown">Kryptert</string>

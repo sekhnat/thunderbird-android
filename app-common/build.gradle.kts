@@ -44,7 +44,6 @@ dependencies {
     implementation(projects.feature.account.avatar.impl)
     implementation(projects.feature.account.settings.api)
     implementation(projects.feature.account.setup)
-    implementation(projects.feature.funding.api)
     implementation(projects.feature.mail.account.api)
     implementation(projects.feature.mail.addressList.api)
     implementation(projects.feature.mail.addressList.internal)

@@ -869,7 +869,6 @@
     <string name="settings_ui_telemetry_description">Дели податке о перформансама, коришћењу, хардверу и прилагођавању ове апликације са Mozilla-ом за помоћ у побољшавању Thunderbird-а</string>
     <string name="volume_navigation_title_short">Навигација тастером за јачину звука</string>
     <string name="volume_navigation_summary">Крећите се између порука користећи тастере за јачину звука у приказу порука</string>
-    <string name="settings_list_action_support">Подржи <xliff:g id="app_name">%s</xliff:g></string>
     <string name="folder_list_show_hidden_folders">Прикажи скривене фолдере</string>
     <string name="folder_settings_sync_label">Омогући синхронизацију</string>
     <string name="folder_settings_visible_label">Прикажи фолдер</string>

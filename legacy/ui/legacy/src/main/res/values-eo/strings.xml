@@ -855,7 +855,6 @@
     <string name="message_list_error_title">Eraro</string>
     <string name="dialog_openkeychain_info_text">La programo OpenKeychain bezoniĝas por ĉifrado de fino al fino.</string>
     <string name="action_copy_email_address">Kopii retpoŝtadreson</string>
-    <string name="settings_list_action_support">Subteni <xliff:g id="app_name">%s</xliff:g></string>
     <string name="clipboard_label_name_and_email_address">Nomo kaj retpoŝtadreso</string>
     <string name="settings_ui_data_collection">Datumojn kolekto</string>
     <string name="message_details_toolbar_title">Mesaĝon detaloj</string>

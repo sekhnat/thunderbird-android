@@ -861,7 +861,6 @@
     <string name="volume_navigation_title_short">Volumknappnavigering</string>
     <string name="dialog_confirm_empty_spam_title">Bekreft tømming av søppelpost</string>
     <string name="dialog_confirm_empty_spam_message">Vil du tømme søppelpostmappen?</string>
-    <string name="settings_list_action_support">Støtt <xliff:g id="app_name">%s</xliff:g></string>
     <string name="dialog_openkeychain_info_text">Appen OpenKeychain kreves for å skru på støtte for punkt-til-punkt-kryptering.</string>
     <string name="empty_spam_action">Tøm søppelpost</string>
     <string name="folder_settings_sync_label">Skru på synkronisering</string>

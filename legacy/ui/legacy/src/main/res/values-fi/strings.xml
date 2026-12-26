@@ -857,7 +857,6 @@
     <string name="volume_navigation_title_short">Äänenvoimakkuusnäppäimen navigointi</string>
     <string name="volume_navigation_summary">Voit siirtyä viestien välillä käyttämällä äänenvoimakkuusnäppäimiä viestinäkymässä</string>
     <string name="dialog_confirm_empty_spam_title">Vahvista roskapostin tyhjentäminen</string>
-    <string name="settings_list_action_support">Tue <xliff:g id="app_name">%s</xliff:g></string>
     <string name="settings_ui_data_collection">Tietojen keruu</string>
     <string name="about_title">Tietoja <xliff:g id="app_name">%s</xliff:g>:sta</string>
     <string name="folder_settings_push_label">Ota työntö käyttöön</string>

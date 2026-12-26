@@ -24,21 +24,6 @@ import org.robolectric.Shadows.shadowOf
 @RunWith(RobolectricTestRunner::class)
 class MessageHomeActivityTest {
     @Test
-    fun `funding URL includes the package name in the source parameter`() {
-        // Arrange
-        val context = RuntimeEnvironment.getApplication()
-
-        // Act
-        val testSubject = MessageHomeActivity.getFundingUrl(context)
-
-        // Assert
-        assertThat(testSubject).isEqualTo(
-            "https://www.thunderbird.net/donate/mobile/?form=tfa&" +
-                "utm_source=${context.packageName}&utm_medium=android_app&utm_campaign=inapp_appeal_v2",
-        )
-    }
-
-    @Test
     fun `first launch with message reference shows message view`() {
         // Act
         val testSubject = MessageHomeActivity.resolveDisplayMode(

@@ -10,6 +10,7 @@ android {
 dependencies {
     api(projects.feature.changelog.api)
     implementation(projects.core.featureflag)
+    implementation(projects.core.ui.navigation)
     implementation(projects.legacy.ui.base)
 
     implementation(projects.feature.onboarding.main)
@@ -21,7 +22,6 @@ dependencies {
     implementation(projects.feature.account.settings.api)
     implementation(projects.feature.account.setup)
 
-    implementation(projects.feature.funding.api)
     implementation(projects.feature.mail.addressList.api)
     implementation(projects.feature.mail.download.api)
     implementation(projects.feature.mail.message.list.api)

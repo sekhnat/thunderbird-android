@@ -877,7 +877,6 @@
     <string name="folder_list_show_hidden_folders">Показать скрытые папки</string>
     <string name="folder_settings_sync_label">Включить синхронизацию</string>
     <string name="folder_settings_visible_label">Показать папку</string>
-    <string name="settings_list_action_support">Поддержка <xliff:g id="app_name">%s</xliff:g></string>
     <string name="volume_navigation_summary">Перемещение между сообщениями с помощью кнопок громкости во время просмотра</string>
     <string name="volume_navigation_title_short">Навигация кнопками громкости</string>
     <string name="save_attachment_action">Сохранить вложение</string>

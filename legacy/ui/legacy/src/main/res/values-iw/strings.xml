@@ -884,7 +884,6 @@
     <string name="settings_ui_telemetry_description">שתפו מידע על ביצועים, שימוש, חומרה והתאמות אישיות של האפליקציה עם מוזילה בכדי לשפר את ת\'אנדרבירד</string>
     <string name="folder_settings_visible_label">הצג תיקייה</string>
     <string name="folder_list_show_hidden_folders">הצג תיקיות מוסתרות</string>
-    <string name="settings_list_action_support">תמיכה <xliff:g id="app_name">%s</xliff:g></string>
     <string name="empty_spam_action">הספאם ריק</string>
     <string name="dialog_confirm_empty_spam_title">אמת שהספאם ריק</string>
     <string name="dialog_confirm_empty_spam_message">האם ברצונך לרוקן את תיקיית הספאם?</string>

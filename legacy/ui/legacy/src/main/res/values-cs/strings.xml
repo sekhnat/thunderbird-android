@@ -877,7 +877,6 @@
     <string name="folder_settings_sync_label">Zapnout synchronizaci</string>
     <string name="folder_list_show_hidden_folders">Zobrazit skryté složky</string>
     <string name="folder_settings_visible_label">Zobrazit složku</string>
-    <string name="settings_list_action_support">Podpořte <xliff:g id="app_name">%s</xliff:g></string>
     <string name="volume_navigation_title_short">Navigace pomocí tlačítek hlasitosti</string>
     <string name="volume_navigation_summary">Navigovat se mezi zprávami pomocí tlačítek hlasitosti v režimu zobrazení zpráv</string>
     <string name="save_attachment_action">Uložit přílohu</string>

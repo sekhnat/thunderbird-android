@@ -864,7 +864,6 @@
     <string name="folder_settings_sync_label">Synchronisation aktivieren</string>
     <string name="folder_list_show_hidden_folders">Ausgeblendete Ordner anzeigen</string>
     <string name="folder_settings_visible_label">Ordner anzeigen</string>
-    <string name="settings_list_action_support">Support <xliff:g id="app_name">%s</xliff:g></string>
     <string name="volume_navigation_summary">In der Nachrichtenübersicht mit den Lautstärketasten zwischen den Nachrichten navigieren</string>
     <string name="save_attachment_action">Anhang speichern</string>
     <string name="volume_navigation_title_short">Navigation mit Lautstärketasten</string>

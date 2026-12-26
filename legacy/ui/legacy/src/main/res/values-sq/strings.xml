@@ -862,7 +862,6 @@
     <string name="folder_settings_sync_label">Aktivizo njëkohësim</string>
     <string name="folder_settings_notifications_label">Njoftime</string>
     <string name="folder_settings_visible_label">Shfaq dosjen</string>
-    <string name="settings_list_action_support">Përkrahni <xliff:g id="app_name">%s</xliff:g></string>
     <string name="folder_list_show_hidden_folders">Shfaq dosje të fshehura</string>
     <string name="volume_navigation_summary">Lëvizni nëpër mesazhe duke përdorur tastet e volumit te pamja mesazhe</string>
     <string name="volume_navigation_title_short">Lëvizje me tastet e volumit</string>

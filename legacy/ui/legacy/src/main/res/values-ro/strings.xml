@@ -871,7 +871,6 @@
     <string name="folder_settings_push_label">Activează trimiterile „push”</string>
     <string name="folder_list_show_hidden_folders">Afișează dosarele ascunse</string>
     <string name="folder_settings_visible_label">Afișează dosarul</string>
-    <string name="settings_list_action_support">Suport <xliff:g id="app_name">%s</xliff:g></string>
     <string name="save_attachment_action">Salvează atașamentul</string>
     <string name="volume_navigation_summary">Navigați între mesaje utilizând tastele de volum pentru vizualizarea mesajelor</string>
     <string name="volume_navigation_title_short">Navigare cu ajutorul tastelor de volum</string>

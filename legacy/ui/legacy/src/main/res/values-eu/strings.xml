@@ -868,7 +868,6 @@
     <string name="volume_navigation_title_short">Bolumen teklaz nabigazioa</string>
     <string name="volume_navigation_summary">Nabigatu mezuen artean bolumen-teklak erabiliz mezuen ikuspegian</string>
     <string name="folder_settings_push_label">Gaitu Push</string>
-    <string name="settings_list_action_support"><xliff:g id="app_name">%s</xliff:g> laguntza</string>
     <string name="open_camera">Kamera ireki</string>
     <string name="attach_file">Erantsi fitxategia</string>
     <string name="camera_permission_denied">Kameraren baimena ukatuta! Ezin da argazkirik atera</string>

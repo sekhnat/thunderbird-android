@@ -862,7 +862,6 @@
     <string name="settings_ui_telemetry_title">Användning och teknisk data</string>
     <string name="settings_ui_telemetry_description">Delar prestanda, användning, hårdvara och anpassningsdata om denna app med Mozilla för att hjälpa oss att göra Thunderbird bättre</string>
     <string name="folder_settings_visible_label">Visa mapp</string>
-    <string name="settings_list_action_support">Stötta <xliff:g id="app_name">%s</xliff:g></string>
     <string name="push_info_notification_explanation_text">När Push används upprätthåller <xliff:g id="app_name">%1$s</xliff:g> en anslutning till e-postservern. Android kräver att en pågående avisering visas medan appen är aktiv i bakgrunden. <xliff:g id="optional_extended_explanation">%2$s</xliff:g></string>
     <string name="volume_navigation_summary">Navigera mellan meddelanden med volymknapparna i meddelandevyn</string>
     <string name="volume_navigation_title_short">Volymknappsnavigering</string>

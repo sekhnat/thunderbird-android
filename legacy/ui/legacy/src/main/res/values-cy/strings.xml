@@ -895,7 +895,6 @@
     <string name="font_size_message_view_recipients">Derbynwyr</string>
     <string name="dialog_confirm_empty_spam_title">Cadarnhau sbam gwag</string>
     <string name="dialog_confirm_empty_spam_message">Ydych chi eisiau gwagio\'r ffolder sbam?</string>
-    <string name="settings_list_action_support">Cymorth <xliff:g id="app_name"> %s</xliff:g></string>
     <string name="expand_content_description">Ehangu</string>
     <string name="push_notification_state_alarm_permission_missing">Caniatâd coll i amserlennu larymau</string>
     <string name="push_notification_grant_alarm_permission">Tapio i roi caniatâd.</string>

@@ -95,7 +95,6 @@
     <string name="dialog_confirm_empty_trash_message">An bhfuil fonn ort an fillteán bruscair a fholmhú?</string>
     <string name="dialog_confirm_mark_all_as_read_confirm_button">Tá</string>
     <string name="dialog_confirm_mark_all_as_read_cancel_button">Ní hea</string>
-    <string name="settings_list_action_support">Tacaíocht <xliff:g id="app_name">%s</xliff:g></string>
     <string name="webview_contextmenu_link_view_action">Oscail nasc</string>
     <plurals name="remote_search_downloading">
         <item quantity="one">%d toradh á fháil</item>

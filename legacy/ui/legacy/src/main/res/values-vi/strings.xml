@@ -861,7 +861,6 @@
     <string name="folder_settings_push_label">Bật đẩy</string>
     <string name="folder_list_show_hidden_folders">Hiện những thư mục ẩn</string>
     <string name="folder_settings_visible_label">Hiện thư mục</string>
-    <string name="settings_list_action_support">Hỗ trợ <xliff:g id="app_name">%s</xliff:g></string>
     <string name="folder_settings_notifications_label">Thông báo</string>
     <string name="settings_ui_telemetry_title">Mục đích sử dụng và dữ liệu chuyên sâu</string>
     <string name="settings_ui_data_collection">Thu thập dữ liệu</string>

@@ -865,7 +865,6 @@
     <string name="save_attachment_action">Αποθήκευση συνημμένου</string>
     <string name="volume_navigation_summary">Πλοηγηθείτε στα μηνύματα με τα πλήκτρα έντασης στην προβολή μηνυμάτων</string>
     <string name="push_info_notification_explanation_text">Όταν χρησιμοποιείτε ειδοποιήσεις push, το <xliff:g id="app_name">%1$s</xliff:g> διατηρεί μια σύνδεση με τον διακομιστή αλληλογραφίας. Το Android απαιτεί τη συνεχή προβολή μιας ειδοποίησης όσο είναι ενεργή η εφαρμογή στο παρασκήνιο. <xliff:g id="optional_extended_explanation">%2$s</xliff:g></string>
-    <string name="settings_list_action_support">Υποστήριξη του <xliff:g id="app_name">%s</xliff:g></string>
     <string name="settings_ui_telemetry_description">Κοινοποιεί δεδομένα επιδόσεων, χρήσης, υλικού και προσαρμογών σχετικά με αυτήν την εφαρμογή στη Mozilla για τη βελτίωση του Thunderbird</string>
     <string name="settings_ui_telemetry_title">Δεδομένα χρήσης και τεχνικά δεδομένα</string>
     <string name="dialog_openkeychain_info_text">Απαιτείται η εφαρμογή OpenKeychain για την ενεργοποίηση της υποστήριξης της διατερματικής κρυπτογράφησης.</string>

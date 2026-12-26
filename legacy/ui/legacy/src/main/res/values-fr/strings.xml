@@ -871,7 +871,6 @@
     <string name="folder_list_show_hidden_folders">Afficher les dossiers cachés</string>
     <string name="folder_settings_sync_label">Activer la synchronisation</string>
     <string name="folder_settings_visible_label">Afficher le dossier</string>
-    <string name="settings_list_action_support">Soutenir <xliff:g id="app_name">%s</xliff:g></string>
     <string name="save_attachment_action">Enregistrer le fichier joint</string>
     <string name="volume_navigation_title_short">Se déplacer avec les boutons de volume</string>
     <string name="volume_navigation_summary">Dans la vue des courriels, passez d’un courriel à l’autre grâce aux boutons de volume</string>
