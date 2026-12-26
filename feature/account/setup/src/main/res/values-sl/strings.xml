@@ -65,4 +65,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">Vaše ime</string>
     <string name="account_setup_options_your_name_error_required">Vaše ime je zahtevan podatek.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Preberi kodo QR</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">ali</string>
 </resources>

@@ -22,6 +22,8 @@ import app.k9mail.feature.account.setup.ui.options.sync.SyncOptionsScreen
 import app.k9mail.feature.account.setup.ui.options.sync.SyncOptionsViewModel
 import app.k9mail.feature.account.setup.ui.specialfolders.SpecialFoldersScreen
 import app.k9mail.feature.account.setup.ui.specialfolders.SpecialFoldersViewModel
+import app.k9mail.feature.settings.import.ui.SettingsImportAction
+import app.k9mail.feature.settings.import.ui.SettingsImportScreen
 import net.thunderbird.feature.account.server.settings.ui.incoming.IncomingServerSettingsScreen
 import net.thunderbird.feature.account.server.settings.ui.incoming.IncomingServerSettingsViewModel
 import net.thunderbird.feature.account.server.settings.ui.outgoing.OutgoingServerSettingsScreen
@@ -29,9 +31,10 @@ import net.thunderbird.feature.account.server.settings.ui.outgoing.OutgoingServe
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-const val NESTED_NAVIGATION_AUTO_CONFIG = "autoconfig"
+private const val NESTED_NAVIGATION_AUTO_CONFIG = "autoconfig"
+private const val NESTED_NAVIGATION_SCAN_QR_CODE = "scan-qr-code"
 private const val NESTED_NAVIGATION_INCOMING_SERVER_CONFIG = "incoming-server/config"
-const val NESTED_NAVIGATION_INCOMING_SERVER_VALIDATION = "incoming-server/validation"
+private const val NESTED_NAVIGATION_INCOMING_SERVER_VALIDATION = "incoming-server/validation"
 private const val NESTED_NAVIGATION_OUTGOING_SERVER_CONFIG = "outgoing-server/config"
 private const val NESTED_NAVIGATION_OUTGOING_SERVER_VALIDATION = "outgoing-server/validation"
 private const val NESTED_NAVIGATION_SPECIAL_FOLDERS = "special-folders"
@@ -44,19 +47,14 @@ private const val NESTED_NAVIGATION_CREATE_ACCOUNT = "create-account"
 fun AccountSetupNavHost(
     onBack: () -> Unit,
     onFinish: (AccountSetupRoute) -> Unit,
-    skipToIncomingValidation: Boolean = false,
 ) {
     val navController = rememberNavController()
-    var isAutomaticConfig by rememberSaveable { mutableStateOf(skipToIncomingValidation) }
+    var isAutomaticConfig by rememberSaveable { mutableStateOf(false) }
     var hasSpecialFolders by rememberSaveable { mutableStateOf(false) }
 
     NavHost(
         navController = navController,
-        startDestination = if (skipToIncomingValidation) {
-            NESTED_NAVIGATION_INCOMING_SERVER_VALIDATION
-        } else {
-            NESTED_NAVIGATION_AUTO_CONFIG
-        },
+        startDestination = NESTED_NAVIGATION_AUTO_CONFIG,
     ) {
         composable(route = NESTED_NAVIGATION_AUTO_CONFIG) {
             AccountAutoDiscoveryScreen(
@@ -70,10 +68,17 @@ fun AccountSetupNavHost(
                     }
                 },
                 onBack = onBack,
-                onThundermailClick = { onFinish(AccountSetupRoute.ThundermailSignIn) },
-                onScanQrCodeClick = { onFinish(AccountSetupRoute.ThundermailScanQrCode) },
+                onScanQrCodeClick = { navController.navigate(NESTED_NAVIGATION_SCAN_QR_CODE) },
                 viewModel = koinViewModel<AccountAutoDiscoveryViewModel>(),
                 brandNameProvider = koinInject(),
+            )
+        }
+
+        composable(route = NESTED_NAVIGATION_SCAN_QR_CODE) {
+            SettingsImportScreen(
+                action = SettingsImportAction.ScanQrCode,
+                onImportSuccess = { onFinish(AccountSetupRoute.AccountSetup()) },
+                onBack = { navController.popBackStack() },
             )
         }
 

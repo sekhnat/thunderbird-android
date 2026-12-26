@@ -59,4 +59,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">Adınız</string>
     <string name="account_setup_options_your_name_error_required">Adınız gereklidir.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">QR kodu okut</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">veya</string>
 </resources>

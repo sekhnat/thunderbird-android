@@ -71,4 +71,6 @@
         <item quantity="many">%d neges</item>
         <item quantity="other">%d neges</item>
     </plurals>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Sganiwch y cod QR</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">neu</string>
 </resources>

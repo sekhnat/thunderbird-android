@@ -6,17 +6,12 @@ appId: ${MAESTRO_APP_ID}
 # 1. Determine account type (demo/real) via scripts/detect_variant.js
 # 2. Launch app with clean state
 # 3. Welcome
-# 4. Migration
-# 5. Account setup (demo or real)
-# 6. Permissions
+# 4. Account setup (demo or real)
+# 5. Permissions
 
 ## Welcome
 - runFlow:
     file: ../flows/onboarding/welcome.yml
-
-## Migration
-- runFlow:
-    file: ../flows/onboarding/migration.yml
 
 ## Account setup - demo or real based on MAESTRO_ACCOUNT_TYPE
 - runFlow:

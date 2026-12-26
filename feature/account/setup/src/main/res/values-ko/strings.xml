@@ -56,4 +56,6 @@
     <string name="account_setup_options_email_check_frequency_never">사용 안 함</string>
     <string name="account_setup_options_your_name_label">이름</string>
     <string name="account_setup_options_your_name_error_required">이름은 필수로 입력해야 합니다.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">QR 코드 스캔</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">또는</string>
 </resources>

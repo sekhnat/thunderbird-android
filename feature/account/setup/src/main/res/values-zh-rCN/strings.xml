@@ -56,4 +56,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">您的名称</string>
     <string name="account_setup_options_your_name_error_required">您的名称是必需的。</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">扫描二维码</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">或</string>
 </resources>

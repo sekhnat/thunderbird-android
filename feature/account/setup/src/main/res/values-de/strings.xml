@@ -59,4 +59,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">Dein Name</string>
     <string name="account_setup_options_your_name_error_required">Dein Name ist erforderlich.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">QR-Code scannen</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">oder</string>
 </resources>

@@ -1,7 +1,6 @@
 package net.thunderbird.android.feature
 
 import app.k9mail.feature.migration.launcher.featureMigrationLauncherDiModule
-import app.k9mail.feature.onboarding.migration.featureOnboardingMigrationDiModule
 import app.k9mail.feature.telemetry.featureTelemetryDiModule
 import net.thunderbird.android.BuildConfig
 import net.thunderbird.app.common.feature.mail.message.reader.DefaultCssClassNameProvider
@@ -13,7 +12,6 @@ import org.koin.dsl.module
 internal val featureDiModule = module {
     includes(featureAccountSettingsDiModule)
     includes(featureTelemetryDiModule)
-    includes(featureOnboardingMigrationDiModule)
     includes(featureMigrationLauncherDiModule)
     includes(featureMailMessageListDiModule)
 

@@ -68,4 +68,6 @@
     <string name="account_setup_create_account_error">Tharla earráid agus an cuntas a chruthú</string>
     <string name="account_setup_options_your_name_label">D\'ainm</string>
     <string name="account_setup_options_your_name_error_required">Tá d\'ainm riachtanach.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Scanáil cód QR</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">nó</string>
 </resources>

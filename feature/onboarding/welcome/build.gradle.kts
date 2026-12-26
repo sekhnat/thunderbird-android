@@ -9,7 +9,6 @@ android {
 
 dependencies {
     implementation(projects.core.common)
-    implementation(projects.feature.onboarding.migration.api)
 }
 
 codeCoverage {

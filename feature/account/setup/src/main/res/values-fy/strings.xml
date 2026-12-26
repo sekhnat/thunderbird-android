@@ -59,4 +59,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">Jo namme</string>
     <string name="account_setup_options_your_name_error_required">Jo namme is fereaske.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Scan de QR-koade</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">of</string>
 </resources>

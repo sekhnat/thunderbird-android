@@ -253,7 +253,6 @@ dependencies {
     debugImplementation(projects.feature.autodiscovery.demo)
     "dailyImplementation"(projects.feature.autodiscovery.demo)
 
-    implementation(projects.feature.onboarding.migration.thunderbird)
     implementation(projects.feature.migration.launcher.thunderbird)
 
     // TODO remove once OAuth ids have been moved from TBD to TBA
@@ -264,7 +263,6 @@ dependencies {
     testImplementation(projects.feature.account.common)
     testImplementation(projects.plugins.openpgpApiLib.openpgpApi)
     testImplementation(projects.feature.changelog.internal)
-    testImplementation(projects.feature.thundermail.internal)
 
     testImplementation(libs.appauth)
     testImplementation(libs.robolectric)

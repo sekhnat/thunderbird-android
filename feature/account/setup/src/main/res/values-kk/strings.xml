@@ -2,4 +2,6 @@
 <resources>
     <string name="account_setup_error_unknown">Белгісіз қате</string>
     <string name="account_setup_auto_discovery_validation_error_password_required">Пароль керек.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">QR кодты сканерлеу</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">немесе</string>
 </resources>

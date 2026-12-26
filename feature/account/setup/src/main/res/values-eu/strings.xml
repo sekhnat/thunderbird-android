@@ -59,4 +59,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">Zure izena</string>
     <string name="account_setup_options_your_name_error_required">Zure izena beharrezkoa da.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Eskaneatu QR kodea</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">edo</string>
 </resources>

@@ -21,7 +21,6 @@ import net.thunderbird.benchmarks.common.account.setup.step.IncomingServerSettin
 import net.thunderbird.benchmarks.common.account.setup.step.OutgoingServerSettingsStep
 import net.thunderbird.benchmarks.common.account.setup.step.PermissionsStep
 import net.thunderbird.benchmarks.common.account.setup.step.SyncOptionsStep
-import net.thunderbird.benchmarks.common.account.setup.step.ThundermailStep
 import net.thunderbird.benchmarks.common.account.setup.step.WelcomeStep
 
 internal const val TIMEOUT_MS = 15_000L
@@ -46,7 +45,6 @@ internal fun UiDevice.ensureAccountConfigured(packageName: String) {
         accountProvider = InstrumentationBenchmarkAccountProvider(),
         steps = listOf(
             WelcomeStep(),
-            ThundermailStep(),
             EmailAddressStep(),
             AutoDiscoveryPasswordStep(),
             AutoDiscoveryResultStep(),

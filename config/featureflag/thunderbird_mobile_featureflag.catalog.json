@@ -1,6 +1,6 @@
 {
   "$schema": "thunderbird_mobile_featureflag.schema.json",
-  "version": "2026-12-26.2",
+  "version": "2026-12-26.3",
   "flags": [
     {
       "key": "archive_marks_as_read",
@@ -57,12 +57,6 @@
       "key": "use_compose_for_message_reader",
       "default": false,
       "description": "Renders the message reader using Jetpack Compose."
-    },
-    {
-      "key": "thundermail_onboarding_enabled",
-      "default": true,
-      "description": "Enables Thundermail onboarding flow.",
-      "time_to_promote": "2026-12-31"
     },
     {
       "key": "push_enabled_on_inbox_by_default",

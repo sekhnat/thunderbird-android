@@ -175,9 +175,6 @@ include(
     ":feature:onboarding:main",
     ":feature:onboarding:welcome",
     ":feature:onboarding:permissions",
-    ":feature:onboarding:migration:api",
-    ":feature:onboarding:migration:thunderbird",
-    ":feature:onboarding:migration:noop",
 )
 
 include(
@@ -311,11 +308,6 @@ include(
 
 include(
     ":feature:debug-settings",
-)
-
-include(
-    ":feature:thundermail:api",
-    ":feature:thundermail:internal",
 )
 
 check(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {

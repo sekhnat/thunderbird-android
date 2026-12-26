@@ -15,7 +15,6 @@ import net.thunderbird.core.ui.contract.mvi.observe
 internal fun AccountAutoDiscoveryScreen(
     onNext: (AutoDiscoveryUiResult) -> Unit,
     onBack: () -> Unit,
-    onThundermailClick: () -> Unit,
     onScanQrCodeClick: () -> Unit,
     viewModel: ViewModel,
     brandNameProvider: BrandNameProvider,
@@ -38,7 +37,6 @@ internal fun AccountAutoDiscoveryScreen(
         AccountAutoDiscoveryContent(
             state = state.value,
             onEvent = { dispatch(it) },
-            onThundermailClick = onThundermailClick,
             onScanQrCodeClick = onScanQrCodeClick,
             oAuthViewModel = viewModel.oAuthViewModel,
             brandName = brandNameProvider.brandName,

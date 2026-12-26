@@ -65,4 +65,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">Imię i nazwisko</string>
     <string name="account_setup_options_your_name_error_required">Imię i nazwisko jest wymagane.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Zeskanuj kod QR</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">lub</string>
 </resources>

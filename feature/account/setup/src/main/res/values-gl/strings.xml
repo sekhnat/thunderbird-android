@@ -59,4 +59,6 @@
     <string name="account_setup_options_show_notifications_label">Amosar notificacións</string>
     <string name="account_setup_create_account_creating">Creando conta…</string>
     <string name="account_setup_create_account_error">Produciuse un erro ao intentar crear a conta</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Escanear código QR</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">ou</string>
 </resources>

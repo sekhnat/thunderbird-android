@@ -32,8 +32,6 @@ dependencies {
     implementation(projects.feature.autodiscovery.service)
     implementation(projects.feature.autodiscovery.demo)
 
-    implementation(projects.feature.thundermail.api)
-
     api(projects.feature.account.common)
     implementation(projects.feature.account.oauth)
     implementation(projects.feature.account.server.settings)
@@ -41,12 +39,10 @@ dependencies {
     implementation(projects.feature.settings.import)
     api(projects.feature.account.server.validation)
 
-    implementation(projects.feature.thundermail.api)
     testImplementation(projects.core.ui.compose.testing)
 
     testImplementation(platform(libs.forkhandles.bom))
     testImplementation(libs.forkhandles.fabrikate4k)
-    testImplementation(projects.core.featureflag)
 }
 
 codeCoverage {

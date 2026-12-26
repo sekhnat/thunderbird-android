@@ -56,7 +56,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import net.thunderbird.components.ui.bolt.atom.icon.dualtone.DualToneWarningIcon
 import net.thunderbird.components.ui.bolt.atom.icon.filled.FilledDotIcon
 import net.thunderbird.components.ui.bolt.atom.icon.filled.FilledStarIcon
-import net.thunderbird.components.ui.bolt.atom.icon.filled.FilledThundermail
 import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlineBugReport
 import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedAccountIcon
 import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedBadgeIcon
@@ -121,7 +120,6 @@ object Icons {
         val Notifications: ImageVector = Icons.Filled.Notifications
         val Person: ImageVector = Icons.Filled.Person
         val Star: ImageVector = FilledStarIcon
-        val Thundermail: ImageVector = FilledThundermail
         val Warning: ImageVector = Icons.Filled.Warning
     }
 

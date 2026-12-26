@@ -62,4 +62,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">Numele dvs.</string>
     <string name="account_setup_options_your_name_error_required">Trebuie să vă scrieți numele.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Scanează codul QR</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">sau</string>
 </resources>

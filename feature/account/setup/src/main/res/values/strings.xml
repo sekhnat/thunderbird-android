@@ -65,4 +65,6 @@
     <string name="account_setup_create_account_creating">Creating account…</string>
     <string name="account_setup_create_account_error">An error occurred while trying to create the account</string>
     <string name="account_setup_create_account_created">Account successfully created</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Scan QR code</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">or</string>
 </resources>

@@ -56,4 +56,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">あなたのお名前</string>
     <string name="account_setup_options_your_name_error_required">あなたのお名前を入力してください。</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">QR コードをスキャン</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">または</string>
 </resources>

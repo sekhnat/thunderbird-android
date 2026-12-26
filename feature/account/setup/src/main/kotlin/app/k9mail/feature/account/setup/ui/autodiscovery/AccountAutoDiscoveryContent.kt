@@ -27,6 +27,7 @@ import app.k9mail.feature.account.setup.ui.autodiscovery.AccountAutoDiscoveryCon
 import app.k9mail.feature.account.setup.ui.autodiscovery.AccountAutoDiscoveryContract.State
 import app.k9mail.feature.account.setup.ui.autodiscovery.view.AutoDiscoveryResultApprovalView
 import app.k9mail.feature.account.setup.ui.autodiscovery.view.AutoDiscoveryResultView
+import app.k9mail.feature.account.setup.ui.autodiscovery.view.ScanQrCodeView
 import net.thunderbird.components.ui.bolt.molecule.ContentLoadingErrorView
 import net.thunderbird.components.ui.bolt.molecule.ErrorView
 import net.thunderbird.components.ui.bolt.molecule.LoadingView
@@ -34,13 +35,11 @@ import net.thunderbird.components.ui.bolt.molecule.input.EmailAddressInput
 import net.thunderbird.components.ui.bolt.molecule.input.PasswordInput
 import net.thunderbird.components.ui.bolt.template.ResponsiveWidthContainer
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
-import net.thunderbird.feature.thundermail.ui.component.ThundermailButtonPanel
 
 @Composable
 internal fun AccountAutoDiscoveryContent(
     state: State,
     onEvent: (Event) -> Unit,
-    onThundermailClick: () -> Unit,
     onScanQrCodeClick: () -> Unit,
     oAuthViewModel: AccountOAuthContract.ViewModel,
     brandName: String,
@@ -74,7 +73,6 @@ internal fun AccountAutoDiscoveryContent(
                 AutoDiscoveryContent(
                     state = state,
                     onEvent = onEvent,
-                    onThundermailClick = onThundermailClick,
                     onScanQrCodeClick = onScanQrCodeClick,
                     oAuthViewModel = oAuthViewModel,
                 )
@@ -94,7 +92,6 @@ internal fun AccountAutoDiscoveryContent(
 internal fun AutoDiscoveryContent(
     state: State,
     onEvent: (Event) -> Unit,
-    onThundermailClick: () -> Unit,
     onScanQrCodeClick: () -> Unit,
     oAuthViewModel: AccountOAuthContract.ViewModel,
     modifier: Modifier = Modifier,
@@ -122,7 +119,6 @@ internal fun AutoDiscoveryContent(
             ContentView(
                 state = contentState,
                 onEvent = onEvent,
-                onThundermailClick = onThundermailClick,
                 onScanQrCodeClick = onScanQrCodeClick,
                 oAuthViewModel = oAuthViewModel,
                 resources = resources,
@@ -138,7 +134,6 @@ internal fun AutoDiscoveryContent(
 internal fun ContentView(
     state: State,
     onEvent: (Event) -> Unit,
-    onThundermailClick: () -> Unit,
     onScanQrCodeClick: () -> Unit,
     oAuthViewModel: AccountOAuthContract.ViewModel,
     resources: Resources,
@@ -165,12 +160,9 @@ internal fun ContentView(
         }
 
         AnimatedVisibility(state.emailAddress.value.isBlank()) {
-            ThundermailButtonPanel(
-                onThundermailClick = onThundermailClick,
+            ScanQrCodeView(
                 onScanQrCodeClick = onScanQrCodeClick,
-                modifier = Modifier
-                    .testTag("thundermail_panel")
-                    .padding(bottom = BoltTheme.spacings.quadruple),
+                modifier = Modifier.padding(bottom = BoltTheme.spacings.quadruple),
             )
         }
 

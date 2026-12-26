@@ -59,4 +59,6 @@
         <item quantity="one">1 message</item>
         <item quantity="other">%d messages</item>
     </plurals>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Scan QR code</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">or</string>
 </resources>

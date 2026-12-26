@@ -59,4 +59,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">Ditt namn</string>
     <string name="account_setup_options_your_name_error_required">Ditt namn krävs.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Skanna QR-kod</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">eller</string>
 </resources>

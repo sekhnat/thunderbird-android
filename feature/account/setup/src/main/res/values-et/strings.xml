@@ -59,4 +59,6 @@
     </plurals>
     <string name="account_setup_options_your_name_label">Sinu nimi</string>
     <string name="account_setup_options_your_name_error_required">Sinu nimi peab olema sisestatud.</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Skaneeri QR-koodi</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">või</string>
 </resources>

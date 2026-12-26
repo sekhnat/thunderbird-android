@@ -35,10 +35,6 @@ internal object MviBaseline {
     )
 
     val screensOutsideUiPackage = setOf(
-        "feature/onboarding/migration/api/src/main/kotlin/app/k9mail/feature/onboarding/migration/api/OnboardingMigrationManager.kt::OnboardingMigrationScreen",
-        "feature/onboarding/migration/noop/src/main/kotlin/app/k9mail/feature/onboarding/migration/noop/NoOpOnboardingMigrationManager.kt::OnboardingMigrationScreen",
-        "feature/onboarding/migration/thunderbird/src/main/kotlin/app/k9mail/feature/onboarding/migration/thunderbird/TbOnboardingMigrationManager.kt::OnboardingMigrationScreen",
-        "feature/onboarding/migration/thunderbird/src/main/kotlin/app/k9mail/feature/onboarding/migration/thunderbird/TbOnboardingMigrationScreen.kt::TbOnboardingMigrationScreen",
         "legacy/ui/legacy/src/main/java/com/fsck/k9/activity/setup/AccountSetupComposition.kt::AccountSetupCompositionScreen",
     )
 

@@ -21,4 +21,6 @@
         <item quantity="one">Hver time</item>
         <item quantity="other">Hver %d. time</item>
     </plurals>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Scan QR-kode</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">eller</string>
 </resources>

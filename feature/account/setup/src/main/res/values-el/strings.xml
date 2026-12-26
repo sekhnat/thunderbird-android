@@ -59,4 +59,6 @@
     </plurals>
     <string name="account_setup_options_your_name_error_required">Το όνομά σας είναι υποχρεωτικό.</string>
     <string name="account_setup_options_your_name_label">Όνομα</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_button_label">Σάρωση κωδικού QR</string>
+    <string name="account_setup_auto_discovery_scan_qr_code_divider">ή</string>
 </resources>
