@@ -23,6 +23,7 @@ fun ButtonText(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
+        shape = BoltTheme.shapes.full,
         colors = ButtonDefaults.textButtonColors(
             contentColor = color ?: BoltTheme.colors.primary,
         ).toMaterial3Colors(),

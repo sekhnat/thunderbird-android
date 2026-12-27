@@ -1,7 +1,6 @@
 package net.thunderbird.components.ui.bolt.organism.banner
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
@@ -29,7 +28,7 @@ object BannerNotificationCardDefaults {
     val bannerInlineShape: Shape
         @ReadOnlyComposable
         @Composable
-        get() = RoundedCornerShape(size = 12.dp)
+        get() = BoltTheme.shapes.medium
 
     /**
      * The default behaviour for the [BannerInlineNotificationCard]

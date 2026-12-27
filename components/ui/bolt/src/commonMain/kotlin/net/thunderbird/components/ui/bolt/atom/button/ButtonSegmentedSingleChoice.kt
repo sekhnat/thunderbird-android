@@ -10,6 +10,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import net.thunderbird.components.ui.bolt.PreviewWithThemes
 import net.thunderbird.components.ui.bolt.atom.text.TextLabelLarge
+import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 /**
  * A segmented button group that allows the user to select a single option from a list of options.
@@ -40,6 +41,7 @@ fun <T> ButtonSegmentedSingleChoice(
                 shape = SegmentedButtonDefaults.itemShape(
                     index = index,
                     count = options.size,
+                    baseShape = BoltTheme.shapes.full,
                 ),
                 onClick = {
                     onClick(option)

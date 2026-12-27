@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import net.thunderbird.components.ui.bolt.PreviewWithThemes
+import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 @Composable
 fun ButtonFilledTonal(
@@ -19,6 +20,7 @@ fun ButtonFilledTonal(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
+        shape = BoltTheme.shapes.full,
     ) {
         Material3Text(
             text = text,

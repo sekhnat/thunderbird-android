@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.ButtonColors as Material3ButtonColors
 import androidx.compose.material3.ButtonDefaults as Material3ButtonDefaults
+import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 /**
  * Contains the default values used by buttons in the design system.
@@ -108,7 +109,7 @@ data object ButtonDefaults {
      */
     @Composable
     fun filledShape(
-        shape: Shape = Material3ButtonDefaults.shape,
+        shape: Shape = BoltTheme.shapes.full,
     ): ButtonShape = ButtonShape(shape = shape)
 
     /**
@@ -121,7 +122,7 @@ data object ButtonDefaults {
     @Composable
     fun outlinedShape(
         enabled: Boolean = true,
-        shape: Shape = Material3ButtonDefaults.outlinedShape,
+        shape: Shape = BoltTheme.shapes.full,
         border: ButtonBorderStroke = outlinedButtonBorder(enabled),
     ): ButtonShape = ButtonShape(shape = shape, borderStroke = border)
 

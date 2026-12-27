@@ -15,33 +15,36 @@ import net.thunderbird.components.ui.bolt.theme.default.defaultTypography
 import net.thunderbird.components.ui.bolt.resources.Res
 import net.thunderbird.components.ui.bolt.resources.bolt_thunderbird_logo
 
+private val thunderbirdImages = ThemeImages(
+    logo = Res.drawable.bolt_thunderbird_logo,
+)
+
+/**
+ * The default look of Thunderbird. Can be copied to create a different look.
+ */
+val thunderbirdThemeConfig = ThemeConfig(
+    colors = ThemeColorSchemeVariants(
+        dark = darkThemeColorScheme,
+        light = lightThemeColorScheme,
+    ),
+    elevations = defaultThemeElevations,
+    images = ThemeImageVariants(
+        light = thunderbirdImages,
+        dark = thunderbirdImages,
+    ),
+    sizes = defaultThemeSizes,
+    spacings = defaultThemeSpacings,
+    shapes = defaultThemeShapes,
+    typography = defaultTypography,
+)
+
 @Composable
 fun ThunderbirdBoltTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val images = ThemeImages(
-        logo = Res.drawable.bolt_thunderbird_logo,
-    )
-
-    val themeConfig = ThemeConfig(
-        colors = ThemeColorSchemeVariants(
-            dark = darkThemeColorScheme,
-            light = lightThemeColorScheme,
-        ),
-        elevations = defaultThemeElevations,
-        images = ThemeImageVariants(
-            light = images,
-            dark = images,
-        ),
-        sizes = defaultThemeSizes,
-        spacings = defaultThemeSpacings,
-        shapes = defaultThemeShapes,
-        typography = defaultTypography,
-    )
-
     BoltTheme(
-        themeConfig = themeConfig,
+        themeConfig = thunderbirdThemeConfig,
         darkTheme = darkTheme,
         content = content,
     )
