@@ -10,6 +10,10 @@ enum class DisplayCoreSettingKey(val value: String) {
     AppLanguage("language"),
     SplitViewMode("splitViewMode"),
     Theme("theme"),
+    ColorTheme("colorTheme"),
+    CustomThemeColor("customThemeColor"),
+    CornerStyle("cornerStyle"),
+    AppFont("appFont"),
 }
 
 interface DisplayCoreSettingsPreferenceManager : PreferenceManager<DisplayCoreSettings>

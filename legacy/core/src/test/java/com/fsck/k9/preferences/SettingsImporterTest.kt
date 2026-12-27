@@ -72,7 +72,7 @@ class SettingsImporterTest : K9RobolectricTest() {
     }
 
     @Test
-    fun `importSettings() should restore exported saved searches, color rules and font`() = runTest {
+    fun `importSettings() should restore exported saved searches, color rules, font and theme`() = runTest {
         // Arrange
         val storageProvider = get<StorageProvider>()
         val savedSearches = """[{"id":"1","name":"A & B","query":"\"final <offer>\""}]"""
@@ -82,6 +82,10 @@ class SettingsImporterTest : K9RobolectricTest() {
             .putString("messageColorRules", colorRules)
             .putString("composeFont", "CALIBRI")
             .putInt("composeFontSize", 11)
+            .putString("colorTheme", "CUSTOM")
+            .putInt("customThemeColor", 0xFF2E7D32.toInt())
+            .putString("cornerStyle", "ROUND")
+            .putString("appFont", "SERIF")
             .commit()
         val exportedSettings = ByteArrayOutputStream()
         SettingsExporter(
@@ -99,6 +103,10 @@ class SettingsImporterTest : K9RobolectricTest() {
             .remove("messageColorRules")
             .remove("composeFont")
             .remove("composeFontSize")
+            .remove("colorTheme")
+            .remove("customThemeColor")
+            .remove("cornerStyle")
+            .remove("appFont")
             .commit()
 
         // Act
@@ -113,6 +121,10 @@ class SettingsImporterTest : K9RobolectricTest() {
         assertThat(storageProvider.storage.getStringOrNull("messageColorRules")).isEqualTo(colorRules)
         assertThat(storageProvider.storage.getStringOrNull("composeFont")).isEqualTo("CALIBRI")
         assertThat(storageProvider.storage.getInt("composeFontSize", 0)).isEqualTo(11)
+        assertThat(storageProvider.storage.getStringOrNull("colorTheme")).isEqualTo("CUSTOM")
+        assertThat(storageProvider.storage.getInt("customThemeColor", 0)).isEqualTo(0xFF2E7D32.toInt())
+        assertThat(storageProvider.storage.getStringOrNull("cornerStyle")).isEqualTo("ROUND")
+        assertThat(storageProvider.storage.getStringOrNull("appFont")).isEqualTo("SERIF")
     }
 
     @Test

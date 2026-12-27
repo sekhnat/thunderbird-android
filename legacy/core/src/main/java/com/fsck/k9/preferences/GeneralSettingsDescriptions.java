@@ -43,7 +43,11 @@ import net.thunderbird.core.preference.LockScreenNotificationVisibility;
 import net.thunderbird.core.preference.NotificationQuickDelete;
 import net.thunderbird.core.preference.SplitViewMode;
 import net.thunderbird.core.preference.SubTheme;
+import net.thunderbird.core.preference.display.coreSettings.AppFont;
+import net.thunderbird.core.preference.display.coreSettings.ColorTheme;
+import net.thunderbird.core.preference.display.coreSettings.CornerStyle;
 import net.thunderbird.core.preference.display.coreSettings.DisplayCoreSettingsKt;
+import net.thunderbird.core.preference.display.coreSettings.ThemeAppearanceKt;
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListDateTimeFormat;
 import net.thunderbird.core.preference.interaction.PostMarkAsUnreadNavigation;
 import net.thunderbird.core.preference.interaction.PostRemoveNavigation;
@@ -226,6 +230,20 @@ class GeneralSettingsDescriptions {
         s.put("theme", Settings.versions(
             new V(1, new LegacyThemeSetting(AppTheme.LIGHT)),
             new V(58, new ThemeSetting(DisplayCoreSettingsKt.getDISPLAY_SETTINGS_DEFAULT_APP_THEME()))
+        ));
+        s.put("colorTheme", Settings.versions(
+            new V(120, new EnumSetting<>(ColorTheme.class,
+                ThemeAppearanceKt.getDISPLAY_SETTINGS_DEFAULT_COLOR_THEME()))
+        ));
+        s.put("customThemeColor", Settings.versions(
+            new V(120, new ColorSetting(ThemeAppearanceKt.DISPLAY_SETTINGS_DEFAULT_CUSTOM_THEME_COLOR))
+        ));
+        s.put("cornerStyle", Settings.versions(
+            new V(120, new EnumSetting<>(CornerStyle.class,
+                ThemeAppearanceKt.getDISPLAY_SETTINGS_DEFAULT_CORNER_STYLE()))
+        ));
+        s.put("appFont", Settings.versions(
+            new V(120, new EnumSetting<>(AppFont.class, ThemeAppearanceKt.getDISPLAY_SETTINGS_DEFAULT_APP_FONT()))
         ));
         s.put("messageViewTheme", Settings.versions(
             new V(16, new LegacyThemeSetting(AppTheme.LIGHT)),

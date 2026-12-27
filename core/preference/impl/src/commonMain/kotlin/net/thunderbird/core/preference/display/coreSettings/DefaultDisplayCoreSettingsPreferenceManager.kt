@@ -69,7 +69,26 @@ class DefaultDisplayCoreSettingsPreferenceManager(
             DisplayCoreSettingKey.SplitViewMode.value,
             DISPLAY_SETTINGS_DEFAULT_SPLIT_VIEW_MODE,
         ),
+        appearance = loadAppearance(),
     )
+
+    private fun loadAppearance() = ThemeAppearance(
+        colorTheme = findByName(DisplayCoreSettingKey.ColorTheme, DISPLAY_SETTINGS_DEFAULT_COLOR_THEME),
+        customColor = storage.getInt(
+            DisplayCoreSettingKey.CustomThemeColor.value,
+            DISPLAY_SETTINGS_DEFAULT_CUSTOM_THEME_COLOR,
+        ),
+        cornerStyle = findByName(DisplayCoreSettingKey.CornerStyle, DISPLAY_SETTINGS_DEFAULT_CORNER_STYLE),
+        font = findByName(DisplayCoreSettingKey.AppFont, DISPLAY_SETTINGS_DEFAULT_APP_FONT),
+    )
+
+    /**
+     * Unlike [getEnumOrDefault], this ignores unknown values, e.g. a theme that was removed from the app.
+     */
+    private inline fun <reified T : Enum<T>> findByName(key: DisplayCoreSettingKey, default: T): T {
+        val name = storage.getStringOrNull(key.value)
+        return enumValues<T>().find { it.name == name } ?: default
+    }
 
     private fun writeConfig(config: DisplayCoreSettings) {
         logger.debug(TAG) { "writeConfig() called with: config = $config" }
@@ -88,6 +107,10 @@ class DefaultDisplayCoreSettingsPreferenceManager(
                 )
                 storageEditor.putString(DisplayCoreSettingKey.AppLanguage.value, config.appLanguage)
                 storageEditor.putEnum(DisplayCoreSettingKey.SplitViewMode.value, config.splitViewMode)
+                storageEditor.putEnum(DisplayCoreSettingKey.ColorTheme.value, config.appearance.colorTheme)
+                storageEditor.putInt(DisplayCoreSettingKey.CustomThemeColor.value, config.appearance.customColor)
+                storageEditor.putEnum(DisplayCoreSettingKey.CornerStyle.value, config.appearance.cornerStyle)
+                storageEditor.putEnum(DisplayCoreSettingKey.AppFont.value, config.appearance.font)
                 storageEditor.commit().also { commited ->
                     logger.verbose(TAG) { "writeConfig: storageEditor.commit() resulted in: $commited" }
                 }
