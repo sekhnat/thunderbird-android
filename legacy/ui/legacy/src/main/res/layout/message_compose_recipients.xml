@@ -64,7 +64,7 @@
                 android:layout_margin="8dp"
                 android:id="@+id/crypto_special_inline"
                 app:srcCompat="@drawable/ic_healing"
-                app:tint="@color/light_black"
+                app:tint="?attr/cryptoIconColor"
                 />
 
             <ImageView
@@ -97,7 +97,7 @@
                     android:layout_height="16dp"
                     android:layout_gravity="end|bottom"
                     app:srcCompat="@drawable/ic_healing"
-                    app:tint="@color/light_black"
+                    app:tint="?attr/cryptoIconColor"
                     />
             </FrameLayout>
 

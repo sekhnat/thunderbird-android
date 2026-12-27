@@ -30,6 +30,7 @@
         <item name="tintColorBulletPointNegative">#dd2222</item>
         <item name="tintColorBulletPointNeutral">#888</item>
 
+        <item name="cryptoIconColor">#444444</item>
         <item name="openpgp_black">#000</item>
         <item name="openpgp_orange">#FF8800</item>
         <item name="openpgp_red">#CC0000</item>
@@ -67,6 +68,7 @@
         <item name="tintColorBulletPointNegative">#dd2222</item>
         <item name="tintColorBulletPointNeutral">#bbb</item>
 
+        <item name="cryptoIconColor">#444444</item>
         <item name="openpgp_black">#fff</item>
         <item name="openpgp_orange">#ee7700</item>
         <item name="openpgp_red">#CC0000</item>
