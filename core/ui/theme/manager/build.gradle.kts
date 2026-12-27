@@ -12,6 +12,8 @@ dependencies {
     implementation(projects.core.ui.legacy.designsystem)
 
     implementation(projects.core.preference.api)
+
+    implementation(libs.android.material)
 }
 
 codeCoverage {

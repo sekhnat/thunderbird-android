@@ -1,7 +1,6 @@
 package com.fsck.k9.contacts
 
 import android.content.Context
-import android.view.ContextThemeWrapper
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.getIntArray
 import com.fsck.k9.ui.resolveColorAttribute
@@ -18,7 +17,7 @@ class ContactLetterBitmapConfig(
     val backgroundColors: IntArray
 
     init {
-        val themedContext = ContextThemeWrapper(context, themeManager.appThemeResourceId)
+        val themedContext = themeManager.createThemedContext(context, themeManager.appTheme)
         val theme = themedContext.theme
 
         if (hasDefaultBackgroundColor) {

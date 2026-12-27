@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <style name="ThemeOverlay.Thunderbird.HighContrast.Light" parent="">
+        <item name="colorPrimary">#002C5B</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#00488F</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+
+        <item name="colorSecondary">#122C50</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#324A70</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+
+        <item name="colorTertiary">#431952</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#633871</item>
+        <item name="colorOnTertiaryContainer">#FFFFFF</item>
+
+        <item name="colorError">#600004</item>
+        <item name="colorOnError">#FFFFFF</item>
+        <item name="colorErrorContainer">#98000A</item>
+        <item name="colorOnErrorContainer">#FFFFFF</item>
+
+        <item name="colorSurfaceDim">#D0D0D0</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorSurfaceBright">#FFFFFF</item>
+        <item name="colorOnSurface">#000000</item>
+        <item name="colorOnSurfaceVariant">#000000</item>
+
+        <item name="colorSurfaceContainerLowest">#FFFFFF</item>
+        <item name="colorSurfaceContainerLow">#F5F5F5</item>
+        <item name="colorSurfaceContainer">#EBEBEB</item>
+        <item name="colorSurfaceContainerHigh">#E0E0E0</item>
+        <item name="colorSurfaceContainerHighest">#D6D6D6</item>
+
+        <item name="colorSurfaceInverse">#303030</item>
+        <item name="colorOnSurfaceInverse">#FFFFFF</item>
+        <item name="colorPrimaryInverse">#A9C7FF</item>
+
+        <item name="colorOutline">#2C2C2D</item>
+        <item name="colorOutlineVariant">#49494A</item>
+
+        <item name="colorPrimaryFixed">#00488F</item>
+        <item name="colorOnPrimaryFixed">#FFFFFF</item>
+        <item name="colorPrimaryFixedDim">#003266</item>
+        <item name="colorOnPrimaryFixedVariant">#FFFFFF</item>
+
+        <item name="colorSecondaryFixed">#324A70</item>
+        <item name="colorOnSecondaryFixed">#FFFFFF</item>
+        <item name="colorSecondaryFixedDim">#193357</item>
+        <item name="colorOnSecondaryFixedVariant">#FFFFFF</item>
+
+        <item name="colorTertiaryFixed">#633871</item>
+        <item name="colorOnTertiaryFixed">#FFFFFF</item>
+        <item name="colorTertiaryFixedDim">#4A2159</item>
+        <item name="colorOnTertiaryFixedVariant">#FFFFFF</item>
+
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="colorOnBackground">#000000</item>
+        <item name="colorSurfaceVariant">#D6D6D6</item>
+    </style>
+
+    <style name="ThemeOverlay.Thunderbird.HighContrast.Dark" parent="">
+        <item name="colorPrimary">#EBF0FF</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorPrimaryContainer">#A2C4FF</item>
+        <item name="colorOnPrimaryContainer">#000B1F</item>
+
+        <item name="colorSecondary">#EBF0FF</item>
+        <item name="colorOnSecondary">#000000</item>
+        <item name="colorSecondaryContainer">#ACC3F0</item>
+        <item name="colorOnSecondaryContainer">#000B1F</item>
+
+        <item name="colorTertiary">#FFEAFF</item>
+        <item name="colorOnTertiary">#000000</item>
+        <item name="colorTertiaryContainer">#E5B0F3</item>
+        <item name="colorOnTertiaryContainer">#190024</item>
+
+        <item name="colorError">#FFECE9</item>
+        <item name="colorOnError">#000000</item>
+        <item name="colorErrorContainer">#FFAEA4</item>
+        <item name="colorOnErrorContainer">#220001</item>
+
+        <item name="colorSurfaceDim">#000000</item>
+        <item name="colorSurface">#000000</item>
+        <item name="colorSurfaceBright">#4A4A4A</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#FFFFFF</item>
+
+        <item name="colorSurfaceContainerLowest">#000000</item>
+        <item name="colorSurfaceContainerLow">#141414</item>
+        <item name="colorSurfaceContainer">#1F1F1F</item>
+        <item name="colorSurfaceContainerHigh">#2B2B2B</item>
+        <item name="colorSurfaceContainerHighest">#363636</item>
+
+        <item name="colorSurfaceInverse">#E2E2E2</item>
+        <item name="colorOnSurfaceInverse">#000000</item>
+        <item name="colorPrimaryInverse">#00478D</item>
+
+        <item name="colorOutline">#F2EFF1</item>
+        <item name="colorOutlineVariant">#C4C2C3</item>
+
+        <item name="colorPrimaryFixed">#D6E3FF</item>
+        <item name="colorOnPrimaryFixed">#000000</item>
+        <item name="colorPrimaryFixedDim">#A9C7FF</item>
+        <item name="colorOnPrimaryFixedVariant">#00112A</item>
+
+        <item name="colorSecondaryFixed">#D6E3FF</item>
+        <item name="colorOnSecondaryFixed">#000000</item>
+        <item name="colorSecondaryFixedDim">#AFC7F4</item>
+        <item name="colorOnSecondaryFixedVariant">#00112A</item>
+
+        <item name="colorTertiaryFixed">#FAD7FF</item>
+        <item name="colorOnTertiaryFixed">#000000</item>
+        <item name="colorTertiaryFixedDim">#E9B4F7</item>
+        <item name="colorOnTertiaryFixedVariant">#230030</item>
+
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorOnBackground">#FFFFFF</item>
+        <item name="colorSurfaceVariant">#363636</item>
+    </style>
+
+</resources>

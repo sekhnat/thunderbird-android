@@ -23,6 +23,7 @@ import androidx.lifecycle.asLiveData
 import com.fsck.k9.controller.push.PushController
 import java.util.Locale
 import kotlin.math.max
+import net.thunderbird.core.preference.display.coreSettings.ThemeAppearance
 import net.thunderbird.core.ui.theme.api.Theme
 import net.thunderbird.core.ui.theme.manager.ThemeManager
 import org.koin.android.ext.android.inject
@@ -37,6 +38,7 @@ abstract class BaseActivity(
     private val appLanguageManager: AppLanguageManager by inject()
 
     private var overrideLocaleOnLaunch: Locale? = null
+    private lateinit var appearanceOnLaunch: ThemeAppearance
 
     override fun attachBaseContext(baseContext: Context) {
         overrideLocaleOnLaunch = appLanguageManager.getOverrideLocale()
@@ -49,6 +51,7 @@ abstract class BaseActivity(
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        appearanceOnLaunch = themeManager.appearance
         initializeTheme()
         initializePushController()
 
@@ -62,6 +65,12 @@ abstract class BaseActivity(
 
         setLayoutDirection()
         listenForAppLanguageChanges()
+        listenForAppearanceChanges()
+    }
+
+    override fun onNightModeChanged(mode: Int) {
+        // Activities that handle this change themselves get their base theme set again, which drops our overlays
+        initializeTheme()
     }
 
     // On Android 12+ the layout direction doesn't seem to be updated when recreating the activity. This is a problem
@@ -80,12 +89,19 @@ abstract class BaseActivity(
         }
     }
 
-    private fun initializeTheme() {
-        val theme = when (themeType) {
-            ThemeType.DEFAULT -> themeManager.appThemeResourceId
-            ThemeType.DIALOG -> themeManager.translucentDialogThemeResourceId
+    private fun listenForAppearanceChanges() {
+        themeManager.appearanceFlow.asLiveData().observe(this) { appearance ->
+            if (appearance != appearanceOnLaunch) {
+                recreateCompat()
+            }
         }
-        setTheme(theme)
+    }
+
+    private fun initializeTheme() {
+        when (themeType) {
+            ThemeType.DEFAULT -> themeManager.applyAppTheme(this)
+            ThemeType.DIALOG -> themeManager.applyTranslucentDialogTheme(this)
+        }
     }
 
     private fun initializePushController() {

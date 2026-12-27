@@ -3,7 +3,6 @@ package com.fsck.k9.ui.messageview
 import android.content.Context
 import android.net.Uri
 import android.text.format.DateUtils
-import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -45,7 +44,7 @@ import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.android.common.activity.CreateDocumentResultContract
 import net.thunderbird.core.file.FileSaver
 import net.thunderbird.core.preference.download.DownloadSettingsPreferenceManager
-import net.thunderbird.core.ui.theme.api.ThemeManager
+import net.thunderbird.core.ui.theme.manager.ThemeManager
 import net.thunderbird.feature.mail.message.reader.api.ui.MessageReaderViewContract
 import net.thunderbird.feature.mail.messagefile.MessageFileLauncher
 import org.koin.compose.koinInject
@@ -73,7 +72,7 @@ fun MessageFileView(
 
     AndroidView(
         factory = { context ->
-            val themedContext = ContextThemeWrapper(context, themeManager.messageViewThemeResourceId)
+            val themedContext = themeManager.createThemedContext(context, themeManager.messageViewTheme)
             val view = LayoutInflater.from(themedContext).inflate(R.layout.message, null) as MessageTopView
             view.setAttachmentCallback(attachmentHandler)
             view.setMessageReaderViewModel(readerViewModel)

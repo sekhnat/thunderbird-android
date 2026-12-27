@@ -44,9 +44,4 @@ private class FakeThemeManager(
 ) : ThemeManager {
     override val appTheme: Theme = Theme.LIGHT
     override val messageViewTheme: Theme = Theme.LIGHT
-    override val appThemeResourceId: Int = 0
-    override val messageViewThemeResourceId: Int = 0
-    override val messageComposeThemeResourceId: Int = 0
-    override val dialogThemeResourceId: Int = 0
-    override val translucentDialogThemeResourceId: Int = 0
 }

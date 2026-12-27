@@ -18,7 +18,9 @@ internal val providerDiModule = module {
 
     single<ThemeProvider> { TbThemeProvider() }
 
-    single<FeatureThemeProvider> { TbFeatureThemeProvider() }
+    single<FeatureThemeProvider> {
+        TbFeatureThemeProvider(themeManager = get(), themeConfigFactory = ThemeConfigFactory(themeManager = get()))
+    }
 
     single<NotificationIconResourceProvider> {
         TbAppIconNotificationProvider()

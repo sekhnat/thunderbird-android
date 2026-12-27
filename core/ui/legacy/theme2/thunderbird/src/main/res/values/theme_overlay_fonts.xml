@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <style name="ThemeOverlay.Thunderbird.Font.Serif" parent="">
+        <!-- Used by text styles that do not set a font -->
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Thunderbird.Serif.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Thunderbird.Serif.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Thunderbird.Serif.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Thunderbird.Serif.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Thunderbird.Serif.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Thunderbird.Serif.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Thunderbird.Serif.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Thunderbird.Serif.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Thunderbird.Serif.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Thunderbird.Serif.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Thunderbird.Serif.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Thunderbird.Serif.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Thunderbird.Serif.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Thunderbird.Serif.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Thunderbird.Serif.LabelSmall</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Serif.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="ThemeOverlay.Thunderbird.Font.Monospace" parent="">
+        <!-- Used by text styles that do not set a font -->
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Thunderbird.Monospace.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Thunderbird.Monospace.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Thunderbird.Monospace.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Thunderbird.Monospace.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Thunderbird.Monospace.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Thunderbird.Monospace.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Thunderbird.Monospace.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Thunderbird.Monospace.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Thunderbird.Monospace.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Thunderbird.Monospace.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Thunderbird.Monospace.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Thunderbird.Monospace.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Thunderbird.Monospace.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Thunderbird.Monospace.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Thunderbird.Monospace.LabelSmall</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <style name="TextAppearance.Thunderbird.Monospace.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+</resources>

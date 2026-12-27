@@ -34,7 +34,6 @@ import android.os.Handler;
 import android.os.Parcelable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -391,8 +390,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         sizeFormatter = new SizeFormatter(getResources());
 
         ThemeManager themeManager = getThemeManager();
-        int messageComposeThemeResourceId = themeManager.getMessageComposeThemeResourceId();
-        ContextThemeWrapper themeContext = new ContextThemeWrapper(this, messageComposeThemeResourceId);
+        Context themeContext = themeManager.createThemedContext(this, themeManager.getMessageComposeTheme());
 
         LayoutInflater themedLayoutInflater = LayoutInflater.from(themeContext);
         contentContainer.setLayoutInflater(themedLayoutInflater);
@@ -1696,8 +1694,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                         })
                         .create();
             case DIALOG_CHOOSE_IDENTITY:
-                int dialogThemeResourceId = getThemeManager().getDialogThemeResourceId();
-                Context context = new ContextThemeWrapper(this, dialogThemeResourceId);
+                Context context = getThemeManager().createDialogContext(this);
                 builder = new MaterialAlertDialogBuilder(context);
                 builder.setTitle(R.string.send_as);
                 final IdentityAdapter adapter = new IdentityAdapter(context);

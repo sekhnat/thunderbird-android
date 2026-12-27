@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Parcelable
 import android.os.SystemClock
-import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -252,8 +251,7 @@ class MessageViewFragment :
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        val messageViewThemeResourceId = themeManager.messageViewThemeResourceId
-        val themedContext = ContextThemeWrapper(inflater.context, messageViewThemeResourceId)
+        val themedContext = themeManager.createThemedContext(inflater.context, themeManager.messageViewTheme)
         val layoutInflater = LayoutInflater.from(themedContext)
 
         val view = layoutInflater.inflate(R.layout.message, container, false)

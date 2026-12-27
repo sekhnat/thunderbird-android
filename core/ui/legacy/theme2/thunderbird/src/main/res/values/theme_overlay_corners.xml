@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Keep the sizes in sync with the shapes used for Compose in ThemeConfigFactory -->
+    <style name="ThemeOverlay.Thunderbird.Corners.Square" parent="">
+        <item name="shapeCornerSizeExtraSmall">0dp</item>
+        <item name="shapeCornerSizeSmall">0dp</item>
+        <item name="shapeCornerSizeMedium">0dp</item>
+        <item name="shapeCornerSizeLarge">0dp</item>
+        <item name="shapeCornerSizeLargeIncreased">0dp</item>
+        <item name="shapeCornerSizeExtraLarge">0dp</item>
+        <item name="shapeCornerSizeExtraLargeIncreased">0dp</item>
+        <item name="shapeCornerSizeExtraExtraLarge">0dp</item>
+
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Thunderbird.Square.SmallComponent</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Thunderbird.Square.MediumComponent</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Thunderbird.Square.LargeComponent</item>
+
+        <item name="materialButtonStyle">@style/Widget.Thunderbird.Button.Square</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Thunderbird.Button.Outlined.Square</item>
+        <item name="borderlessButtonStyle">@style/Widget.Thunderbird.Button.Text.Square</item>
+    </style>
+
+    <style name="ShapeAppearance.Thunderbird.Square.SmallComponent" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Thunderbird.Square.MediumComponent" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Thunderbird.Square.LargeComponent" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ThemeOverlay.Thunderbird.Corners.Round" parent="">
+        <item name="shapeCornerSizeExtraSmall">8dp</item>
+        <item name="shapeCornerSizeSmall">12dp</item>
+        <item name="shapeCornerSizeMedium">20dp</item>
+        <item name="shapeCornerSizeLarge">24dp</item>
+        <item name="shapeCornerSizeLargeIncreased">28dp</item>
+        <item name="shapeCornerSizeExtraLarge">36dp</item>
+        <item name="shapeCornerSizeExtraLargeIncreased">40dp</item>
+        <item name="shapeCornerSizeExtraExtraLarge">48dp</item>
+
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Thunderbird.Round.SmallComponent</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Thunderbird.Round.MediumComponent</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Thunderbird.Round.LargeComponent</item>
+    </style>
+
+    <style name="ShapeAppearance.Thunderbird.Round.SmallComponent" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerSize">8dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Thunderbird.Round.MediumComponent" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Thunderbird.Round.LargeComponent" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="Widget.Thunderbird.Button.Square" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/ShapeAppearance.Thunderbird.Square.SmallComponent</item>
+    </style>
+
+    <style name="Widget.Thunderbird.Button.Outlined.Square" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.Thunderbird.Square.SmallComponent</item>
+    </style>
+
+    <style name="Widget.Thunderbird.Button.Text.Square" parent="Widget.Material3.Button.TextButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.Thunderbird.Square.SmallComponent</item>
+    </style>
+
+</resources>

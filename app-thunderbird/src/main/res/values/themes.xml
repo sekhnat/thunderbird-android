@@ -78,6 +78,43 @@
         <item name="openpgp_dark_grey">#bbb</item>
     </style>
 
+    <!-- Applied on top of all color themes except the default one -->
+    <style name="ThemeOverlay.Thunderbird.Accents" parent="">
+        <!-- Used by the dialogs of preferences -->
+        <item name="colorBackgroundFloating">?attr/colorSurfaceContainerHigh</item>
+
+        <item name="messageListSwipeSelectColor">?attr/colorPrimary</item>
+        <item name="messageListSwipeToggleReadColor">?attr/colorPrimary</item>
+
+        <item name="contactPictureFallbackDefaultBackgroundColor">?attr/colorOutline</item>
+        <item name="contactTokenBackgroundColor">?attr/colorSurfaceContainerHighest</item>
+        <item name="tintColorBulletPointNeutral">?attr/colorOutline</item>
+
+        <item name="cryptoIconColor">?attr/colorOnSurfaceVariant</item>
+        <item name="openpgp_black">?attr/colorOnSurface</item>
+        <item name="openpgp_grey">?attr/colorOutline</item>
+        <item name="openpgp_dark_grey">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- The default star, status and swipe colors don't stand out enough on a white background -->
+    <style name="ThemeOverlay.Thunderbird.HighContrast.Light.Accents" parent="ThemeOverlay.Thunderbird.HighContrast.Light">
+        <item name="iconStarColor">#7A4F00</item>
+
+        <item name="messageListSwipeToggleStarColor">#7A4F00</item>
+        <item name="messageListSwipeArchiveColor">#1B5E20</item>
+        <item name="messageListSwipeDeleteColor">#8E0000</item>
+        <item name="messageListSwipeSpamColor">#8E0000</item>
+        <item name="messageListSwipeMoveColor">#4A148C</item>
+
+        <item name="tintColorBulletPointPositive">#1B5E20</item>
+        <item name="tintColorBulletPointNegative">#8E0000</item>
+
+        <item name="openpgp_orange">#7A4F00</item>
+        <item name="openpgp_red">#8E0000</item>
+        <item name="openpgp_green">#1B5E20</item>
+        <item name="openpgp_blue">#00488F</item>
+    </style>
+
     <style name="Theme.Thunderbird.Light.Dialog" parent="Theme.Thunderbird.Light" />
     <style name="Theme.Thunderbird.Dark.Dialog" parent="Theme.Thunderbird.Dark" />
 
