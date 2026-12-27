@@ -12,6 +12,116 @@
         android:theme="@style/Theme.Thunderbird.Startup"
         >
 
+        <!-- The default app icon uses MainActivity. There is one alias for each of the other app icons. -->
+        <!-- TbLauncherIconManager makes sure that exactly one of them is enabled. -->
+        <!-- IMPORTANT: The names can't be changed. Otherwise the app would disappear from home screens. -->
+        <activity
+            android:name=".launcher.LauncherIconActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false"
+            />
+
+        <activity-alias
+            android:name="net.thunderbird.android.launcher.BlackIcon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_black"
+            android:targetActivity=".launcher.LauncherIconActivity"
+            >
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_EMAIL" />
+            </intent-filter>
+
+        </activity-alias>
+
+        <activity-alias
+            android:name="net.thunderbird.android.launcher.ForestIcon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_forest"
+            android:targetActivity=".launcher.LauncherIconActivity"
+            >
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_EMAIL" />
+            </intent-filter>
+
+        </activity-alias>
+
+        <activity-alias
+            android:name="net.thunderbird.android.launcher.PlumIcon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_plum"
+            android:targetActivity=".launcher.LauncherIconActivity"
+            >
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_EMAIL" />
+            </intent-filter>
+
+        </activity-alias>
+
+        <activity-alias
+            android:name="net.thunderbird.android.launcher.SepiaIcon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_sepia"
+            android:targetActivity=".launcher.LauncherIconActivity"
+            >
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_EMAIL" />
+            </intent-filter>
+
+        </activity-alias>
+
+        <activity-alias
+            android:name="net.thunderbird.android.launcher.HighContrastIcon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_high_contrast"
+            android:targetActivity=".launcher.LauncherIconActivity"
+            >
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_EMAIL" />
+            </intent-filter>
+
+        </activity-alias>
+
+        <receiver
+            android:name=".launcher.LauncherIconRestoreReceiver"
+            android:exported="false"
+            >
+
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+
+        </receiver>
+
         <activity
             android:name="com.fsck.k9.ui.settings.account.OpenPgpAppSelectDialog"
             android:configChanges="locale"

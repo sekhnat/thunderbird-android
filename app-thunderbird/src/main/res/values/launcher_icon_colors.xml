@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_icon_background_black">#000000</color>
+    <color name="launcher_icon_background_forest">#A8F2B4</color>
+    <color name="launcher_icon_background_plum">#FFD6F9</color>
+    <color name="launcher_icon_background_sepia">#EADCBE</color>
+    <color name="launcher_icon_background_high_contrast">#FFFFFF</color>
+</resources>

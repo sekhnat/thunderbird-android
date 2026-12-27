@@ -15,7 +15,7 @@ import org.koin.android.ext.android.inject
 
 private const val TAG = "MainActivity"
 
-class MainActivity : BaseActivity() {
+open class MainActivity : BaseActivity() {
 
     private val startupRouter: StartupRouter by inject()
     private val databaseUpgradeInterceptor: DatabaseUpgradeInterceptor by inject()

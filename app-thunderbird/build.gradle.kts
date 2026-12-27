@@ -235,6 +235,8 @@ dependencies {
     implementation(projects.feature.mail.message.list.internal)
     implementation(projects.feature.mail.message.reader.api)
 
+    implementation(projects.feature.settings.theme.api)
+
     implementation(projects.feature.widget.messageList)
     implementation(projects.feature.widget.messageListGlance)
     implementation(projects.feature.widget.shortcut)

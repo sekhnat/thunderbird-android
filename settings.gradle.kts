@@ -177,6 +177,7 @@ include(
 
 include(
     ":feature:settings:import",
+    ":feature:settings:theme:api",
 )
 
 include(
