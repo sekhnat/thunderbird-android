@@ -178,6 +178,7 @@ include(
 include(
     ":feature:settings:import",
     ":feature:settings:theme:api",
+    ":feature:settings:theme:internal",
 )
 
 include(

@@ -104,6 +104,10 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
         launchOnClick("privacy_address_suggestions", FeatureLauncherTarget.AddressList)
         launchOnClick("message_color_rules", FeatureLauncherTarget.MessageColorRules)
         launchOnClick("search_index", FeatureLauncherTarget.SearchIndex)
+        launchOnClick("theme_settings", FeatureLauncherTarget.ThemeSettings)
+        featureFlagProvider.provide(GeneratedFeatureFlagKey.THEME_MANAGER).onDisabledOrUnavailable {
+            findPreference<Preference>("theme_settings")?.remove()
+        }
         findPreference<ListPreference>("download_location")?.let(downloadLocationPreferenceBinder::bind)
         findPreference<ListPreference>("send_delay")?.let(SendDelayPreferenceBinder(resources)::bind)
         findPreference<ListPreference>("compose_font")?.let(ComposeFontPreferenceBinder(resources)::bindFont)

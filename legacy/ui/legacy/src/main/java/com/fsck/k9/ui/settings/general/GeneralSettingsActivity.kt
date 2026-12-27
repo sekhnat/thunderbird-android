@@ -107,6 +107,9 @@ class GeneralSettingsActivity : BaseActivity(), OnPreferenceStartScreenCallback,
                     ignorePreference(key)
                 }
             }
+            featureFlagProvider.provide(GeneratedFeatureFlagKey.THEME_MANAGER).onDisabledOrUnavailable {
+                ignorePreference("theme_settings")
+            }
         }
 
         searchPreferenceMenuItem.setOnActionExpandListener(

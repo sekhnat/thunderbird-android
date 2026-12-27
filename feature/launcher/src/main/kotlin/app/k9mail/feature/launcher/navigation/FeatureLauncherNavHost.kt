@@ -29,6 +29,7 @@ import net.thunderbird.feature.mail.outlookexport.OutlookExportNavigation
 import net.thunderbird.feature.mail.outlookimport.OutlookImportNavigation
 import net.thunderbird.feature.navigation.changelog.api.ChangelogNavigation
 import net.thunderbird.feature.search.index.SearchIndexNavigation
+import net.thunderbird.feature.settings.theme.ThemeSettingsNavigation
 import org.koin.compose.koinInject
 
 @Suppress("LongMethod")
@@ -53,6 +54,7 @@ fun FeatureLauncherNavHost(
     addressListNavigation: AddressListNavigation = koinInject(),
     messageColorRulesNavigation: MessageColorRulesNavigation = koinInject(),
     searchIndexNavigation: SearchIndexNavigation = koinInject(),
+    themeSettingsNavigation: ThemeSettingsNavigation = koinInject(),
 ) {
     val activity = LocalActivity.current as ComponentActivity
 
@@ -151,6 +153,12 @@ fun FeatureLauncherNavHost(
         )
 
         searchIndexNavigation.registerRoutes(
+            navGraphBuilder = this,
+            onBack = onBack,
+            onFinish = { onBack() },
+        )
+
+        themeSettingsNavigation.registerRoutes(
             navGraphBuilder = this,
             onBack = onBack,
             onFinish = { onBack() },

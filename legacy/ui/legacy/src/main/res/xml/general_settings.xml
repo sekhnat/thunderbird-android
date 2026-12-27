@@ -38,6 +38,12 @@
                 android:title="@string/settings_theme_label"
                 />
 
+            <Preference
+                android:key="theme_settings"
+                android:summary="@string/general_settings_theme_settings_summary"
+                android:title="@string/general_settings_theme_settings_title"
+                />
+
             <CheckBoxPreference
                 android:key="fixed_message_view_theme"
                 android:summaryOff="@string/settings_message_theme_selection_summary_off"

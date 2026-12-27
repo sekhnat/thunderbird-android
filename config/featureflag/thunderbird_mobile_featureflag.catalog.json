@@ -1,6 +1,6 @@
 {
   "$schema": "thunderbird_mobile_featureflag.schema.json",
-  "version": "2026-12-26.3",
+  "version": "2026-12-27.1",
   "flags": [
     {
       "key": "archive_marks_as_read",
@@ -67,6 +67,11 @@
       "key": "use_rich_text_composer",
       "default": false,
       "description": "Enables formatting text when writing messages and signatures."
+    },
+    {
+      "key": "theme_manager",
+      "default": true,
+      "description": "Adds the 'Themes' screen to the display settings."
     }
   ],
   "overrides": {

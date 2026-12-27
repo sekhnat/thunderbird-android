@@ -18,6 +18,7 @@ import net.thunderbird.feature.mail.outlookimport.OutlookImportRoute
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
 import net.thunderbird.feature.navigation.changelog.api.ChangelogRoute
 import net.thunderbird.feature.search.index.SearchIndexRoute
+import net.thunderbird.feature.settings.theme.ThemeSettingsRoute
 
 sealed class FeatureLauncherTarget(
     val deepLinkUri: Uri,
@@ -110,6 +111,10 @@ sealed class FeatureLauncherTarget(
 
     data object SecretDebugSettingsFeatureFlag : FeatureLauncherTarget(
         deepLinkUri = SecretDebugSettingsRoute(tab = SecretDebugSettingsRoute.Tab.FeatureFlag).route().toUri(),
+    )
+
+    data object ThemeSettings : FeatureLauncherTarget(
+        deepLinkUri = ThemeSettingsRoute.route().toUri(),
     )
 
     data object RemoteFeatureFlag : FeatureLauncherTarget(deepLinkUri = RemoteFeatureFlagRoute.route().toUri())

@@ -60,6 +60,7 @@ dependencies {
     implementation(projects.feature.notification.api)
     implementation(projects.feature.search.index.api)
     implementation(projects.feature.search.index.internal)
+    implementation(projects.feature.settings.theme.internal)
     implementation(projects.feature.widget.messageList)
 
     implementation(projects.feature.mail.message.api)

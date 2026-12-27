@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_settings_title">Themes</string>
+
+    <string name="theme_settings_preview_description">Preview of the message list</string>
+    <string name="theme_settings_preview_folder">Inbox</string>
+    <string name="theme_settings_preview_first_subject">Welcome aboard</string>
+    <string name="theme_settings_preview_first_text">Your new look, at a glance</string>
+    <string name="theme_settings_preview_second_subject">Lunch on Friday?</string>
+    <string name="theme_settings_preview_second_text">The usual place at noon</string>
+
+    <string name="theme_settings_colors_title">Colors</string>
+    <string name="theme_settings_color_theme_thunderbird">Thunderbird</string>
+    <string name="theme_settings_color_theme_black">Black</string>
+    <string name="theme_settings_color_theme_forest">Forest</string>
+    <string name="theme_settings_color_theme_plum">Plum</string>
+    <string name="theme_settings_color_theme_sepia">Sepia</string>
+    <string name="theme_settings_color_theme_high_contrast">High contrast</string>
+    <string name="theme_settings_color_theme_wallpaper">Wallpaper</string>
+    <string name="theme_settings_color_theme_custom">Your color</string>
+
+    <string name="theme_settings_color_blue">Blue</string>
+    <string name="theme_settings_color_indigo">Indigo</string>
+    <string name="theme_settings_color_purple">Purple</string>
+    <string name="theme_settings_color_pink">Pink</string>
+    <string name="theme_settings_color_red">Red</string>
+    <string name="theme_settings_color_orange">Orange</string>
+    <string name="theme_settings_color_yellow">Yellow</string>
+    <string name="theme_settings_color_green">Green</string>
+    <string name="theme_settings_color_teal">Teal</string>
+    <string name="theme_settings_color_gray">Gray</string>
+    <string name="theme_settings_color_code_label">Color code</string>
+    <string name="theme_settings_color_code_error">Enter a code with six digits, like #1373D9</string>
+    <string name="theme_settings_color_code_action">Use this color</string>
+
+    <string name="theme_settings_corners_title">Corners</string>
+    <string name="theme_settings_corners_square">Square</string>
+    <string name="theme_settings_corners_standard">Standard</string>
+    <string name="theme_settings_corners_round">Round</string>
+
+    <string name="theme_settings_font_title">Font</string>
+    <string name="theme_settings_font_system">System</string>
+    <string name="theme_settings_font_serif">Serif</string>
+    <string name="theme_settings_font_monospace">Monospace</string>
+
+    <string name="theme_settings_launcher_icon_title">App icon</string>
+    <string name="theme_settings_launcher_icon_description">The app icon does not change with the theme.</string>
+    <string name="theme_settings_launcher_icon_confirm_title">Change the app icon?</string>
+    <string name="theme_settings_launcher_icon_confirm_text">The app may close when the icon changes. Some home screens also move or remove the icon. You can add it again from the list of apps.</string>
+    <string name="theme_settings_launcher_icon_confirm_action">Change</string>
+    <string name="theme_settings_launcher_icon_cancel_action">Cancel</string>
+
+    <string name="theme_settings_reset_action">Reset to default</string>
+</resources>

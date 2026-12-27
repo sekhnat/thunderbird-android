@@ -9,6 +9,7 @@ import net.thunderbird.app.common.feature.search.saved.savedSearchDiModule
 import net.thunderbird.feature.account.avatar.featureAccountAvatarDiModule
 import net.thunderbird.feature.mail.message.composer.internal.featureMailMessageComposerDiModule
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawerExternalContract
+import net.thunderbird.feature.settings.theme.internal.featureSettingsThemeDiModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -20,6 +21,7 @@ internal val appCommonFeatureDiModule = module {
     includes(featureMailMessageComposerDiModule)
     includes(savedSearchDiModule)
     includes(searchIndexDiModule)
+    includes(featureSettingsThemeDiModule)
 
     factory<FeatureLauncherExternalContract.MessageListLauncher> {
         MessageListLauncher(
