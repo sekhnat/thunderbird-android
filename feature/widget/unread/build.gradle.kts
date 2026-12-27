@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.core.ui.theme.api)
     implementation(projects.feature.mail.account.api)
     implementation(projects.core.ui.legacy.theme2.common)
 

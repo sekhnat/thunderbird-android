@@ -5,6 +5,8 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.PendingIntentCompat
@@ -14,6 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.core.ui.theme.api.Theme
+import net.thunderbird.core.ui.theme.api.ThemeColorsProvider
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -52,6 +56,7 @@ private const val TAG = "BaseUnreadWidgetProvider"
 abstract class BaseUnreadWidgetProvider : AppWidgetProvider(), KoinComponent {
     private val repository: UnreadWidgetRepository by inject()
     private val logger: Logger by inject()
+    private val themeColorsProvider: ThemeColorsProvider by inject()
     private val widgetScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -138,6 +143,7 @@ abstract class BaseUnreadWidgetProvider : AppWidgetProvider(), KoinComponent {
 
                 val displayCount = if (unreadCount <= MAX_COUNT) unreadCount.toString() else "$MAX_COUNT+"
                 remoteViews.setTextViewText(R.id.unread_count, displayCount)
+                setUnreadCountColors(remoteViews)
             }
 
             remoteViews.setTextViewText(R.id.title, data.title)
@@ -154,6 +160,25 @@ abstract class BaseUnreadWidgetProvider : AppWidgetProvider(), KoinComponent {
         )
 
         appWidgetManager.updateAppWidget(appWidgetId, remoteViews)
+    }
+
+    /**
+     * Older versions of Android can't change the color of the background without losing its rounded corners.
+     */
+    private fun setUnreadCountColors(remoteViews: RemoteViews) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+
+        val lightColors = themeColorsProvider.getColors(Theme.LIGHT)
+        val darkColors = themeColorsProvider.getColors(Theme.DARK)
+        if (lightColors == null || darkColors == null) return
+
+        remoteViews.setColorStateList(
+            R.id.unread_count,
+            "setBackgroundTintList",
+            ColorStateList.valueOf(lightColors.primary),
+            ColorStateList.valueOf(darkColors.primary),
+        )
+        remoteViews.setColorInt(R.id.unread_count, "setTextColor", lightColors.onPrimary, darkColors.onPrimary)
     }
 
     companion object {

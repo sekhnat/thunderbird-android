@@ -14,6 +14,7 @@ import com.fsck.k9.CoreResourceProvider
 import com.fsck.k9.activity.MessageHomeActivity
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.core.preference.GeneralSettingsManager
+import net.thunderbird.core.ui.theme.api.ThemeColorsProvider
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchAccount
 import org.koin.core.component.KoinComponent
@@ -24,11 +25,13 @@ internal class MessageListRemoteViewFactory(private val context: Context) : Remo
     private val messageListLoader: MessageListLoader by inject()
     private val coreResourceProvider: CoreResourceProvider by inject()
     private val generalSettingsManager: GeneralSettingsManager by inject()
+    private val themeColorsProvider: ThemeColorsProvider by inject()
 
     private lateinit var unifiedInboxFolders: LocalMessageSearch
 
     private var messageListItems = emptyList<MessageListItem>()
     private var senderAboveSubject = false
+    private var themedRemoteViews = ThemedRemoteViews(context, themeColorsProvider)
 
     override fun onCreate() {
         unifiedInboxFolders = SearchAccount.createUnifiedInboxSearch(
@@ -40,6 +43,7 @@ internal class MessageListRemoteViewFactory(private val context: Context) : Remo
     }
 
     override fun onDataSetChanged() {
+        themedRemoteViews = ThemedRemoteViews(context, themeColorsProvider)
         loadMessageList()
     }
 
@@ -89,11 +93,7 @@ internal class MessageListRemoteViewFactory(private val context: Context) : Remo
             remoteView.setInt(R.id.thread_count, "setVisibility", View.GONE)
         }
 
-        val textColor = getTextColor(item)
-        remoteView.setTextColorResource(R.id.sender, textColor)
-        remoteView.setTextColorResource(R.id.mail_subject, textColor)
-        remoteView.setTextColorResource(R.id.mail_date, textColor)
-        remoteView.setTextColorResource(R.id.mail_preview, textColor)
+        setTextColors(remoteView, item)
 
         if (item.hasAttachments) {
             remoteView.setInt(R.id.attachment, "setVisibility", View.VISIBLE)
@@ -107,6 +107,23 @@ internal class MessageListRemoteViewFactory(private val context: Context) : Remo
         remoteView.setInt(R.id.chip, "setBackgroundColor", item.accountColor)
 
         return remoteView
+    }
+
+    private fun setTextColors(remoteView: RemoteViews, item: MessageListItem) {
+        val textViewIds = listOf(R.id.sender, R.id.mail_subject, R.id.mail_date, R.id.mail_preview)
+        val themedRemoteViews = themedRemoteViews
+
+        if (themedRemoteViews.hasColors) {
+            textViewIds.forEach { viewId ->
+                themedRemoteViews.setTextColor(remoteView, viewId) { colors ->
+                    if (item.isRead) colors.onSurfaceVariant else colors.onSurface
+                }
+            }
+            themedRemoteViews.setIconColor(remoteView, R.id.attachment) { it.onSurfaceVariant }
+        } else {
+            val textColor = getTextColor(item)
+            textViewIds.forEach { viewId -> remoteView.setTextColorResource(viewId, textColor) }
+        }
     }
 
     override fun getLoadingView(): RemoteViews {

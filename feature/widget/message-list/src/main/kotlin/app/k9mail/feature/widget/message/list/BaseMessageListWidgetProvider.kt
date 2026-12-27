@@ -11,6 +11,7 @@ import com.fsck.k9.CoreResourceProvider
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.MessageHomeActivity.Companion.intentDisplaySearch
+import net.thunderbird.core.ui.theme.api.ThemeColorsProvider
 import net.thunderbird.feature.search.legacy.SearchAccount.Companion.createUnifiedInboxSearch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -18,6 +19,7 @@ import org.koin.core.component.inject
 abstract class BaseMessageListWidgetProvider : AppWidgetProvider(), KoinComponent {
     private val messageListWidgetManager: MessageListWidgetManager by inject()
     private val coreResourceProvider: CoreResourceProvider by inject()
+    private val themeColorsProvider: ThemeColorsProvider by inject()
 
     override fun onEnabled(context: Context) {
         messageListWidgetManager.onWidgetAdded()
@@ -37,6 +39,13 @@ abstract class BaseMessageListWidgetProvider : AppWidgetProvider(), KoinComponen
         val views = RemoteViews(context.packageName, R.layout.message_list_widget_layout)
 
         views.setTextViewText(R.id.folder, context.getString(R.string.message_list_widget_inbox_title))
+
+        with(ThemedRemoteViews(context, themeColorsProvider)) {
+            setBackgroundColor(views, R.id.top_controls) { it.surfaceContainerHigh }
+            setTextColor(views, R.id.folder) { it.onSurface }
+            setIconColor(views, R.id.new_message) { it.onSurface }
+            setBackgroundColor(views, R.id.listView) { it.surface }
+        }
 
         val intent = Intent(context, MessageListWidgetService::class.java)
         views.setRemoteAdapter(R.id.listView, intent)

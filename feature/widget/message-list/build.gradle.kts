@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.core.ui.theme.api)
     implementation(projects.legacy.core)
     implementation(projects.legacy.ui.legacy)
 }

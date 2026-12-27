@@ -36,6 +36,14 @@ class MessageListWidgetManager(
         }
     }
 
+    /**
+     * Needs to be called when the look of the widgets has changed.
+     */
+    fun updateAppearance() {
+        resetMessageListWidget()
+        triggerMessageListWidgetUpdate()
+    }
+
     @Suppress("TooGenericExceptionCaught")
     private fun onMessageListChanged() {
         try {
