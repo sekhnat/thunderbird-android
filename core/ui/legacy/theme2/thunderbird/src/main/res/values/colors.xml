@@ -16,10 +16,10 @@
     <color name="lightTertiaryContainer">#7B35B8</color>
     <color name="lightOnTertiaryContainer">#FFFFFF</color>
 
-    <color name="lightError">#A0000E</color>
+    <color name="lightError">#7F1D1D</color>
     <color name="lightOnError">#FFFFFF</color>
-    <color name="lightErrorContainer">#DC2626</color>
-    <color name="lightOnErrorContainer">#FFFFFF</color>
+    <color name="lightErrorContainer">#FEF2F2</color>
+    <color name="lightOnErrorContainer">#7F1D1D</color>
 
     <color name="lightSurfaceDim">#DCD9D9</color>
     <color name="lightSurface">#FCF8F8</color>
@@ -71,10 +71,10 @@
     <color name="darkTertiaryContainer">#DCD0E6</color>
     <color name="darkOnTertiaryContainer">#443C4E</color>
 
-    <color name="darkError">#FFB4AB</color>
-    <color name="darkOnError">#690005</color>
-    <color name="darkErrorContainer">#93000A</color>
-    <color name="darkOnErrorContainer">#FFDAD6</color>
+    <color name="darkError">#FCA5A5</color>
+    <color name="darkOnError">#450A0A</color>
+    <color name="darkErrorContainer">#7F1D1D</color>
+    <color name="darkOnErrorContainer">#FEF2F2</color>
 
     <color name="darkSurfaceDim">#131314</color>
     <color name="darkSurface">#131314</color>
