@@ -14,5 +14,6 @@ internal class DefaultGlobalCssStyleProviderFactory(
     override fun create(htmlSettings: HtmlSettings): CssStyleProvider = DefaultGlobalCssStyleProvider(
         cssClassNameProvider = cssClassNameProvider,
         cssVariableNameProvider = cssVariableNameProvider,
+        darkModeColors = htmlSettings.darkModeColors.takeIf { htmlSettings.useDarkMode },
     )
 }

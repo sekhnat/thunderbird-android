@@ -23,7 +23,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val featureMailMessageReaderDiModule = module {
-    factory<MessageReaderHtmlSettingsProvider> { DefaultMessageReaderHtmlSettingsProvider(get(), get()) }
+    factory<MessageReaderHtmlSettingsProvider> { DefaultMessageReaderHtmlSettingsProvider(get(), get(), get()) }
     single<CssVariableNameProvider> { DefaultCssVariableNameProvider(get()) }
     factory<GlobalCssStyleProvider.Factory> {
         val featureFlagProvider = get<FeatureFlagProvider>()

@@ -23,7 +23,7 @@ val featureMailMessageComposerDiModule = module {
         DefaultSentFolderNotFoundConfirmationDialogFragmentFactory()
     }
     factory<MessageComposerHtmlSettingsProvider> {
-        DefaultMessageComposerHtmlSettingsProvider(themeManager = get())
+        DefaultMessageComposerHtmlSettingsProvider(themeManager = get(), themeColorsProvider = get())
     }
     single<MissingAttachmentDetector> { DefaultMissingAttachmentDetector() }
     single<HtmlSignatureSanitizer> { DefaultHtmlSignatureSanitizer() }

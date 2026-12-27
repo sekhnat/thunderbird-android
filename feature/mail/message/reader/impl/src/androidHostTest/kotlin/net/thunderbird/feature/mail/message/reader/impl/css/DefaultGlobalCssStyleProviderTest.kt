@@ -2,7 +2,9 @@ package net.thunderbird.feature.mail.message.reader.impl.css
 
 import assertk.assertThat
 import assertk.assertions.contains
+import assertk.assertions.doesNotContain
 import kotlin.test.Test
+import net.thunderbird.core.common.mail.html.HtmlColors
 import net.thunderbird.core.common.mail.html.HtmlSettings
 import net.thunderbird.feature.mail.message.reader.api.css.CssClassNameProvider
 import net.thunderbird.feature.mail.message.reader.api.css.CssVariableNameProvider
@@ -46,6 +48,24 @@ class DefaultGlobalCssStyleProviderTest {
 
         // Assert
         assertThat(style).contains("white-space: pre-wrap")
+    }
+
+    @Test
+    fun `style should use the colors of the theme in dark mode only`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        val settings = createHtmlSettings().copy(
+            darkModeColors = HtmlColors(background = "#101510", text = "#dfe4dc", link = "#8cd69a"),
+        )
+
+        // Act
+        val darkStyle = testSubject.create(settings.copy(useDarkMode = true)).style
+        val lightStyle = testSubject.create(settings).style
+
+        // Assert
+        assertThat(darkStyle).contains("body { background-color: #101510; color: #dfe4dc; }")
+        assertThat(darkStyle).contains("a:link { color: #8cd69a; }")
+        assertThat(lightStyle).doesNotContain("#101510")
     }
 
     private fun createTestSubject(): DefaultGlobalCssStyleProviderFactory {
