@@ -253,6 +253,7 @@ data class ThemeShapes(
     val medium: CornerBasedShape,
     val large: CornerBasedShape,
     val extraLarge: CornerBasedShape,
+    val full: CornerBasedShape,
 )
 ```
 
@@ -263,7 +264,10 @@ These shapes are used for:
 - **large**: Significant rounding for prominent elements (16dp)
 - **extraLarge**: Very rounded corners for special elements (28dp)
 
-Note: For no rounding (0% corner radius), use `RectangleShape`. For completely rounded corners (50% corner radius) for circular elements, use `CircleShape`.
+- **full**: Completely rounded corners for buttons
+
+Note: For no rounding (0% corner radius), use `RectangleShape`. For elements that always need to be circles, e.g. avatars,
+use `CircleShape`. Users can choose square corners, and then `full` isn't rounded either.
 
 The `ThemeShapes` can be converted to Material 3 shapes using the `toMaterial3Shapes()` method for compatibility with Material components.
 
@@ -556,6 +560,56 @@ fun K9MailBoltTheme(
 }
 ```
 
+## 🖌️ Themes Chosen by the User
+
+Users choose the look of the app in Settings > General settings > Display > Themes. The choice is stored as
+`ThemeAppearance` in `DisplayCoreSettings` and consists of a color theme, a corner style and a font. Whether the light or
+dark version is used is a separate setting.
+
+### How a look is applied
+
+`ThemeManager` (`:core:ui:theme:manager`) applies a look in layers:
+
+1. The app theme for light or dark mode, e.g. `Theme.Thunderbird.Light`
+2. The colors, either from an XML theme overlay or from `DynamicColors` for the wallpaper and the user's own color
+3. `ThemeOverlay.Thunderbird.Accents`, which adapts colors that aren't Material color roles
+4. The overlays for the corner style and the font
+
+This happens in two places, so screens don't need to do anything:
+
+- `BaseActivity` applies the look before an activity creates its views. It recreates the activity when the look changes.
+- `TbFeatureThemeProvider` creates the `ThemeConfig` for Compose. `ThemeConfigFactory` reads the colors from the XML
+  theme, so a color theme only needs to be defined once.
+
+Follow these rules to keep all screens themeable:
+
+- Never create a `ContextThemeWrapper` with an app theme. It would lose the look. Use `ThemeManager.createThemedContext()`.
+- Don't hardcode colors. Use `BoltTheme.colors` in Compose and theme attributes like `?attr/colorSurface` in XML.
+- Use `ThemeColorsProvider` where neither is available, e.g. for widgets and message bodies.
+
+### How to add a color theme
+
+1. Add a `theme_overlay_<name>.xml` with a light and a dark overlay to `:core:ui:legacy:theme2:thunderbird`. Define the
+   same color roles as the existing overlays.
+2. Add a value to `ColorTheme`. The name is stored and exported, so it can't be changed later. Increment
+   `Settings.VERSION`, see [Settings Architecture](settings.md).
+3. Map the value to the overlays in `TbThemeProvider` and to a title in `ColorThemeSelection`.
+4. Run `ThemeTest`, which checks that text is readable in every color theme.
+
+The wallpaper colors and the user's own color need Android 12. `ThemeColorsProvider.isAvailable()` tells whether the
+device supports a color theme. If it doesn't, the default colors are used.
+
+### App icons
+
+App icons are separate from the look, because some launchers move or remove the icon when it changes. The
+default icon belongs to `MainActivity`. There is one `activity-alias` for each of the other icons in the manifest of
+`:app-thunderbird`, and `TbLauncherIconManager` enables exactly one of them. The names can't be changed. Otherwise the
+app would disappear from home screens.
+
+Android keeps `MainActivity` disabled when an older version without these icons is installed over the app. That version
+has no icon then, so switch back to the default icon first. `LauncherIconRestoreReceiver` brings the default icon back
+when a version that has the receiver is installed again.
+
 ## 🎨 Using Themes in the App
 
 ### 🧩 Applying a Theme
@@ -613,13 +667,13 @@ fun ThemedButton(
 The theming system supports both dark mode and dynamic color:
 
 - **Dark Mode**: Automatically applies the appropriate color scheme based on the system's dark mode setting
-- **Dynamic Color**: Optionally uses the device's wallpaper colors for the theme (Android 12+)
+- **Dynamic Color**: Users can choose the device's wallpaper colors as color theme (Android 12+), see
+  "Themes Chosen by the User" above
 
 ```kotlin
 @Composable
 fun ThunderbirdBoltTheme(
     darkTheme: Boolean = isSystemInDarkTheme(), // Default to system setting
-    dynamicColor: Boolean = false, // Disabled by default
     content: @Composable () -> Unit,
 ) {
     // ...
