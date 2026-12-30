@@ -1,5 +1,8 @@
 package com.fsck.k9.activity.compose
 
+import android.app.Activity
+import android.content.ClipData
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
@@ -42,7 +45,7 @@ import org.mockito.kotlin.whenever
 import org.robolectric.Shadows.shadowOf
 
 private val attachmentMvpView = mock<AttachmentMvpView>()
-private val loaderManager = mock<LoaderManager>()
+private val sharedLoaderManager = mock<LoaderManager>()
 private val listener = mock<AttachmentsChangedListener>()
 private val attachmentResolver = mock<AttachmentResolver>()
 
@@ -70,7 +73,7 @@ class AttachmentPresenterTest : K9RobolectricTest() {
         attachmentPresenter = AttachmentPresenter(
             ApplicationProvider.getApplicationContext(),
             attachmentMvpView,
-            loaderManager,
+            sharedLoaderManager,
             listener,
             TestLogger(),
         )
@@ -648,6 +651,88 @@ class AttachmentPresenterTest : K9RobolectricTest() {
         assertThat(recreatedPresenter.hasMissingDraftParts()).isTrue()
     }
 
+    @Test
+    fun `all files chosen at once should be attached`() {
+        // Arrange
+        val testSubject = createPresenter(FakeAttachmentMvpView(), loaderManager = mock())
+
+        // Act
+        testSubject.onPickerResult(URI, SECOND_URI, THIRD_URI)
+
+        // Assert
+        assertThat(testSubject.createAttachmentList().map { it.uri }).containsExactly(URI, SECOND_URI, THIRD_URI)
+    }
+
+    @Test
+    fun `cancelled picker should not attach anything`() {
+        // Arrange
+        val testSubject = createPresenter(FakeAttachmentMvpView(), loaderManager = mock())
+
+        // Act
+        testSubject.onActivityResult(Activity.RESULT_CANCELED, AttachmentPresenter.REQUEST_CODE_ATTACHMENT_URI, null)
+
+        // Assert
+        assertThat(testSubject.attachments).isEmpty()
+    }
+
+    @Test
+    fun `many files should be attached`() {
+        // Arrange
+        val testSubject = createPresenter(FakeAttachmentMvpView(), loaderManager = mock())
+        val uris = List(100) { Uri.parse("content://provider/$it") }
+
+        // Act
+        testSubject.onPickerResult(*uris.toTypedArray())
+
+        // Assert
+        val attachments = testSubject.createAttachmentList()
+        assertThat(attachments).hasSize(100)
+        assertThat(attachments.map { it.loaderId }.distinct()).hasSize(100)
+    }
+
+    @Test
+    fun `removed file should be attached again`() {
+        // Arrange
+        val testSubject = createPresenter(FakeAttachmentMvpView(), loaderManager = mock())
+        testSubject.onPickerResult(URI)
+        testSubject.onClickRemoveAttachment(URI)
+
+        // Act
+        testSubject.onPickerResult(URI)
+
+        // Assert
+        assertThat(testSubject.createAttachmentList().map { it.uri }).containsExactly(URI)
+    }
+
+    @Test
+    fun `file should be attached after the screen is recreated`() {
+        // Arrange
+        val state = Bundle()
+        val firstPresenter = createPresenter(FakeAttachmentMvpView(), loaderManager = mock())
+        firstPresenter.onPickerResult(URI)
+        firstPresenter.onSaveInstanceState(state)
+        val testSubject = createPresenter(FakeAttachmentMvpView(), loaderManager = mock())
+        testSubject.onRestoreInstanceState(state)
+
+        // Act
+        testSubject.onPickerResult(SECOND_URI)
+
+        // Assert
+        val attachments = testSubject.createAttachmentList()
+        assertThat(attachments.map { it.uri }).containsExactly(URI, SECOND_URI)
+        assertThat(attachments.map { it.loaderId }.distinct()).hasSize(2)
+    }
+
+    private fun AttachmentPresenter.onPickerResult(vararg uris: Uri) {
+        val clipData = ClipData.newRawUri(null, uris.first())
+        uris.drop(1).forEach { clipData.addItem(ClipData.Item(it)) }
+        onActivityResult(
+            Activity.RESULT_OK,
+            AttachmentPresenter.REQUEST_CODE_ATTACHMENT_URI,
+            Intent().apply { this.clipData = clipData },
+        )
+    }
+
     private fun firstAttachmentWithMetadata(presenter: AttachmentPresenter): Attachment {
         return presenter.attachments.first {
             it?.state == com.fsck.k9.message.Attachment.LoadingState.METADATA
@@ -660,7 +745,10 @@ class AttachmentPresenterTest : K9RobolectricTest() {
         return AttachmentViewInfo(MIME_TYPE, name, SIZE, uri, true, localBodyPart, false)
     }
 
-    private fun createPresenter(view: AttachmentMvpView): AttachmentPresenter {
+    private fun createPresenter(
+        view: AttachmentMvpView,
+        loaderManager: LoaderManager = sharedLoaderManager,
+    ): AttachmentPresenter {
         return AttachmentPresenter(
             ApplicationProvider.getApplicationContext(),
             view,
@@ -711,7 +799,7 @@ class AttachmentPresenterTest : K9RobolectricTest() {
             val loaderCallbacks = it.getArgument<LoaderCallbacks<Attachment>>(2)
             loaderCallbacks.onLoadFinished(mock(), attachmentSupplier.get().deriveWithLoadComplete(PATH_TO_FILE))
             null
-        }.whenever(loaderManager).initLoader(anyInt(), any(), any<LoaderCallbacks<Attachment>>())
+        }.whenever(sharedLoaderManager).initLoader(anyInt(), any(), any<LoaderCallbacks<Attachment>>())
     }
 }
 
