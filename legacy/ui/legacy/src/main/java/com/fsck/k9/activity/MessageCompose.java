@@ -32,6 +32,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Parcelable;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -77,6 +78,7 @@ import com.fsck.k9.activity.compose.ComposeCryptoStatus.SendErrorState;
 import com.fsck.k9.activity.compose.ComposeTextStyle;
 import com.fsck.k9.activity.compose.IdentityAdapter;
 import com.fsck.k9.activity.compose.IdentityAdapter.IdentityContainer;
+import com.fsck.k9.activity.compose.LargeStateStore;
 import com.fsck.k9.activity.compose.MessageComposeInAppNotificationFragment;
 import com.fsck.k9.activity.compose.PgpEnabledErrorDialog.OnOpenPgpDisableListener;
 import com.fsck.k9.activity.compose.PgpInlineDialog.OnOpenPgpInlineChangeListener;
@@ -254,6 +256,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             "com.fsck.k9.activity.MessageCompose.activeInAppNotifications";
 
     private static final String FRAGMENT_WAITING_FOR_ATTACHMENT = "waitingForAttachment";
+    private static final String LARGE_STATE_DIRECTORY = "compose_state";
     private static final String FRAGMENT_ENCRYPTING_MESSAGE = "encryptingMessage";
 
     private static final int MSG_PROGRESS_ON = 1;
@@ -369,6 +372,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
     private boolean isInSubActivity = false;
 
+    private LargeStateStore largeStateStore;
+    private boolean isSavedStateLost = false;
+
     private boolean navigateUp;
 
     private boolean sendMessageHasBeenTriggered = false;
@@ -376,6 +382,15 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        largeStateStore = new LargeStateStore(new File(getNoBackupFilesDir(), LARGE_STATE_DIRECTORY),
+                MessageCompose.class.getClassLoader(), logger,
+                () -> System.currentTimeMillis() - SystemClock.elapsedRealtime());
+        if (savedInstanceState != null && !largeStateStore.restore(savedInstanceState)) {
+            // Start again from the intent, which loads the related message once more
+            isSavedStateLost = true;
+            savedInstanceState = null;
+        }
+
         super.onCreate(savedInstanceState);
         cameraCaptureHandler.restoreInstanceState(savedInstanceState);
 
@@ -876,6 +891,18 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         if (picturePresenter != null) {
             picturePresenter.onSaveInstanceState(outState);
         }
+
+        // Has to be the last step, because it moves everything that was saved
+        largeStateStore.save(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+
+        if (isFinishing()) {
+            largeStateStore.delete();
+        }
     }
 
     /**
@@ -918,6 +945,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     @Override
     protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
+
+        if (isSavedStateLost) {
+            return;
+        }
 
         attachmentsView.removeAllViews();
 
