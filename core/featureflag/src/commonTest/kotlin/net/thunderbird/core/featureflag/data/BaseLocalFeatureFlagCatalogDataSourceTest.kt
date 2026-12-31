@@ -7,7 +7,6 @@ import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.containsOnly
 import assertk.assertions.hasMessage
 import assertk.assertions.hasSize
-import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
@@ -99,7 +98,7 @@ internal abstract class BaseLocalFeatureFlagCatalogDataSourceTest {
                     "display_in_app_notifications" to true,
                 )
                 key("beta").containsOnly("display_in_app_notifications" to true)
-                key("release").isEmpty()
+                key("release").containsOnly("use_rich_text_composer" to true)
             }
         }
 

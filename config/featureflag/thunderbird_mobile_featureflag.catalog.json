@@ -87,7 +87,9 @@
       "beta": {
         "display_in_app_notifications": true
       },
-      "release": {}
+      "release": {
+        "use_rich_text_composer": true
+      }
     }
   }
 }
