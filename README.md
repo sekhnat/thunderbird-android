@@ -20,7 +20,8 @@ of the original project.
 - Format text with fonts, sizes, colors and alignment, and set a default font for new messages.
 - Add pictures and tables to the text, including tables copied from Excel.
 - Edit HTML signatures as formatted text.
-- Get address suggestions from the emails on the device. The collected addresses never leave the device.
+- Get address suggestions from the emails on the device. The collected addresses only leave the device if you export them
+  as a CSV or vCard file.
 - Always send yourself a Bcc, mark messages as important, and get asked when a mentioned attachment is missing.
 - Undo sending for a few seconds.
 
