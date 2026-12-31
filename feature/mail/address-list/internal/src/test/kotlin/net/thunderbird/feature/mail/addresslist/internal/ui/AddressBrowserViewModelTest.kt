@@ -11,16 +11,13 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.addresslist.AddressList
-import net.thunderbird.feature.mail.addresslist.AddressListState
 import net.thunderbird.feature.mail.addresslist.KnownAddress
 import net.thunderbird.feature.mail.addresslist.RecipientField
+import net.thunderbird.feature.mail.addresslist.internal.FakeAddressList
 import net.thunderbird.feature.mail.addresslist.internal.ui.AddressBrowserContract.Event
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -109,29 +106,4 @@ class AddressBrowserViewModelTest {
         // Assert
         assertThat(testSubject.state.value.addressList?.isEnabled == true).isTrue()
     }
-}
-
-private class FakeAddressList(
-    private var addresses: List<KnownAddress>,
-    private val automatedAddresses: List<KnownAddress>,
-) : AddressList {
-    override val state = MutableStateFlow(AddressListState(isEnabled = true, addressCount = addresses.size))
-
-    override suspend fun getAddresses(query: String, includeAutomated: Boolean): List<KnownAddress> {
-        return (if (includeAutomated) addresses + automatedAddresses else addresses).filter { query in it.address }
-    }
-
-    override suspend fun remove(address: String) {
-        addresses = addresses.filter { it.address != address }
-        state.update { it.copy(addressCount = addresses.size) }
-    }
-
-    override suspend fun setEnabled(isEnabled: Boolean) = state.update { it.copy(isEnabled = isEnabled) }
-
-    override fun search(query: String, maxResults: Int): List<KnownAddress> = error("not needed")
-    override suspend fun clear() = error("not needed")
-    override suspend fun rebuild() = error("not needed")
-    override suspend fun update(accountId: AccountId, isComplete: Boolean) = error("not needed")
-    override suspend fun updateAll() = error("not needed")
-    override suspend fun removeAccount(accountId: AccountId) = error("not needed")
 }
