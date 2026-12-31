@@ -56,14 +56,12 @@ Updates and security fixes of the original project are not merged automatically.
 ## Good to know about this fork
 
 - There is no app to download yet. The [releases of this fork](https://github.com/sekhnat/thunderbird-android/releases)
-  contain source code only, and don't cover the newest features.
-- Formatting text, signatures, pictures and tables needs the feature flag `use_rich_text_composer`. On the `main`
-  branch it is only turned on in debug builds.
+  contain source code only.
 - Imported Outlook emails only exist on the device. They are deleted together with the account or the app, so keep the
   `.pst` file.
 - Exported `.pst` files can be read by `readpst` and `pffexport`. Opening them in Outlook itself hasn't been confirmed
   yet. The files have no password.
-- Only emails are imported and exported, no contacts, calendars, tasks or notes.
+- Outlook files are imported and exported with emails only, no contacts, calendars, tasks or notes.
 - The new features were tested on an emulator with test servers.
 
 ## Building this fork
