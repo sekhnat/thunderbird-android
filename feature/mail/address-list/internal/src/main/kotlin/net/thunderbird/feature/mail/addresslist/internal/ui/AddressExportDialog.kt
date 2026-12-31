@@ -47,6 +47,7 @@ internal fun AddressExportDialog(
                         when (format) {
                             AddressExportFormat.CSV -> R.string.address_list_export_format_csv
                             AddressExportFormat.VCARD -> R.string.address_list_export_format_vcard
+                            AddressExportFormat.EMAILS -> R.string.address_list_export_format_emails
                         },
                     )
                 },
@@ -58,6 +59,7 @@ internal fun AddressExportDialog(
                     when (options.format) {
                         AddressExportFormat.CSV -> R.string.address_list_export_csv_description
                         AddressExportFormat.VCARD -> R.string.address_list_export_vcard_description
+                        AddressExportFormat.EMAILS -> R.string.address_list_export_emails_description
                     },
                 ),
             )

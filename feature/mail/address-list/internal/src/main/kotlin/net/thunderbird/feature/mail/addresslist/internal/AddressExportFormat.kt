@@ -13,38 +13,42 @@ private val VCARD_SPECIAL_CHARACTERS_REGEX = Regex("[\\\\,;]")
 private val LINE_BREAK_REGEX = Regex("\r\n|\r|\n")
 
 /**
- * The type of file the addresses are exported to. The content is always encoded as UTF-8.
+ * The type of file the addresses are exported to.
  */
-internal enum class AddressExportFormat(val mimeType: String, val fileExtension: String) {
+internal enum class AddressExportFormat(val mimeType: String, val fileName: String, val fileExtension: String) {
     /** A table for spreadsheets. */
-    CSV(mimeType = "text/csv", fileExtension = "csv") {
-        override fun format(addresses: List<KnownAddress>): String = buildString {
-            append(BYTE_ORDER_MARK).append(CSV_HEADER).append(LINE_END)
-            addresses.forEach { address ->
-                append(address.name.orEmpty().toCsvValue())
-                append(',')
-                append(address.address.toCsvValue())
-                append(LINE_END)
-            }
-        }
-    },
+    CSV(mimeType = "text/csv", fileName = "email-addresses", fileExtension = "csv"),
 
-    /** Contacts that can be imported by other apps, see RFC 2426. */
-    VCARD(mimeType = "text/x-vcard", fileExtension = "vcf") {
-        override fun format(addresses: List<KnownAddress>): String = buildString {
-            addresses.forEach { address ->
-                val name = (address.name ?: address.address).toVCardValue()
-                append("BEGIN:VCARD").append(LINE_END)
-                append("VERSION:3.0").append(LINE_END)
-                append("N:;").append(name).append(";;;").append(LINE_END)
-                append("FN:").append(name).append(LINE_END)
-                append("EMAIL;TYPE=INTERNET:").append(address.address.toVCardValue()).append(LINE_END)
-                append("END:VCARD").append(LINE_END)
-            }
-        }
-    }, ;
+    /** Contacts that can be imported by other apps. */
+    VCARD(mimeType = "text/x-vcard", fileName = "email-addresses", fileExtension = "vcf"),
 
-    abstract fun format(addresses: List<KnownAddress>): String
+    /** An archive with one email of each person. */
+    EMAILS(mimeType = "application/zip", fileName = "email-of-each-address", fileExtension = "zip"),
+}
+
+internal fun List<KnownAddress>.toCsv(): String = buildString {
+    append(BYTE_ORDER_MARK).append(CSV_HEADER).append(LINE_END)
+    this@toCsv.forEach { address ->
+        append(address.name.orEmpty().toCsvValue())
+        append(',')
+        append(address.address.toCsvValue())
+        append(LINE_END)
+    }
+}
+
+/**
+ * Creates a contact for each address, see RFC 2426.
+ */
+internal fun List<KnownAddress>.toVCard(): String = buildString {
+    this@toVCard.forEach { address ->
+        val name = (address.name ?: address.address).toVCardValue()
+        append("BEGIN:VCARD").append(LINE_END)
+        append("VERSION:3.0").append(LINE_END)
+        append("N:;").append(name).append(";;;").append(LINE_END)
+        append("FN:").append(name).append(LINE_END)
+        append("EMAIL;TYPE=INTERNET:").append(address.address.toVCardValue()).append(LINE_END)
+        append("END:VCARD").append(LINE_END)
+    }
 }
 
 /**

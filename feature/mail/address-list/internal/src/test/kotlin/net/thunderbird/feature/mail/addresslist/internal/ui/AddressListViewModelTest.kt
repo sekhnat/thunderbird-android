@@ -25,6 +25,7 @@ import kotlinx.coroutines.test.setMain
 import net.thunderbird.feature.mail.addresslist.KnownAddress
 import net.thunderbird.feature.mail.addresslist.internal.AddressExportFormat
 import net.thunderbird.feature.mail.addresslist.internal.AddressExportOptions
+import net.thunderbird.feature.mail.addresslist.internal.AddressExportProgress
 import net.thunderbird.feature.mail.addresslist.internal.AddressExportResult
 import net.thunderbird.feature.mail.addresslist.internal.AddressExporter
 import net.thunderbird.feature.mail.addresslist.internal.FakeAddressList
@@ -130,6 +131,19 @@ class AddressListViewModelTest {
     }
 
     @Test
+    fun `should display the progress until the export is finished`() {
+        // Act
+        testSubject.event(Event.OnExportFileChosen(FILE_URI, AddressExportOptions(AddressExportFormat.EMAILS)))
+        addressExporter.onProgress(AddressExportProgress(processedCount = 1, totalCount = 2))
+        val progress = testSubject.state.value.exportProgress
+        addressExporter.result.complete(AddressExportResult.EmailsExported(emailCount = 2, missingCount = 0))
+
+        // Assert
+        assertThat(progress).isEqualTo(AddressExportProgress(processedCount = 1, totalCount = 2))
+        assertThat(testSubject.state.value.exportProgress).isNull()
+    }
+
+    @Test
     fun `should not start another export while one is running`() {
         // Act
         testSubject.event(Event.OnExportFileChosen(FILE_URI, AddressExportOptions()))
@@ -169,8 +183,14 @@ class AddressListViewModelTest {
 private class FakeAddressExporter : AddressExporter {
     val exports = mutableListOf<Pair<String, AddressExportOptions>>()
     val result = CompletableDeferred<AddressExportResult>()
+    var onProgress: (AddressExportProgress) -> Unit = {}
 
-    override suspend fun export(fileUri: String, options: AddressExportOptions): AddressExportResult {
+    override suspend fun export(
+        fileUri: String,
+        options: AddressExportOptions,
+        onProgress: (AddressExportProgress) -> Unit,
+    ): AddressExportResult {
+        this.onProgress = onProgress
         exports += fileUri to options
         return result.await()
     }

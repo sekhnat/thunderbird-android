@@ -21,6 +21,7 @@ val featureMailAddressListDiModule = module {
     single<AddressExporter> {
         DefaultAddressExporter(
             addressList = get(),
+            contactEmailExporter = ContactEmailExporter(source = get(), temporaryDirectory = androidContext().cacheDir),
             fileSystemManager = get(),
             logger = get(),
         )

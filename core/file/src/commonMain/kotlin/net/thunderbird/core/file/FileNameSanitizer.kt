@@ -14,7 +14,7 @@ private val DIRECTION_CHARACTERS = listOf('\u061C', '\u200E', '\u200F') + ('\u20
  *
  * @return The name, or an empty string if nothing is left of it.
  */
-internal fun sanitizeFileName(name: String): String {
+fun sanitizeFileName(name: String): String {
     val cleanName = name
         .filterNot { it.isISOControl() || it in DIRECTION_CHARACTERS }
         .map { if (it in RESERVED_CHARACTERS) REPLACEMENT else it }

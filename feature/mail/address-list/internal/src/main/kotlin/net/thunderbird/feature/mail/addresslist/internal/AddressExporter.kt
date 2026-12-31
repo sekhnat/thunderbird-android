@@ -6,11 +6,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
+import kotlinx.io.Sink
+import kotlinx.io.asOutputStream
 import kotlinx.io.buffered
 import kotlinx.io.writeString
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.file.FileSystemManager
 import net.thunderbird.feature.mail.addresslist.AddressList
+import net.thunderbird.feature.mail.addresslist.KnownAddress
 
 private const val TAG = "AddressExporter"
 
@@ -23,7 +26,11 @@ internal interface AddressExporter {
      *
      * This continues when the coroutine is cancelled, so there are no incomplete files.
      */
-    suspend fun export(fileUri: String, options: AddressExportOptions): AddressExportResult
+    suspend fun export(
+        fileUri: String,
+        options: AddressExportOptions,
+        onProgress: (AddressExportProgress) -> Unit = {},
+    ): AddressExportResult
 }
 
 /**
@@ -34,38 +41,66 @@ internal data class AddressExportOptions(
     val includeAutomated: Boolean = false,
 )
 
+internal data class AddressExportProgress(val processedCount: Int, val totalCount: Int)
+
 internal sealed interface AddressExportResult {
     data class Success(val addressCount: Int) : AddressExportResult
+
+    /**
+     * @property missingCount The number of addresses without an email.
+     */
+    data class EmailsExported(val emailCount: Int, val missingCount: Int) : AddressExportResult
     data object Failure : AddressExportResult
 }
 
 internal class DefaultAddressExporter(
     private val addressList: AddressList,
+    private val contactEmailExporter: ContactEmailExporter,
     private val fileSystemManager: FileSystemManager,
     private val logger: Logger,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AddressExporter {
-    override suspend fun export(fileUri: String, options: AddressExportOptions): AddressExportResult {
-        return withContext(NonCancellable + ioDispatcher) {
-            val addresses = addressList.getAddresses(query = "", includeAutomated = options.includeAutomated)
-            if (write(fileUri, options.format.format(addresses))) {
-                AddressExportResult.Success(addresses.size)
-            } else {
-                AddressExportResult.Failure
-            }
+    override suspend fun export(
+        fileUri: String,
+        options: AddressExportOptions,
+        onProgress: (AddressExportProgress) -> Unit,
+    ): AddressExportResult = withContext(NonCancellable + ioDispatcher) {
+        val addresses = addressList.getAddresses(query = "", includeAutomated = options.includeAutomated)
+        write(fileUri) { sink -> sink.write(addresses, options.format, onProgress) } ?: AddressExportResult.Failure
+    }
+
+    private fun Sink.write(
+        addresses: List<KnownAddress>,
+        format: AddressExportFormat,
+        onProgress: (AddressExportProgress) -> Unit,
+    ): AddressExportResult = when (format) {
+        AddressExportFormat.CSV -> {
+            writeString(addresses.toCsv())
+            AddressExportResult.Success(addresses.size)
+        }
+
+        AddressExportFormat.VCARD -> {
+            writeString(addresses.toVCard())
+            AddressExportResult.Success(addresses.size)
+        }
+
+        AddressExportFormat.EMAILS -> {
+            val emailCount = contactEmailExporter.export(addresses, asOutputStream(), onProgress)
+            AddressExportResult.EmailsExported(emailCount, missingCount = addresses.size - emailCount)
         }
     }
 
     /**
      * The messages of exceptions can contain the name of the file, so only the type is logged.
+     *
+     * @return The result of [block], or `null` if the file can't be written.
      */
     @Suppress("TooGenericExceptionCaught")
-    private fun write(fileUri: String, content: String): Boolean {
+    private fun <T : Any> write(fileUri: String, block: (Sink) -> T): T? {
         val exception = try {
             val sink = fileSystemManager.openSink(Uri.parse(fileUri))
-            sink?.buffered()?.use { it.writeString(content) }
             if (sink == null) logger.warn(TAG) { "The file is not available" }
-            return sink != null
+            return sink?.buffered()?.use(block)
         } catch (e: IOException) {
             e
         } catch (e: RuntimeException) {
@@ -73,6 +108,6 @@ internal class DefaultAddressExporter(
             e
         }
         logger.warn(TAG) { "Failed to write the file: ${exception::class.simpleName}" }
-        return false
+        return null
     }
 }

@@ -18,7 +18,7 @@ class AddressExportFormatTest {
         )
 
         // Act
-        val result = AddressExportFormat.CSV.format(addresses)
+        val result = addresses.toCsv()
 
         // Assert
         assertThat(result).isEqualTo(
@@ -31,9 +31,7 @@ class AddressExportFormatTest {
     @Test
     fun `CSV should keep separators, quotes and line breaks inside of a value`() {
         // Act
-        val result = AddressExportFormat.CSV.format(
-            listOf(KnownAddress("alice@domain.example", "Smith, Alice \"Al\"\nSales")),
-        )
+        val result = listOf(KnownAddress("alice@domain.example", "Smith, Alice \"Al\"\nSales")).toCsv()
 
         // Assert
         assertThat(result).isEqualTo(
@@ -47,9 +45,7 @@ class AddressExportFormatTest {
         val names = listOf("=1+1", "+1", "-1", "@SUM(1)", "A=1")
 
         // Act
-        val result = AddressExportFormat.CSV.format(
-            names.map { KnownAddress("a@domain.example", it) } + KnownAddress("=1+1@domain.example"),
-        )
+        val result = (names.map { KnownAddress("a@domain.example", it) } + KnownAddress("=1+1@domain.example")).toCsv()
 
         // Assert
         assertThat(result).isEqualTo(
@@ -65,7 +61,7 @@ class AddressExportFormatTest {
 
     @Test
     fun `CSV should only contain the header if there are no addresses`() {
-        assertThat(AddressExportFormat.CSV.format(emptyList())).isEqualTo(CSV_START)
+        assertThat(emptyList<KnownAddress>().toCsv()).isEqualTo(CSV_START)
     }
 
     @Test
@@ -77,7 +73,7 @@ class AddressExportFormatTest {
         )
 
         // Act
-        val result = AddressExportFormat.VCARD.format(addresses)
+        val result = addresses.toVCard()
 
         // Assert
         assertThat(result).isEqualTo(
@@ -102,19 +98,18 @@ class AddressExportFormatTest {
     @Test
     fun `vCard should escape special characters`() {
         // Act
-        val result = AddressExportFormat.VCARD.format(
-            listOf(KnownAddress("alice@domain.example", "Smith, Alice; \\ Sales\r\nEMAIL:other@domain.example")),
-        )
+        val name = "Smith, Alice; \\ Sales\r\nEMAIL:other@domain.example"
+        val result = listOf(KnownAddress("alice@domain.example", name)).toVCard()
 
         // Assert
-        val name = "Smith\\, Alice\\; \\\\ Sales\\nEMAIL:other@domain.example"
-        assertThat(result.split("\r\n")[2]).isEqualTo("N:;$name;;;")
-        assertThat(result.split("\r\n")[3]).isEqualTo("FN:$name")
+        val escapedName = "Smith\\, Alice\\; \\\\ Sales\\nEMAIL:other@domain.example"
+        assertThat(result.split("\r\n")[2]).isEqualTo("N:;$escapedName;;;")
+        assertThat(result.split("\r\n")[3]).isEqualTo("FN:$escapedName")
         assertThat(result.split("\r\n").size).isEqualTo(7)
     }
 
     @Test
     fun `vCard should be empty if there are no addresses`() {
-        assertThat(AddressExportFormat.VCARD.format(emptyList())).isEmpty()
+        assertThat(emptyList<KnownAddress>().toVCard()).isEmpty()
     }
 }

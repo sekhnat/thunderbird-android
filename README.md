@@ -21,7 +21,7 @@ of the original project.
 - Add pictures and tables to the text, including tables copied from Excel.
 - Edit HTML signatures as formatted text.
 - Get address suggestions from the emails on the device. The collected addresses only leave the device if you export them
-  as a CSV or vCard file.
+  as a CSV or vCard file, or as a ZIP file with an email of each person.
 - Always send yourself a Bcc, mark messages as important, and get asked when a mentioned attachment is missing.
 - Undo sending for a few seconds.
 

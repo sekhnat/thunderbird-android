@@ -12,6 +12,7 @@ internal val mailAddressListDiModule = module {
         LegacyAddressSource(
             accountManager = get(),
             localStoreProvider = get(),
+            logger = get(),
         )
     }
 

@@ -3,6 +3,7 @@ package net.thunderbird.feature.mail.addresslist.internal
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import com.eygraber.uri.Uri
+import java.util.zip.ZipInputStream
 import kotlin.test.Test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -11,11 +12,16 @@ import kotlinx.io.Buffer
 import kotlinx.io.IOException
 import kotlinx.io.RawSink
 import kotlinx.io.RawSource
+import kotlinx.io.asInputStream
 import kotlinx.io.readString
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.file.FileSystemManager
 import net.thunderbird.core.file.WriteMode
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.addresslist.KnownAddress
+import net.thunderbird.feature.mail.addresslist.MessageAddresses
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 private const val FILE_URI = "content://files/1"
 private val ALICE = KnownAddress("alice@domain.example", "Alice")
@@ -23,13 +29,20 @@ private val SHOP = KnownAddress("no-reply@shop.example")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultAddressExporterTest {
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
+
     private val fileSystemManager = FakeFileSystemManager()
-    private val testSubject = DefaultAddressExporter(
-        addressList = FakeAddressList(listOf(ALICE), automatedAddresses = listOf(SHOP)),
-        fileSystemManager = fileSystemManager,
-        logger = TestLogger(),
-        ioDispatcher = UnconfinedTestDispatcher(),
-    )
+    private val source = FakeAddressSource(ownAddresses = emptySet())
+    private val testSubject by lazy {
+        DefaultAddressExporter(
+            addressList = FakeAddressList(listOf(ALICE), automatedAddresses = listOf(SHOP)),
+            contactEmailExporter = ContactEmailExporter(source, temporaryFolder.root),
+            fileSystemManager = fileSystemManager,
+            logger = TestLogger(),
+            ioDispatcher = UnconfinedTestDispatcher(),
+        )
+    }
 
     @Test
     fun `should write the addresses without automated senders`() = runTest {
@@ -40,7 +53,7 @@ class DefaultAddressExporterTest {
         assertThat(result).isEqualTo(AddressExportResult.Success(addressCount = 1))
         assertThat(fileSystemManager.uri).isEqualTo(Uri.parse(FILE_URI))
         assertThat(fileSystemManager.mode).isEqualTo(WriteMode.Truncate)
-        assertThat(fileSystemManager.file.readString()).isEqualTo(AddressExportFormat.CSV.format(listOf(ALICE)))
+        assertThat(fileSystemManager.file.readString()).isEqualTo(listOf(ALICE).toCsv())
     }
 
     @Test
@@ -54,7 +67,36 @@ class DefaultAddressExporterTest {
         // Assert
         assertThat(result).isEqualTo(AddressExportResult.Success(addressCount = 2))
         assertThat(fileSystemManager.file.readString())
-            .isEqualTo(AddressExportFormat.VCARD.format(listOf(ALICE, SHOP)))
+            .isEqualTo(listOf(ALICE, SHOP).toVCard())
+    }
+
+    @Test
+    fun `should write emails and count addresses without one`() = runTest {
+        // Arrange
+        source.messages[AccountIdFactory.create()] = listOf(
+            MessageAddresses(1, date = 1, senders = listOf(ALICE), replyTo = emptyList(), recipients = emptyList()),
+        )
+
+        // Act
+        val result = testSubject.export(
+            FILE_URI,
+            AddressExportOptions(AddressExportFormat.EMAILS, includeAutomated = true),
+        )
+
+        // Assert
+        assertThat(result).isEqualTo(AddressExportResult.EmailsExported(emailCount = 1, missingCount = 1))
+        assertThat(ZipInputStream(fileSystemManager.file.asInputStream()).nextEntry?.name)
+            .isEqualTo("alice@domain.example.eml")
+    }
+
+    @Test
+    fun `should fail if there is no space for the emails`() = runTest {
+        // Arrange
+        fileSystemManager.onOpen = { FailingSink() }
+
+        // Act + Assert
+        assertThat(testSubject.export(FILE_URI, AddressExportOptions(AddressExportFormat.EMAILS)))
+            .isEqualTo(AddressExportResult.Failure)
     }
 
     @Test

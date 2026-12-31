@@ -3,6 +3,7 @@ package net.thunderbird.feature.mail.addresslist.internal.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -119,19 +120,28 @@ private fun ExportResultMessage(
     val resources = LocalResources.current
     LaunchedEffect(result) {
         if (result != null) {
-            val text = when (result) {
-                is AddressExportResult.Success -> resources.getQuantityString(
-                    R.plurals.address_list_exported,
-                    result.addressCount,
-                    result.addressCount,
-                )
-
-                AddressExportResult.Failure -> resources.getString(R.string.address_list_export_failed)
-            }
-            snackbarHostState.showSnackbar(text)
+            snackbarHostState.showSnackbar(resources.getText(result))
             onShow()
         }
     }
+}
+
+private fun Resources.getText(result: AddressExportResult): String = when (result) {
+    is AddressExportResult.Success -> {
+        getQuantityString(R.plurals.address_list_exported, result.addressCount, result.addressCount)
+    }
+
+    is AddressExportResult.EmailsExported -> {
+        val exported = getQuantityString(R.plurals.address_list_emails_exported, result.emailCount, result.emailCount)
+        val missing = getQuantityString(
+            R.plurals.address_list_emails_missing,
+            result.missingCount,
+            result.missingCount,
+        )
+        if (result.missingCount == 0) exported else "$exported $missing"
+    }
+
+    AddressExportResult.Failure -> getString(R.string.address_list_export_failed)
 }
 
 /**

@@ -14,8 +14,6 @@ import net.thunderbird.feature.mail.addresslist.internal.ui.AddressListContract.
 import net.thunderbird.feature.mail.addresslist.internal.ui.AddressListContract.Event
 import net.thunderbird.feature.mail.addresslist.internal.ui.AddressListContract.State
 
-private const val EXPORT_FILE_NAME = "email-addresses"
-
 internal class AddressListViewModel(
     private val addressList: AddressList,
     private val addressExporter: AddressExporter,
@@ -63,7 +61,7 @@ internal class AddressListViewModel(
 
     private fun suggestFileName(format: AddressExportFormat): String {
         val date = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-        return "$EXPORT_FILE_NAME-$date.${format.fileExtension}"
+        return "${format.fileName}-$date.${format.fileExtension}"
     }
 
     private fun export(fileUri: String, options: AddressExportOptions) {
@@ -71,8 +69,10 @@ internal class AddressListViewModel(
 
         updateState { it.copy(isExporting = true, exportResult = null) }
         viewModelScope.launch {
-            val result = addressExporter.export(fileUri, options)
-            updateState { it.copy(isExporting = false, exportResult = result) }
+            val result = addressExporter.export(fileUri, options) { progress ->
+                updateState { it.copy(exportProgress = progress) }
+            }
+            updateState { it.copy(isExporting = false, exportProgress = null, exportResult = result) }
         }
     }
 }

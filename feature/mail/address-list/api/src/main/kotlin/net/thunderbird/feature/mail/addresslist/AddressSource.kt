@@ -1,5 +1,6 @@
 package net.thunderbird.feature.mail.addresslist
 
+import java.io.OutputStream
 import net.thunderbird.feature.account.AccountId
 
 /**
@@ -19,6 +20,13 @@ interface AddressSource {
      * @param afterMessageId Only messages with a higher ID are returned.
      */
     fun readMessages(accountId: AccountId, afterMessageId: Long, maxCount: Int): List<MessageAddresses>
+
+    /**
+     * Writes a message in the format of `.eml` files. Parts that were not downloaded are missing.
+     *
+     * @return `false` if the message can't be read, e.g. because it was deleted. Some of it can be written already.
+     */
+    fun writeMessage(accountId: AccountId, messageId: Long, outputStream: OutputStream): Boolean
 }
 
 data class MessageAddresses(
@@ -27,4 +35,5 @@ data class MessageAddresses(
     val senders: List<KnownAddress>,
     val replyTo: List<KnownAddress>,
     val recipients: List<KnownAddress>,
+    val hasAttachments: Boolean = false,
 )

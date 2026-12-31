@@ -19,8 +19,11 @@
     <string name="address_list_export_format_csv">CSV</string>
     <!-- Name of a file format. -->
     <string name="address_list_export_format_vcard">vCard</string>
+    <!-- A type of export: one email of each person. -->
+    <string name="address_list_export_format_emails">Emails</string>
     <string name="address_list_export_csv_description">A table with names and addresses for spreadsheets.</string>
     <string name="address_list_export_vcard_description">Can be imported by contacts apps.</string>
+    <string name="address_list_export_emails_description">A ZIP file with the latest email from each person as an .eml file, for example to read their signatures. An email without attachments is preferred. People who never wrote to you are left out.</string>
     <string name="address_list_export_automated_label">Include automated senders</string>
     <!-- Button to continue with choosing the location of the file. -->
     <string name="address_list_export_confirm_action">Export</string>
@@ -28,6 +31,17 @@
         <item quantity="one">%d address exported</item>
         <item quantity="other">%d addresses exported</item>
     </plurals>
+    <plurals name="address_list_emails_exported">
+        <item quantity="one">%d email exported.</item>
+        <item quantity="other">%d emails exported.</item>
+    </plurals>
+    <!-- Displayed after 'address_list_emails_exported'. -->
+    <plurals name="address_list_emails_missing">
+        <item quantity="one">There is no email from %d address.</item>
+        <item quantity="other">There are no emails from %d addresses.</item>
+    </plurals>
+    <!-- The placeholders are the number of exported emails, and the number of all emails to export. -->
+    <string name="address_list_export_progress">Exporting emails: %1$d of %2$d. Keep the app open until this is finished.</string>
     <string name="address_list_export_failed">The addresses couldn’t be exported. The file may be incomplete.</string>
     <string name="address_list_export_no_file_manager">There is no app for choosing the location of the file.</string>
 
