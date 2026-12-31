@@ -2,7 +2,7 @@
 <resources>
     <string name="address_list_title">Address suggestions</string>
     <string name="address_list_enabled_label">Suggest addresses from your emails</string>
-    <string name="address_list_description">Collects the names and addresses in the messages on this device, and suggests them in addition to your contacts when you write a message. Spam, trash and drafts are ignored. The list never leaves this device.</string>
+    <string name="address_list_description">Collects the names and addresses in the messages on this device, and suggests them in addition to your contacts when you write a message. Spam, trash and drafts are ignored. The list only leaves this device if you export it.</string>
     <string name="address_list_updating">Collecting addresses…</string>
     <plurals name="address_list_count">
         <item quantity="one">%d address collected</item>
@@ -12,6 +12,24 @@
     <string name="address_list_rebuild_action">Rebuild list</string>
     <string name="address_list_clear_action">Clear list</string>
     <string name="address_list_actions_description">“Rebuild list” collects the addresses of all messages again. After “Clear list”, only addresses of newer messages are added. This also brings back addresses you removed when they are used again.</string>
+
+    <string name="address_list_export_action">Export addresses</string>
+    <string name="address_list_export_title">Export addresses</string>
+    <!-- Name of a file format. -->
+    <string name="address_list_export_format_csv">CSV</string>
+    <!-- Name of a file format. -->
+    <string name="address_list_export_format_vcard">vCard</string>
+    <string name="address_list_export_csv_description">A table with names and addresses for spreadsheets.</string>
+    <string name="address_list_export_vcard_description">Can be imported by contacts apps.</string>
+    <string name="address_list_export_automated_label">Include automated senders</string>
+    <!-- Button to continue with choosing the location of the file. -->
+    <string name="address_list_export_confirm_action">Export</string>
+    <plurals name="address_list_exported">
+        <item quantity="one">%d address exported</item>
+        <item quantity="other">%d addresses exported</item>
+    </plurals>
+    <string name="address_list_export_failed">The addresses couldn’t be exported. The file may be incomplete.</string>
+    <string name="address_list_export_no_file_manager">There is no app for choosing the location of the file.</string>
 
     <string name="address_list_browser_title">Addresses from your emails</string>
     <string name="address_list_picker_title">Choose people</string>

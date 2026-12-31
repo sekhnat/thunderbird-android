@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import net.thunderbird.feature.account.AccountId
 
 /**
- * A list of all email addresses found in messages on this device. It never leaves the device.
+ * A list of all email addresses found in messages on this device. It only leaves the device when the user exports it.
  */
 interface AddressList {
     val state: Flow<AddressListState>

@@ -10,8 +10,12 @@ android {
 dependencies {
     implementation(projects.feature.mail.addressList.api)
 
+    implementation(projects.core.android.common)
+    implementation(projects.core.file)
     implementation(projects.core.ui.contract)
     implementation(projects.core.ui.navigation)
+
+    implementation(libs.kotlinx.io.core)
 
     testImplementation(projects.core.ui.compose.testing)
 }

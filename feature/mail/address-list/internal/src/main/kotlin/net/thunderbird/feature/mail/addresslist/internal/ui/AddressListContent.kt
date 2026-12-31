@@ -36,13 +36,15 @@ internal fun AddressListContent(
     if (state.addressList == null) {
         LoadingView(modifier = contentModifier)
     } else {
-        AddressListSettings(state.addressList, onShowAddressesClick, onEvent, contentModifier)
+        AddressListSettings(state.addressList, state.canExport, onShowAddressesClick, onEvent, contentModifier)
     }
+    state.exportOptions?.let { AddressExportDialog(it, onEvent) }
 }
 
 @Composable
 private fun AddressListSettings(
     addressList: AddressListState,
+    canExport: Boolean,
     onShowAddressesClick: () -> Unit,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
@@ -73,6 +75,11 @@ private fun AddressListSettings(
             text = stringResource(R.string.address_list_show_action),
             onClick = onShowAddressesClick,
             enabled = addressList.addressCount > 0 && addressList.isEnabled,
+        )
+        ButtonOutlined(
+            text = stringResource(R.string.address_list_export_action),
+            onClick = { onEvent(Event.OnExportClick) },
+            enabled = canExport,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(BoltTheme.spacings.double)) {
             ButtonOutlined(

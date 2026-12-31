@@ -18,9 +18,17 @@ val featureMailAddressListDiModule = module {
         )
     }
 
+    single<AddressExporter> {
+        DefaultAddressExporter(
+            addressList = get(),
+            fileSystemManager = get(),
+            logger = get(),
+        )
+    }
+
     single<AddressListNavigation> { DefaultAddressListNavigation() }
     single<AddressPicker> { DefaultAddressPicker() }
 
-    viewModel { AddressListViewModel(addressList = get()) }
+    viewModel { AddressListViewModel(addressList = get(), addressExporter = get(), clock = get()) }
     viewModel { AddressBrowserViewModel(addressList = get()) }
 }
